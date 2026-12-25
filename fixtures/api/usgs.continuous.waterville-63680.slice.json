@@ -1,0 +1,163 @@
+{
+ "_source": "first 6 rows of a real response, 2026-12-25",
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9c887e3c34c544929e8c188b34eecae0",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "63680",
+    "statistic_id": "00011",
+    "time": "2026-12-16T05:45:00+00:00",
+    "value": "67.8",
+    "unit_of_measure": "_FNU",
+    "approval_status": "Provisional",
+    "qualifier": [
+     "URBAN"
+    ],
+    "last_modified": "2026-12-16T06:15:35.918412+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "bc7639e6-df13-4b43-a318-467cd5b6df5d",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9c887e3c34c544929e8c188b34eecae0",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "63680",
+    "statistic_id": "00011",
+    "time": "2026-12-16T06:00:00+00:00",
+    "value": "68.5",
+    "unit_of_measure": "_FNU",
+    "approval_status": "Provisional",
+    "qualifier": [
+     "URBAN"
+    ],
+    "last_modified": "2026-12-16T06:15:35.918412+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "6b0f774b-68a4-4290-a7bf-d1d6982ef30b",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9c887e3c34c544929e8c188b34eecae0",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "63680",
+    "statistic_id": "00011",
+    "time": "2026-12-16T06:15:00+00:00",
+    "value": "71.8",
+    "unit_of_measure": "_FNU",
+    "approval_status": "Provisional",
+    "qualifier": [
+     "URBAN"
+    ],
+    "last_modified": "2026-12-16T07:15:32.444503+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "3a2ba92e-1a25-47d5-9017-b4d04eb9607c",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9c887e3c34c544929e8c188b34eecae0",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "63680",
+    "statistic_id": "00011",
+    "time": "2026-12-16T06:30:00+00:00",
+    "value": "72.0",
+    "unit_of_measure": "_FNU",
+    "approval_status": "Provisional",
+    "qualifier": [
+     "URBAN"
+    ],
+    "last_modified": "2026-12-16T07:15:32.444503+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "08a3c0d7-09e4-40d1-869c-c818080dd89f",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9c887e3c34c544929e8c188b34eecae0",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "63680",
+    "statistic_id": "00011",
+    "time": "2026-12-16T06:45:00+00:00",
+    "value": "73.7",
+    "unit_of_measure": "_FNU",
+    "approval_status": "Provisional",
+    "qualifier": [
+     "URBAN"
+    ],
+    "last_modified": "2026-12-16T07:15:32.444503+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "25bca58a-20b5-4eac-8c0a-993b355ee996",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9c887e3c34c544929e8c188b34eecae0",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "63680",
+    "statistic_id": "00011",
+    "time": "2026-12-16T07:00:00+00:00",
+    "value": "74.8",
+    "unit_of_measure": "_FNU",
+    "approval_status": "Provisional",
+    "qualifier": [
+     "URBAN"
+    ],
+    "last_modified": "2026-12-16T07:15:32.444503+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "8b39d7c8-b41b-4b05-b511-061b0a31e48c",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  }
+ ],
+ "links": []
+}
