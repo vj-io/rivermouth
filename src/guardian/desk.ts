@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { db } from '../db/index.ts';
 import { appendEvent } from '../lib/ledger.ts';
 import { redactPublic } from '../lib/mail-safety.ts';
+import { secretIsWeak } from '../lib/session.ts';
 import { setSetting } from '../lib/settings.ts';
 import { approveOutbound, discardOutbound, editOutbound } from '../outbound/dispatch.ts';
 import { clearReplay, listReplays, loadReplay } from '../sensing/replay.ts';
@@ -35,8 +36,8 @@ export const settingsInput = z.strictObject({
 export const clockInput = z.strictObject({ days: z.number().min(0).max(60) });
 export const replayInput = z.discriminatedUnion('action', [z.strictObject({ action: z.literal('load'), id: z.string().max(100) }), z.strictObject({ action: z.literal('clear') })]);
 
-/** At least 16 characters, or the desk stays locked. */
-export function deskIsLocked(): boolean { return (process.env.GUARDIAN_PASSCODE ?? '').length < 16; }
+/** A passcode of at least 16 characters, and no session secret under 32, or the desk stays locked. */
+export function deskIsLocked(): boolean { return (process.env.GUARDIAN_PASSCODE ?? '').length < 16 || secretIsWeak(); }
 export function passcodeMatches(given: string): boolean {
   const digest = (s: string) => createHash('sha256').update(s).digest();
   return !deskIsLocked() && timingSafeEqual(digest(given), digest(process.env.GUARDIAN_PASSCODE!));

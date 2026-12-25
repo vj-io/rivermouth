@@ -69,6 +69,8 @@ export async function compliance(npdesIds: string[]): Promise<Record<string, Com
       got += n;
       Object.assign(out, part);
     }
+    // Part of an answer would leave terminated permits looking current.
+    if (got < QueryRows) throw new SourceError('ECHO did not send every record it found');
   }
   return out;
 }

@@ -9,7 +9,8 @@
  * keeps the text from being guessed.
  *
  * What a passed check proves: the entries follow from each other, and every text shown is the text
- * that was sealed. With the published count and head it also proves that none are missing at the end.
+ * that was sealed. With a count and head it also shows that this copy has as many entries as it was
+ * said to have, and the same newest seal, which is worth as much as the place those came from.
  * What it cannot prove: that the operator did not write the whole chain again. Only a seal kept
  * somewhere else shows that, such as the one printed in a letter that was sent. Nor can it tell a
  * private entry from a public one whose text was held back: `sealed` says how many show no text.

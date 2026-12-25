@@ -34,18 +34,27 @@ export interface UsgsReading {
   qualifier: string | null;
 }
 
+/** The answer names the next page, and the key travels with it: only the place first asked will do. */
+function samePlace(href: string, asked: URL): string {
+  const next = URL.parse(href, asked);
+  if (next?.origin !== asked.origin || next.pathname !== asked.pathname) throw new SourceError('USGS pointed the next page somewhere else');
+  return next.href;
+}
+
 /** Follows rel=next until there is none. */
 async function items(collection: string, query: Record<string, string>): Promise<Feature[]> {
   const key = process.env.USGS_API_KEY;
   const headers: Record<string, string> = key ? { 'X-Api-Key': key } : {};
   let url: string | undefined = `${BASE}/${collection}/items?${new URLSearchParams({ f: 'json', ...query })}`;
+  const asked = new URL(url);
   const out: Feature[] = [];
   for (let n = 0; url; n++) {
     if (n >= MAX_PAGES) throw new SourceError('USGS paging did not end');
     const parsed = page.safeParse(await getJson(url, headers));
     if (!parsed.success) throw new SourceError('USGS answered in a shape that was not expected');
     out.push(...parsed.data.features);
-    url = parsed.data.links?.find((l) => l.rel === 'next')?.href;
+    const next = parsed.data.links?.find((l) => l.rel === 'next')?.href;
+    url = next === undefined ? undefined : samePlace(next, asked);
   }
   return out;
 }

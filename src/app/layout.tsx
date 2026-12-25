@@ -11,7 +11,7 @@ const newsreader = Newsreader({ subsets: ['latin'], style: 'italic', axes: ['ops
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.PUBLIC_BASE_URL || 'http://localhost:3000'),
+  metadataBase: process.env.PUBLIC_BASE_URL ? new URL(process.env.PUBLIC_BASE_URL) : undefined,
   title: { default: 'Rivermouth', template: '%s | Rivermouth' },
   // Phones make links of numbers and addresses they find in text. In a stranger's letter those must stay text.
   formatDetection: { telephone: false, email: false, address: false, date: false, url: false },
