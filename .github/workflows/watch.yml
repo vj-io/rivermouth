@@ -1,0 +1,23 @@
+# Looks at the live site from outside. When it is down, or its scheduler has stopped, the run fails
+# and GitHub mails the owner of the repository.
+name: Watch the live site
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ask the site how it is, three times before giving up
+        run: |
+          for try in 1 2 3; do
+            body=$(curl -sS --max-time 30 https://rivermouth.deployxa.online/api/health) || body=''
+            echo "$body"
+            if echo "$body" | jq -e '.ok and .db and .mail == "agentboxd" and (now - (.lastTickAt | sub("\\.[0-9]+"; "") | fromdate)) < 600' > /dev/null; then exit 0; fi
+            [ "$try" = 3 ] || sleep 90
+          done
+          echo '::error::The live site is down, or its scheduler has not run for ten minutes.'
+          exit 1

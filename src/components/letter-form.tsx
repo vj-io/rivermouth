@@ -118,6 +118,7 @@ function Address({ address }: { address: string }) {
     <p className="flex flex-wrap items-baseline gap-x-3 text-15">
       <span>Or by email: <span dangerouslySetInnerHTML={mailLink(address)} /></span>
       <button type="button" className={LINK} onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true))}>{copied ? 'Copied' : 'Copy the address'}</button>
+      <span className="w-full text-ink-soft">No answer after a few minutes? Look in your spam folder.</span>
     </p>
   );
 }

@@ -54,6 +54,8 @@ No text from an email or a model can become an address. `resolveRecipients()` re
 
 Our first real answer went to the writer's spam folder. The same words sent again with `messages.reply`, inside the writer's own thread, arrived in the inbox. But that call takes no recipient and no subject: it uses the other side's From, Reply-To and subject, and a stranger controls all three. So the adapter reads the original message first and uses `messages.reply` only when it would send exactly what we would: to the one address we resolved, under the subject we recorded. In every other case the message goes out as a new one. `fixtures/agentboxd/message.json` is that first real letter, with the personal details replaced.
 
+Staying in the thread helps, but it promises nothing. On the morning of 25 December two answers in a row reached a Gmail inbox. That evening an answer sent the same way, to the same person, went to spam. The domain and the sending server are shared by everyone on the service, so their reputation is not ours to manage. The site and the README therefore tell writers to look in their spam folder, and a letter written on the site is always answered on its own page.
+
 ## Without a key
 
 The app then uses a local mailbox with the same interface, and says so on screen. Everything above except the provider itself runs and is tested that way.
