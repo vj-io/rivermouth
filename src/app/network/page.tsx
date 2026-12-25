@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { BasinChart } from '@/components/basin';
 import { AlertList } from '@/components/case-list';
 import { count, when } from '@/components/format';
-import { State, worst } from '@/components/marks';
+import { Standing, State } from '@/components/marks';
 import { readAlerts, readBodies, readCases } from '@/server/read';
 import { vitalsOf } from '@/server/status';
 
@@ -26,14 +26,14 @@ export default async function Network() {
         <h2 id="who" className="text-40">Which runs into which</h2>
         <ul className="mt-5 border-t border-ink">
           {bodies.map((b) => {
-            const states = vitals.get(b.slug)?.gauges.flatMap((g) => g.vitals.map((v) => v.state)).filter((s) => s !== 'dark') ?? [];
+            const measures = vitals.get(b.slug)?.gauges.flatMap((g) => g.vitals).filter((v) => v.state !== 'dark') ?? [];
             const open = cases.filter((c) => c.slug === b.slug && c.status !== 'resolved' && c.status !== 'closed').length;
             const watch = b.watchUntil && Date.parse(b.watchUntil) > Date.now();
             return (
               <li key={b.slug} className="grid gap-x-10 gap-y-1 border-b border-shoal-2 py-5 md:grid-cols-3">
                 <h3 className="text-28 font-normal"><Link href={`/rivers/${b.slug}`} className="water font-normal no-underline hover:underline">{b.name}</Link></h3>
                 <p>{b.downstream.length ? <>Flows into {b.downstream.map((d) => names[d]).join(', ')}{b.site?.kmToMouth ? `, ${Math.round(b.site.kmToMouth)} km below its gauge` : ''}</> : <>Receives the {bodies.filter((x) => x.downstream.includes(b.slug)).map((x) => x.name).join(' and the ')}</>}</p>
-                <p>{b.site ? <State state={worst(states)} /> : watch ? <State state="watch" word={`On watch until ${when(b.watchUntil!)}`} /> : 'No gauge of its own'}{open > 0 && <>. <Link href={`/rivers/${b.slug}#cases`}>{count(open, 'open case')}</Link></>}</p>
+                <p>{b.site ? <Standing vitals={measures} /> : watch ? <State state="watch" word={`On watch until ${when(b.watchUntil!)}`} /> : 'No gauge of its own'}{open > 0 && <>. <Link href={`/rivers/${b.slug}#cases`}>{count(open, 'open case')}</Link></>}</p>
               </li>
             );
           })}

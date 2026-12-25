@@ -6,7 +6,7 @@ import { AlertList, CaseList } from '@/components/case-list';
 import { count, day, placeOf, when } from '@/components/format';
 import { Anomalies, GaugeReadings } from '@/components/gauge-readings';
 import { LetterForm } from '@/components/letter-form';
-import { State, worst } from '@/components/marks';
+import { Standing, State } from '@/components/marks';
 import type { Course } from '@/components/river-geo';
 import { RiverMapSection } from '@/components/river-map-section';
 import { Glyph } from '@/components/waters';
@@ -43,7 +43,7 @@ export default async function RiverPage({ params }: Props) {
           <h1 className="water text-64 font-normal leading-none text-river sm:text-104">{body.name}</h1>
           <p className="mt-5 max-w-2xl text-21 leading-normal">{body.blurb}</p>
           <p className="mt-3">
-            {body.site ? <State state={worst(all.filter((v) => v.state !== 'dark').map((v) => v.state))} /> : watching ? <State state="watch" word={`On watch until ${when(watching)}`} /> : <State state="normal" word="No warnings from its rivers" />}
+            {body.site ? <Standing vitals={all.filter((v) => v.state !== 'dark')} /> : watching ? <State state="watch" word={`On watch until ${when(watching)}`} /> : <State state="normal" word="No warnings from its rivers" />}
             {dark > 0 && <> and <State state="dark" word={`${count(dark, 'sensor')} gone dark`} /></>}
             {cases.some((c) => c.status !== 'resolved' && c.status !== 'closed') && <>. <a href="#cases">See its open cases</a></>}
           </p>

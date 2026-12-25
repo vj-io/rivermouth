@@ -2,7 +2,7 @@ import type { GaugeVitals, Vital } from '@/lib/types';
 import type { PublicAnomaly } from '@/server/read';
 import { lastSeen, num, PLAIN, placeOf, plainName, when } from './format';
 import { Listen } from './listen';
-import { CONTEXT, State } from './marks';
+import { CONTEXT, Standing, State } from './marks';
 import { DayTable, VitalChart } from './vital-chart';
 
 const listed = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
@@ -13,7 +13,7 @@ function reason(v: Vital): string {
     if (v.latest.v > v.baseline.high) return 'Above its usual range, but below the level that counts as an event.';
     if (v.latest.v < v.baseline.low) return 'Below its usual range, but not far enough to count as an event.';
   }
-  return v.reason;
+  return v.reason.replace(/^Reporting\. /, '');
 }
 
 export function GaugeReadings({ gauge: g, anomalies, from, to }: { gauge: GaugeVitals; anomalies: PublicAnomaly[]; from: number; to: number }) {
@@ -38,7 +38,7 @@ export function GaugeReadings({ gauge: g, anomalies, from, to }: { gauge: GaugeV
                 <h4 className="font-semibold">{name}</h4>
                 <p className="text-15 text-ink-soft">{PLAIN[v.code]?.gloss}</p>
                 <p className="mt-2 text-40 leading-none">{num(v.latest!.v, v.code)} <span className="text-17">{v.unit}</span></p>
-                <p className="mt-2"><State state={v.state} /></p>
+                <p className="mt-2"><Standing vitals={[v]} /></p>
                 <p className="text-15">{reason(v)}</p>
                 {v.baseline && <p className="mt-1 text-15 text-ink-soft">Usual range {num(v.baseline.low, v.code)} to {num(v.baseline.high, v.code)}.</p>}
               </div>

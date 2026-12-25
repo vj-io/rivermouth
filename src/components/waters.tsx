@@ -4,7 +4,7 @@ import type { VitalsPayload } from '@/lib/types';
 import type { Alert, CaseHead, PublicBody } from '@/server/read';
 import { BasinGlyph } from './basin';
 import { count, num, placeOf, plainName, when } from './format';
-import { State, worst } from './marks';
+import { Standing, State } from './marks';
 import { layLine, toPath, type Course } from './river-geo';
 
 const FRAME = { w: 150, h: 104, top: 8, right: 8, bottom: 8, left: 8 };
@@ -45,7 +45,7 @@ export function Waters({ bodies, vitals, cases, alert }: { bodies: PublicBody[];
                   <>
                     <p className="text-28 leading-tight">{num(reading.latest.v, reading.code)} <span className="text-17">{reading.unit}</span></p>
                     <p className="text-15">{plainName(reading.code)} at {placeOf(gauge.name)}, {when(reading.latest.t)}, provisional</p>
-                    <p className="mt-1"><State state={worst(gauge.vitals.filter((v) => v.state !== 'dark').map((v) => v.state))} />{dark > 0 && <span className="text-15"> and <State state="dark" word={`${count(dark, 'sensor')} gone dark`} /></span>}</p>
+                    <p className="mt-1"><Standing vitals={gauge.vitals.filter((v) => v.state !== 'dark')} />{dark > 0 && <span className="text-15"> and <State state="dark" word={`${count(dark, 'sensor')} gone dark`} /></span>}</p>
                   </>
                 ) : b.site ? <p><State state="unavailable" /> <span className="text-15">USGS has not sent a reading in the last six hours.</span></p> : (
                   <p className="text-15">{alert

@@ -1,6 +1,6 @@
 import type { ContextLabel } from '@/lib/anomaly';
-import type { Engine, VitalState } from '@/lib/types';
-import { when } from './format';
+import type { Engine, Vital, VitalState } from '@/lib/types';
+import { plainName, when } from './format';
 
 const STATES: Record<VitalState, [shape: string, word: string, colour: string]> = {
   normal: ['●', 'Normal', 'text-kelp'],
@@ -16,7 +16,20 @@ export function State({ state, word }: { state: VitalState; word?: string }) {
   return <span className={`${colour} font-semibold`}><span aria-hidden="true">{shape}&nbsp;</span>{word ?? name}</span>;
 }
 const ORDER: VitalState[] = ['unexplained', 'watch', 'suspect', 'normal', 'unavailable', 'dark'];
-export const worst = (states: VitalState[]): VitalState => ORDER.find((s) => states.includes(s)) ?? 'unavailable';
+/** What to call a measure. "Normal" is kept for one that has a usual range and is inside it. */
+function standing(v: Vital): { state: VitalState; word?: string } {
+  if (v.state !== 'normal') return { state: v.state };
+  if (!v.latest || !v.baseline) return { state: 'normal', word: 'Reporting' };
+  return v.latest.v > v.baseline.high ? { state: 'watch', word: 'Above usual' } : v.latest.v < v.baseline.low ? { state: 'watch', word: 'Below usual' } : { state: 'normal' };
+}
+/** One measure's standing, or for several the one that most needs a look, by name. */
+export function Standing({ vitals }: { vitals: Vital[] }) {
+  if (vitals.length === 1) return <State {...standing(vitals[0])} />;
+  const all = vitals.map((v) => ({ v, ...standing(v) }));
+  const top = ORDER.map((s) => all.find((x) => x.state === s)).find(Boolean);
+  if (!top) return <State state="unavailable" />;
+  return <State state={top.state} word={top.state === 'normal' || !top.word ? undefined : `${plainName(top.v.code, top.v.name)} ${top.word.toLowerCase()}`} />;
+}
 
 export const CONTEXT: Record<ContextLabel, { word: string; state: VitalState; meaning: string }> = {
   storm_explained: { word: 'Explained by a storm', state: 'normal', meaning: 'The river was high or it had rained. Noted, and nothing more.' },

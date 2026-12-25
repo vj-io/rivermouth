@@ -93,3 +93,4 @@ Each of these departs from the text above because a screenshot or a check showed
 - **A case finished under the demo clock says so beside its headline,** not only in the ledger.
 - **Sound.** "Listen to the week" plays seven days of a gauge in 28 seconds: rushing water follows the flow, a low note sinks as the water clouds, a bell marks midnight. It starts only when pressed, and every value in it is also in the charts.
 - **On paper** a case prints with its letters opened and its source addresses written out.
+- **"Normal" is kept for a reading inside its usual range.** One outside it that is not yet an event says ▲ above usual or below usual, and a measure with no usual range says only that it is reporting. A phone screenshot showed 331 FNU marked normal.
