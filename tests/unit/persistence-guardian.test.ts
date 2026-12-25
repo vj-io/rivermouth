@@ -214,12 +214,12 @@ test('login: locked without a long passcode, refused when wrong, and a session w
   assert.match(out.headers.get('set-cookie')!, /Max-Age=0/);
 });
 
-test('login: five tries per client and thirty overall, even with the right passcode', async (t) => {
+test('login: five tries per client, and a flood from many addresses never shuts the guardian out', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 900_000 }); // a window of its own that cannot end half-way
   process.env.GUARDIAN_PASSCODE = passcode;
   const tryFrom = async (ip: string, p = 'wrong passcode') => (await send('POST login', { passcode: p }, { cookie: null, ip })).status;
   for (let i = 0; i < 5; i++) assert.equal(await tryFrom('203.0.113.77'), 401);
   assert.equal(await tryFrom('203.0.113.77', passcode), 429);
-  for (let i = 0; i < 25; i++) assert.equal(await tryFrom(`198.51.100.${i}`), 401);
-  assert.equal(await tryFrom('198.51.100.200', passcode), 429);
+  for (let i = 0; i < 150; i++) assert.equal(await tryFrom(`198.51.100.${i}`), 401);
+  assert.equal(await tryFrom('198.51.100.200', passcode), 200);
 });
