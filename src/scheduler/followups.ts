@@ -2,7 +2,8 @@
  * Moves each open case along the follow-up ladder, at most one step per pass.
  *
  * What has already been done is read from the database every time, so a crash anywhere and any
- * number of passes give each step once. nudges_sent and escalation_level are raised by dispatch.
+ * number of passes give each step once. nudges_sent, escalation_level and
+ * last_outbound_at are raised by dispatch, in the transaction that marks a letter sent.
  */
 import { draftEscalation, draftNudge } from '../agent/compose.ts';
 import { db } from '../db/index.ts';
@@ -12,7 +13,7 @@ import { appendEvent } from '../lib/ledger.ts';
 import { loadRegistryFile } from '../lib/registry-file.ts';
 
 interface CaseRow {
-  id: string; public_id: string; water_body: string; status: CaseStatus; sent_at: string | null; last_out: string | null;
+  id: string; public_id: string; water_body: string; status: CaseStatus; sent_at: string | null; last_outbound_at: string | null;
   last_inbound_at: string | null; last_inbound_kind: InboundKind | null; auto_nudge: boolean; stale_flagged: boolean;
   nudges_done: number; level_done: number;
 }
@@ -26,7 +27,6 @@ export async function runFollowups(deps = real): Promise<number> {
   // A step the guardian discarded counts as done: the ladder goes on to the next one when it is due.
   const cases = await db.query<CaseRow>(
     `select c.*,
-       greatest(c.last_outbound_at, (select max(o.sent_at) from outbound_messages o where o.case_id = c.id and o.intent in ('nudge', 'escalation') and o.status = 'sent')) as last_out,
        greatest(c.nudges_sent, (select max(o.nudge_number) from outbound_messages o where o.case_id = c.id and o.intent = 'nudge' and o.status in ('sent', 'cancelled'))) as nudges_done,
        greatest(c.escalation_level, (select max(o.escalation_level) from outbound_messages o where o.case_id = c.id and o.intent = 'escalation' and o.status in ('sent', 'cancelled'))) as level_done
      from cases c where c.status in ('sent', 'acknowledged') order by c.opened_at`);
@@ -59,7 +59,7 @@ async function step(c: CaseRow, at: Date, deps: typeof real): Promise<boolean> {
   const rungs = registry.rivers.find((r) => r.slug === c.water_body)?.escalation.length ?? 1;
   const policy = { ...registry.followupPolicy, maxEscalationLevel: Math.min(registry.followupPolicy.maxEscalationLevel, rungs - 1) };
   const next = nextAction({
-    status: c.status, sentAt: c.sent_at ?? undefined, lastOutboundAt: c.last_out ?? undefined,
+    status: c.status, sentAt: c.sent_at ?? undefined, lastOutboundAt: c.last_outbound_at ?? undefined,
     lastInboundAt: c.last_inbound_at ?? undefined, lastInboundKind: c.last_inbound_kind ?? undefined,
     nudgesSent: c.nudges_done, escalationLevel: c.level_done, autoNudge: c.auto_nudge, staleFlagged: c.stale_flagged,
   }, at, policy);
