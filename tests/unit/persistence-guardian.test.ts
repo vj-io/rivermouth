@@ -182,6 +182,9 @@ test('an edited subject keeps the case number, because answers are matched to th
   await desk.edit(o.id, { subject: `[Rivermouth ${public_id}] Foam` }, run);
   await desk.edit(o.id, { body: 'only the text' }, run);
   assert.deepEqual(saved, [{ subject: `[Rivermouth ${public_id}] Foam at Side Cut` }, { subject: `[Rivermouth ${public_id}] Foam` }, { body: 'only the text' }]);
+  await db.query("update outbound_messages set intent = 'reply_to_reporter' where id = $1", [o.id]);
+  await desk.edit(o.id, { subject: 'Your letter' }, run);
+  assert.deepEqual(saved.at(-1), { subject: 'Your letter' }, 'a reply to a person needs no case number');
 });
 
 test('only a replay on the list can be loaded', async () => {
