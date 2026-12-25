@@ -10,7 +10,7 @@ import { Sandbox, Time, wroteIt } from './marks';
 type Status = Awaited<ReturnType<typeof deskStatus>>;
 interface Props { drafts: DeskDraft[]; alerts: DeskAlert[]; cases: DeskCase[]; names: Record<string, string>; site: SiteStatus; status: Status }
 const INTENT: Record<string, string> = { complaint: 'Complaint', nudge: 'Reminder', escalation: 'Letter to the next office up', a2a_downstream: 'Letter to another water', reply_to_reporter: 'Reply' };
-const KIND: Record<string, string> = { emergency: 'Possible emergency', injection: 'A letter tried to give orders', source_down: 'Data source down', held: 'Letter held back', agent_rejected: 'Letter from another agent refused', failed: 'A letter could not be read', send_failed: 'A letter was not sent' };
+const KIND: Record<string, string> = { emergency: 'Possible emergency', injection: 'A letter tried to give orders', source_down: 'Data source down', held: 'Needs a person', agent_rejected: 'Letter from another agent refused', failed: 'A letter could not be read', send_failed: 'A letter was not sent' };
 /** Every letter on a case goes into its public ledger whole, except a reply to the person who wrote. */
 const publishes = (d: DeskDraft) => d.caseId !== null && d.intent !== 'reply_to_reporter';
 const Say = ({ said }: { said: Said | null }) => <p role="status" className={`min-h-6 text-15 font-semibold ${said?.ok ? 'text-kelp' : 'text-magenta'}`}>{said?.text ?? ''}</p>;

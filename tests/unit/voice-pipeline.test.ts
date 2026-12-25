@@ -588,7 +588,7 @@ test('follow-ups go to the same office in the same thread; an escalation always 
   assert.deepEqual([a.status, a.to_addresses, a.in_reply_to, a.nudge_number], ['approved', [SANDBOX], sentId, 1]);
   assert.match(a.subject, /^Re: \[Rivermouth CUY-/);
   assert.match(a.body_text, /allowed this follow-up in advance[\s\S]*AI agent/);
-  assert.doesNotMatch(a.body_text, /reviewed, edited and approved by/, 'nobody read this one');
+  assert.doesNotMatch(a.body_text, /then read and approved by/, 'nobody read this one');
   if (!(escalation instanceof Error)) {
     const [e] = await rows('select * from outbound_messages where id = $1', [escalation.outboundId]);
     assert.deepEqual([e.status, e.requires_approval, e.to_addresses], ['awaiting_approval', true, [SANDBOX]]);

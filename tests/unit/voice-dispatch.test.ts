@@ -7,6 +7,7 @@ import { exportLedger } from '../../src/lib/ledger.ts';
 import { setSetting } from '../../src/lib/settings.ts';
 import { budgetState } from '../../src/outbound/budget.ts';
 import { readDesk } from '../../src/server/read.ts';
+import { deskAlert } from '../../src/outbound/desk.ts';
 import { approveOutbound, contentHash, createOutbound, discardOutbound, dispatchNext, editOutbound, OutboundError } from '../../src/outbound/dispatch.ts';
 
 process.env.PGLITE_DIR = 'memory://';
@@ -418,4 +419,13 @@ test('the same step asked for twice makes one row, and every body says an AI age
   assert.equal(r.subject, 'a Bcc: x');
   await editOutbound(plain.id, { body: 'Footer removed by hand.' });
   assert.match((await row(plain.id)).body_text, /AI agent/);
+});
+
+test('a long notice for the guardian ends at a whole word and says that it goes on', async () => {
+  await deskAlert('held', 'maumee', 'An office answered. '.repeat(20), { table: 'cases', id: 'whole' });
+  await deskAlert('held', 'maumee', 'Request the sample at Waterville. '.repeat(40), { table: 'cases', id: 'cut' });
+  const said = async (id: string) => (await db.query<{ summary: string }>('select summary from desk_alerts where ref_id = $1', [id]))[0].summary;
+  assert.equal(await said('whole'), 'An office answered. '.repeat(20));
+  assert.match(await said('cut'), /(Request|the|sample|at|Waterville\.)…$/);
+  assert.ok((await said('cut')).length <= 600);
 });

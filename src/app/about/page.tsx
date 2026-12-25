@@ -18,6 +18,7 @@ export default function About() {
     <div className="page pt-10">
       <h1 className="max-w-4xl text-40 sm:text-64">A river cannot write a letter. Its agent can.</h1>
       <p className="mt-5 measure text-21 leading-normal">Rivermouth gives a river an email inbox and an AI agent that looks after it. People write to the river. The agent checks what they saw against public data, writes back, and asks the authorities to look into it when there is reason to.</p>
+      <p className="mt-4"><a href="https://youtu.be/S5dWn2Nzk0U">Watch the film</a> (2 and a half minutes, on YouTube).</p>
 
       <section aria-labelledby="how" className="mt-16 grid gap-x-16 gap-y-8 lg:grid-cols-2">
         <div className="measure space-y-4">

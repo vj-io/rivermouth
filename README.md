@@ -4,7 +4,7 @@
 
 Rivermouth gives a river its own email inbox and an AI agent that works for it. The agent reads the river's public sensors, answers people who write to it, drafts evidence-backed pollution complaints for a human guardian to approve, and keeps asking until someone answers. Every step lands on a public ledger that your own browser can check.
 
-Built for GenHacks 2026, Healthcare & Environmental track. **Live: [rivermouth.deployxa.online](https://rivermouth.deployxa.online)**
+Built for GenHacks 2026, Healthcare & Environmental track. **Live: [rivermouth.deployxa.online](https://rivermouth.deployxa.online)**. **Film, two and a half minutes: [youtu.be/S5dWn2Nzk0U](https://youtu.be/S5dWn2Nzk0U)**
 
 You can write to a river there, or email one: `maumee@homingbox.net`, `cuyahoga@homingbox.net` or `lake-erie@homingbox.net`. The public site runs without a model key, so its letters are answered by fixed rules, and a band at the top of every page says so. With a key, or with your own Claude on your own machine, the same steps are done by Claude.
 
@@ -77,7 +77,7 @@ npm run build && npm run test:e2e
 
 ## Built with
 
-Next.js 16, TypeScript, PostgreSQL (or embedded PGlite), Tailwind and MapLibre GL. **Agentboxd** for the rivers' inboxes, webhooks and agent-to-agent mail. **Deployxa** for hosting. **OpenMotion**, from the OpenDesign project, for the film's title sequence. **Claude** at run time for reading letters, investigating and drafting. Data from the USGS Water Data API and NLDI, EPA ECHO and Open-Meteo.
+Next.js 16, TypeScript, PostgreSQL (or embedded PGlite), Tailwind and MapLibre GL. **Agentboxd** for the rivers' inboxes, webhooks and agent-to-agent mail. **Deployxa** for hosting. **OpenMotion**, from the OpenDesign project, for the film's title sequence ([how it was made](docs/opendesign.md)). **Claude** at run time for reading letters, investigating and drafting. Data from the USGS Water Data API and NLDI, EPA ECHO and Open-Meteo.
 
 Claude Code wrote most of the code, under a person's direction. Every library, data source, font and AI tool is listed in [docs/third-party.md](docs/third-party.md).
 

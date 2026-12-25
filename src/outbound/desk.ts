@@ -1,5 +1,6 @@
 /** What the guardian desk and the server log are told. Neither ever carries an address or a message body. */
 import { db } from '../db/index.ts';
+import { clip } from '../agent/words.ts';
 import { redactPublic } from '../lib/mail-safety.ts';
 
 type AlertKind = 'emergency' | 'injection' | 'agent_rejected' | 'failed' | 'held' | 'source_down' | 'send_failed';
@@ -9,7 +10,7 @@ export async function deskAlert(kind: AlertKind, waterBody: string, summary: str
   await db.query(
     `insert into desk_alerts (kind, water_body, summary, ref_table, ref_id) values ($1,$2,$3,$4,$5)
      on conflict (kind, ref_table, ref_id) do update set summary = excluded.summary, created_at = now(), cleared_at = null`,
-    [kind, waterBody, redactPublic(summary).slice(0, 300), ref.table, ref.id]);
+    [kind, waterBody, clip(redactPublic(summary), 600), ref.table, ref.id]);
 }
 
 export function logStep(step: string, fields: Record<string, unknown> = {}): void {

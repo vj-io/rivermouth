@@ -97,7 +97,7 @@ const existing = async (key: string): Promise<string | null> =>
 const signature = (body: WaterBodyConfig): string => {
   const name = guardian();
   const who = name ? `${name}, guardian for ${called(body)} with the Rivermouth project` : `a human guardian for ${called(body)} with the Rivermouth project`;
-  return `${name ? `${name}\nGuardian, ${body.name}\n\n` : ''}Drafted by an AI agent and reviewed, edited and approved by ${who}. The reporter's identity is withheld by default.`;
+  return `${name ? `${name}\nGuardian, ${body.name}\n\n` : ''}Drafted by an AI agent, then read and approved by ${who}. The reporter's identity is withheld by default.`;
 };
 const draftCreated = (caseId: string, intent: string, what: string) => appendOnce({
   caseId, kind: 'draft_created', actor: 'agent', data: { intent }, summary: `${what} drafted. It waits for a guardian to read and approve it.`,
