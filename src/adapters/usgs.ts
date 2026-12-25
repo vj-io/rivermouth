@@ -85,7 +85,7 @@ export async function getLatest(site: string): Promise<UsgsReading[]> {
 
 export async function getSeries(site: string, param: string, start: Date, end: Date): Promise<UsgsReading[]> {
   const rows = toReadings(await items('continuous', {
-    monitoring_location_id: site, parameter_code: param, limit: '10000',
+    monitoring_location_id: site, parameter_code: param, limit: '50000',
     time: `${start.toISOString()}/${end.toISOString()}`,
   }));
   return rows.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));

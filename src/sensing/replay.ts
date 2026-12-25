@@ -3,7 +3,7 @@ import { db, json, tx } from '../db/index.ts';
 import { realNow } from '../lib/clock.ts';
 import { getSettings, setSetting, type ReplayState } from '../lib/settings.ts';
 import { detect, type Detected } from './detect.ts';
-import { fixtureIds, readFixture } from './fixture.ts';
+import { fixtureIds, fixtureReadings, readFixture } from './fixture.ts';
 import { saveReadings } from './readings.ts';
 
 export interface ReplayInfo { id: string; slug: string; title: string; from: string; to: string; what: string }
@@ -24,9 +24,7 @@ export async function listReplays(): Promise<ReplayInfo[]> {
 export async function loadReplay(id: string): Promise<ReplayState> {
   const f = readFixture(id);
   await clearReplay();
-  const rows = Object.entries(f.readings).flatMap(([site, params]) => Object.entries(params).flatMap(
-    ([param, series]) => series.map(([t, v, approval, qualifier]) => ({ site, param, t, v, approval, qualifier }))));
-  await saveReadings('replay', rows);
+  await saveReadings('replay', fixtureReadings(f));
   const state: ReplayState = {
     id, slug: f.slug, site: f.site, from: f.from, to: f.to,
     // The first seven days are the detector's baseline, so play starts a day before the event.

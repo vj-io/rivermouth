@@ -27,25 +27,28 @@ const file = (site: string, param: string, month: string) => `.cache/usgs/${site
 
 export async function pull(): Promise<void> {
   mkdirSync('.cache/usgs', { recursive: true });
-  const jobs = ARCHIVE.flatMap((a) => PARAMS.flatMap((p) => months(a.from, a.to).map((m) => ({ site: a.site, p, m }))))
-    .filter((j) => !existsSync(file(j.site, j.p, j.m)));
-  console.log(`${jobs.length} month files to fetch`);
-  let done = 0, failed = 0;
-  const worker = async () => {
-    for (let j = jobs.shift(); j; j = jobs.shift()) {
-      const [y, mo] = j.m.split('-').map(Number);
-      try {
-        const rows = await getSeries(j.site, j.p, new Date(Date.UTC(y, mo - 1, 1)), new Date(Date.UTC(y, mo, 1) - 1000));
-        writeFileSync(file(j.site, j.p, j.m), JSON.stringify(rows.map((r): Row => [r.t, r.v, r.approval, r.qualifier])));
-        if (++done % 25 === 0) console.log(`${done} fetched`);
-      } catch (e) {
-        failed++;
-        console.log(`${j.site} ${j.p} ${j.m}: ${(e as Error).message}`);
+  // One request per series for its missing months, then cached month by month.
+  const jobs = ARCHIVE.flatMap((a) => PARAMS.map((p) => ({ site: a.site, p, want: months(a.from, a.to).filter((m) => !existsSync(file(a.site, p, m))) })))
+    .filter((j) => j.want.length);
+  console.log(`${jobs.length} series to fetch`);
+  let waits = 0;
+  for (let j = jobs.shift(); j; j = jobs.shift()) {
+    const [from, to] = [j.want[0], j.want.at(-1)!].map((m) => m.split('-').map(Number));
+    try {
+      const rows = await getSeries(j.site, j.p, new Date(Date.UTC(from[0], from[1] - 1, 1)), new Date(Date.UTC(to[0], to[1], 1) - 1000));
+      for (const m of j.want) {
+        writeFileSync(file(j.site, j.p, m), JSON.stringify(rows.filter((r) => r.t.startsWith(m)).map((r): Row => [r.t, r.v, r.approval, r.qualifier])));
       }
+      console.log(`${j.site} ${j.p}: ${rows.length} readings`);
+    } catch (e) {
+      console.log(`${j.site} ${j.p}: ${(e as Error).message}`);
+      if (++waits > 15) break;
+      jobs.unshift(j);
+      // USGS allows a set number of requests an hour without a key.
+      await new Promise((r) => setTimeout(r, 300_000));
     }
-  };
-  await Promise.all([worker(), worker(), worker()]);
-  console.log(`done: ${done} fetched, ${failed} failed`);
+  }
+  console.log(`done, ${jobs.length} series left`);
 }
 
 /** All cached months of one series, oldest first. */

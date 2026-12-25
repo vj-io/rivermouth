@@ -17,20 +17,21 @@ export async function pollSensors(): Promise<PollResult> {
   const now = realNow();
   const result: PollResult = { polled: [], errors: [] };
   await Promise.all(allGauges().map(async (g) => {
-    try {
-      for (const param of g.parameters) {
+    let failed: string | null = null;
+    // One parameter failing must not stop the others being read.
+    for (const param of g.parameters) {
+      try {
         const [last] = await db.query<{ t: string | null }>(
           "select max(t) as t from readings where source = 'live' and site = $1 and param = $2", [g.usgs, param]);
         const from = Math.max(now.getTime() - 8 * DAY, last.t ? Date.parse(last.t) - OVERLAP : 0);
         await saveReadings('live', await getSeries(g.usgs, param, new Date(from), now));
+      } catch (e) {
+        failed = e instanceof Error ? e.message : String(e);
       }
-      result.polled.push(g.usgs);
-      await sourceStatus(`usgs:${g.usgs}`, g.slug, null);
-    } catch (e) {
-      const error = e instanceof Error ? e.message : String(e);
-      result.errors.push({ site: g.usgs, error });
-      await sourceStatus(`usgs:${g.usgs}`, g.slug, `${g.name}: ${error}`);
     }
+    if (failed === null) result.polled.push(g.usgs);
+    else result.errors.push({ site: g.usgs, error: failed });
+    await sourceStatus(`usgs:${g.usgs}`, g.slug, failed === null ? null : `${g.name}: ${failed}`);
   }));
   // Stamped even when every source failed, so the scheduler does not retry every 30 seconds.
   await setSetting('last_sensor_poll_at', now.toISOString());
