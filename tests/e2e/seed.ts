@@ -8,6 +8,7 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { closeDb, db, json } from '../../src/db/index.ts';
 import { DEFAULT_RULES, classifyContext, scan, type Reading } from '../../src/lib/anomaly.ts';
+import { exportLedger } from '../../src/lib/ledger.ts';
 import { canonical, seal } from '../../src/lib/ledger-hash.ts';
 import type { A2aPayload, Findings } from '../../src/lib/schemas.ts';
 
@@ -150,6 +151,8 @@ async function seed(): Promise<void> {
     ('source_down', 'cuyahoga', 'Test alert: USGS did not answer for 40 minutes.', 'gauge', 'test-2')`);
   await db.query("insert into settings (key, value) values ('last_sensor_poll_at', $1::jsonb), ('last_tick_at', $1::jsonb) on conflict (key) do update set value = excluded.value", [json(new Date(now - 60_000).toISOString())]);
 
+  // The published ledgers as files, for tests that run before the ledger route exists.
+  writeFileSync(join(E2E_DB, '..', 'e2e-ledgers.json'), json(Object.fromEntries(await Promise.all(cases.map(async (c) => [c.id, await exportLedger(c.id)])))));
   const n = await db.query<{ n: number }>('select count(*) as n from readings');
   writeFileSync(join(E2E_DB, '..', 'e2e-seeded.json'), canonical({ at: new Date(now).toISOString(), readings: n[0].n, cases: cases.length }));
   await closeDb();

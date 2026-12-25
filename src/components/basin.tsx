@@ -10,11 +10,11 @@ export function basin(f: Frame) {
   const all: Course = { lengthKm: 1, gauges: [], line: [...COURSES.maumee.line, ...COURSES.cuyahoga.line, [-83.4, 42.15], [-81.0, 42.15]] };
   const { project } = layLine(all, f);
   const river = (slug: string) => {
-    const c = COURSES[slug], pts = c.line.map(([x, y]) => project(x, y)) as XY[], line = layLine(all, f);
-    return { slug, pts, d: toPath(pts), mouth: pts[pts.length - 1], start: pts[0], line };
+    const pts: XY[] = COURSES[slug].line.map(([x, y]) => project(x, y));
+    return { slug, d: toPath(pts), mouth: pts[pts.length - 1] };
   };
-  const rivers = ['maumee', 'cuyahoga'].map(river), [a, b] = rivers.map((r) => r.mouth), top = project(-83.4, 42.15)[1], right = project(-81.0, 42.15)[0];
-  return { project, rivers, lake: `M${a.join(' ')}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 + f.h * 0.05} ${b.join(' ')}L${right} ${(b[1] + top) / 2}L${right} ${top}L${a[0]} ${top}Z` };
+  const rivers = ['maumee', 'cuyahoga'].map(river), [a, b] = rivers.map((r) => r.mouth), [left, top] = project(-83.05, 42.15);
+  return { project, rivers, lake: `M${a.join(' ')}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 + f.h * 0.05} ${b.join(' ')}L${f.w} ${(b[1] * 2 + top) / 3}L${f.w} ${top}L${left} ${top}Z` };
 }
 
 export function BasinGlyph({ className = '' }: { className?: string }) {
@@ -46,13 +46,14 @@ export function BasinChart({ w, h, font, writing, className }: { w: number; h: n
         <g key={r.slug} fill="none" strokeLinejoin="round" strokeLinecap="round">
           <path d={r.d} stroke="var(--color-shoal)" strokeWidth={30 * s + 8} />
           <path d={r.d} stroke="var(--color-river)" strokeWidth={7 * s + 1.5} />
-          <path d={r.d} stroke="#fff" strokeWidth={2 * s + 0.6} strokeDasharray="4 22" className="flowing" />
+          <path d={r.d} stroke="#fff" strokeOpacity="0.75" strokeWidth={1.6 * s + 0.4} strokeDasharray="12 34" className="flowing" />
           <circle cx={r.mouth[0]} cy={r.mouth[1]} r={9 * s + 2} fill="#fff" stroke={writing.includes(r.slug) ? 'var(--color-magenta)' : 'var(--color-ink)'} strokeWidth={3} />
         </g>
       ))}
       <g className="water" fill="var(--color-river)">
         <text x={b.project(-82.35, 41.86)[0]} y={b.project(-82.35, 41.86)[1]} textAnchor="middle" fontSize={font * 3} letterSpacing={font * 0.15}>Lake Erie</text>
         {b.rivers.map((r) => { const n = NAMES[r.slug], [x, y] = b.project(...n.at); return <text key={r.slug} x={x} y={y} textAnchor={n.anchor} fontSize={font * 1.7}>{n.name}</text>; })}
+        <text x={b.project(-84.78, 40.8)[0]} y={b.project(-84.78, 40.8)[1]} fontSize={font * 1.15}>St. Marys River</text>
       </g>
       <g fontSize={font} fontWeight="600" fill="var(--color-ink)">
         <text x={b.rivers[0].mouth[0] - 16 * s - 6} y={b.rivers[0].mouth[1] - 10 * s - 4} textAnchor="end">Toledo</text>

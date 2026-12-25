@@ -97,7 +97,7 @@ function Draft({ d, river }: { d: DeskDraft; river: string }) {
         {mode === 'discard' && (
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void call('POST', `outbound/${d.id}/discard`, { reason }, 'Thrown away.'); }}>
             <label className="block font-semibold">Why not send it?<textarea className="field mt-1 font-normal" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} required maxLength={300} /></label>
-            <p className="text-15">Your reason is written into the case&rsquo;s public ledger.</p>
+            <p className="text-15">Your reason stays on this desk. The public ledger says only that a guardian decided not to send it.</p>
             <p className="flex flex-wrap gap-3"><button type="submit" className="btn" disabled={busy}>Throw it away</button><button type="button" className="btn btn-quiet" onClick={() => setMode('read')}>Keep it</button></p>
           </form>
         )}

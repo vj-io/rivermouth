@@ -176,7 +176,12 @@ function Water({ line, from, widthAt, flow, frame }: { line: Line; from: number;
       }
       raf = requestAnimationFrame(draw);
     };
-    const update = () => { cancelAnimationFrame(raf); last = 0; if (seen && !document.hidden && !stopped) raf = requestAnimationFrame(draw); };
+    const update = () => {
+      const run = seen && !document.hidden && !stopped;
+      cancelAnimationFrame(raf); last = 0;
+      canvas.dataset.flowing = run ? 'yes' : 'no';
+      if (run) raf = requestAnimationFrame(draw);
+    };
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; update(); });
     const ro = new ResizeObserver(size);
     // The water starts moving once the line has finished drawing itself.
@@ -184,7 +189,6 @@ function Water({ line, from, widthAt, flow, frame }: { line: Line; from: number;
     void Promise.allSettled(drawing.map((a) => a.finished)).then(() => {
       if (stopped) return;
       size(); ro.observe(canvas); io.observe(canvas);
-      canvas.dataset.flowing = 'yes';
       document.addEventListener('visibilitychange', update);
     });
     return () => { stopped = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', update); };

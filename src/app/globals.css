@@ -89,7 +89,7 @@
 .maplibregl-ctrl-attrib { font-size: 0.75rem; }
 .maplibregl-ctrl-attrib a { color: var(--color-ink); }
 .maplibregl-popup-content { border-radius: 0; box-shadow: none; border: 1.5px solid var(--color-ink); padding: 0.75rem 1.75rem 0.75rem 0.9rem; font-size: var(--text-15); line-height: 1.4; }
-.maplibregl-canvas:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: -3px; }
+.maplibregl-canvas:focus-visible, .maplibregl-ctrl-group button:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: -3px; }
 
 /* The case ledger: water bank, river, land bank. Narrow screens keep the river at the left edge. */
 .ledger > li { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding-bottom: 1.75rem; }
@@ -128,4 +128,4 @@
 
 /* On the network chart, light dashes run the way the water does. */
 .flowing { animation: flowing 1.6s linear infinite; }
-@keyframes flowing { to { stroke-dashoffset: -26; } }
+@keyframes flowing { to { stroke-dashoffset: -46; } }

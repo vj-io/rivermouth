@@ -13,7 +13,7 @@ const STATES: Record<VitalState, [shape: string, word: string, colour: string]> 
 /** Always a word, a shape and a colour. */
 export function State({ state, word }: { state: VitalState; word?: string }) {
   const [shape, name, colour] = STATES[state];
-  return <span className={`${colour} whitespace-nowrap font-semibold`}><span aria-hidden="true">{shape}</span> {word ?? name}</span>;
+  return <span className={`${colour} font-semibold`}><span aria-hidden="true">{shape}&nbsp;</span>{word ?? name}</span>;
 }
 const ORDER: VitalState[] = ['unexplained', 'watch', 'suspect', 'normal', 'unavailable', 'dark'];
 export const worst = (states: VitalState[]): VitalState => ORDER.find((s) => states.includes(s)) ?? 'unavailable';

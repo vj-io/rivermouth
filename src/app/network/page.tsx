@@ -20,7 +20,7 @@ export default async function Network() {
       <p className="mt-4 measure text-21 leading-normal">What goes past one town today reaches the next one tomorrow. When a river&rsquo;s agent sees something, it writes to the water downstream before it gets there.</p>
       <BasinChart w={1200} h={560} font={17} writing={writing} className="mt-8 hidden w-full md:block" />
       <BasinChart w={400} h={215} font={12} writing={writing} className="mt-8 w-full md:hidden" />
-      <p className="mt-2 text-15 text-ink-soft">Both rivers drawn from the USGS network, in their true places. The lake&rsquo;s shoreline is not drawn. A ringed mouth in magenta means that river has written to the lake in the last week.</p>
+      <p className="mt-2 text-15 text-ink-soft">The rivers are drawn from the USGS network, in their true places. The lake&rsquo;s shore is only suggested. A mouth ringed in magenta belongs to a river that has written to the lake in the last week.</p>
 
       <section aria-labelledby="who" className="mt-16">
         <h2 id="who" className="text-40">Which runs into which</h2>
