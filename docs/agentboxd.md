@@ -20,7 +20,8 @@ The app creates them itself the first time it runs with a key; `node scripts/pro
 | `inboxes.create` with `client_id` | One lasting address for each river | `src/adapters/agentboxd.ts` |
 | Signed webhooks | A letter starts work within seconds. The signature is checked over the raw body, and old timestamps are refused | `src/app/api/webhooks/agentboxd/handler.ts` |
 | `messages.get` | A webhook only says that a message exists. The content is always fetched again through the API, so a forged body changes nothing | `src/agent/pipeline.ts` |
-| `messages.reply` and `messages.send` with idempotency keys | Answers stay in their thread, and a retry after a crash cannot send twice | `src/outbound/dispatch.ts` |
+| `messages.reply` and `messages.send` with idempotency keys | Answers stay in their thread, and a retry after a crash cannot send twice | `src/adapters/agentboxd.ts`, `src/outbound/dispatch.ts` |
+| The `authentication-results` header it adds | An answer repeats the writer's subject only when DMARC proved who wrote, so a faked letter cannot put its words in a stranger's inbox | `src/adapters/agentboxd.ts` |
 | Agent-to-agent messages (`type: event` with `data`) | A river warns the lake below it with a versioned JSON message and a plain-language copy | `src/agent/a2a.ts` |
 | `agent.verified` and `agent.from` | Who really sent an agent message. The From header is never believed | `src/agent/pipeline.ts`, `src/agent/a2a.ts` |
 | `withheld` and `virus-unscanned` | Mail held for screening waits for a person, and an attachment nobody scanned is never opened | `src/adapters/agentboxd.ts` |
@@ -48,6 +49,10 @@ Mail between two Agentboxd inboxes always arrives on the agent channel, whoever 
 ## The model never picks a recipient
 
 No text from an email or a model can become an address. `resolveRecipients()` reads recipients from the message being answered or from the registry file, and `assertRecipientsAllowed()` checks them again just before the send. `src/outbound/dispatch.ts` is the only file that sends for a river. The one other sender is the sandbox office's script, `src/scheduler/sandbox.ts`, which can only answer our own inboxes. `tests/unit/voice-static.test.ts` fails if any other file tries.
+
+## What the live service taught us
+
+Our first real answer went to the writer's spam folder. The same words sent again with `messages.reply`, inside the writer's own thread, arrived in the inbox. But that call takes no recipient and no subject: it uses the other side's From, Reply-To and subject, and a stranger controls all three. So the adapter reads the original message first and uses `messages.reply` only when it would send exactly what we would: to the one address we resolved, under the subject we recorded. In every other case the message goes out as a new one. `fixtures/agentboxd/message.json` is that first real letter, with the personal details replaced.
 
 ## Without a key
 

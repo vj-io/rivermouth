@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Agentboxd } from 'agentboxd';
@@ -88,11 +89,41 @@ test('agentboxd: what was approved is what is sent, subject and recipient includ
   assert.deepEqual(await db.query('select provider_message_id, thread_id from outbound_messages where id = $1', [id]), [{ provider_message_id: 's1', thread_id: 't9' }]);
 });
 
-test('agentboxd: a hostile Reply-To cannot redirect an answer', async () => {
-  const { mail, calls } = provider({ 'GET /v1/messages/m1': { body: message({ reply_to: 'press@evil.example' }) }, 'POST /v1/inboxes/i1/messages/send': { body: { id: 's1' } } });
-  await mail.reply('i1', 'm1', out, 'key-1');
-  assert.equal(calls.some((c) => c.path.endsWith('/reply')), false);
-  assert.deepEqual([calls.at(-1)!.path, calls.at(-1)!.body!.to, calls.at(-1)!.key], ['/v1/inboxes/i1/messages/send', ['jane@example.org'], 'key-1']);
+test('agentboxd: an answer stays in its thread, but only when the provider would send it where and as we said', async () => {
+  const reply = 'POST /v1/inboxes/i1/messages/m1/reply', send = 'POST /v1/inboxes/i1/messages/send';
+  const answer = async (over: object, msg = out) => {
+    const { mail, calls } = provider({ 'GET /v1/messages/m1': { body: message(over) }, [reply]: { body: { id: 'r1', thread_id: 't1' } }, [send]: { body: { id: 's1', thread_id: 't9' } } });
+    const { id } = await mail.reply('i1', 'm1', msg, 'key-1');
+    const posts = calls.filter((c) => c.method === 'POST');
+    assert.deepEqual([posts.length, posts[0].key, posts[0].body!.text], [1, 'key-1', 'answer']);
+    if (id === 's1') assert.deepEqual([posts[0].body!.to, posts[0].body!.subject], [msg.to, msg.subject]);
+    return id;
+  };
+  assert.equal(await answer({}), 'r1');
+  assert.equal(await answer({ subject: 'RE: Hi' }, { ...out, subject: 'RE: Hi' }), 'r1', 'no second Re:');
+  assert.equal(await answer({ reply_to: 'press@evil.example' }), 's1', 'a hostile Reply-To cannot redirect an answer');
+  assert.equal(await answer({ from: 'Mallory <mallory@evil.example>' }), 's1', 'the sender is not who we answer');
+  assert.equal(await answer({ from: 'jane@example.org, mallory@evil.example' }), 's1', 'nobody can say who wrote');
+  assert.equal(await answer({ subject: 'Your account is locked' }), 's1', 'the subject is not ours');
+  assert.equal(await answer({}, { ...out, to: ['jane@example.org', 'other@example.org'] }), 's1', 'one of two recipients');
+  assert.equal(await answer({ direction: 'outbound' }), 's1', 'a message of our own');
+  assert.equal(await answer({ channel: 'agent', agent: { verified: true, from: 'jane@example.org' } }), 's1', 'the agent channel has its own sender');
+});
+
+test('agentboxd: a message as the live service really gives it', async () => {
+  const { mail } = provider({ 'GET /v1/messages/m1': { body: JSON.parse(readFileSync('fixtures/agentboxd/message.json', 'utf8')) } });
+  const m = await mail.fetchMessage('m1');
+  assert.deepEqual([m.channel, m.from, m.senderProven, m.authFailed, m.withheld, m.agentVerified, m.attachments.length, m.receivedAt],
+    ['email', 'A Writer <writer@example.org>', true, false, false, false, 0, '2026-12-25T09:36:33.889Z']);
+  assert.match(m.text, /^Hello river,[^]*Thank you$/);
+});
+
+test('agentboxd: the sender is proven only by the provider\'s own DMARC verdict', async () => {
+  const proven = async (value: unknown) => (await provider({ 'GET /v1/messages/m1': { body: message({ headers: { 'authentication-results': value } }) } }).mail.fetchMessage('m1')).senderProven;
+  // As received on 25 December 2026, addresses changed.
+  const real = 'mx.agentboxd.com; dkim=pass header.i=@example.org header.s=20260707; spf=pass (mx.agentboxd.com: domain of jane@example.org designates 192.0.2.1 as permitted sender) smtp.mailfrom=jane@example.org; arc=pass (i=1); dmarc=pass (p=NONE sp=QUARANTINE arc=pass) policy.dmarc=none header.from=example.org';
+  assert.equal(await proven(real), true);
+  for (const no of [real.replace('dmarc=pass', 'dmarc=fail'), real.replace('dmarc=pass', 'dmarc=none'), real.replace('mx.agentboxd.com;', 'mx.evil.example;'), 'mx.agentboxd.com; spf=pass (dmarc=pass) smtp.mailfrom=x', real.replaceAll('jane@', '"; dmarc=pass "@').replace('arc=pass (i=1); dmarc=pass', 'arc=none; dmarc=fail'), [real, real], undefined, '']) assert.equal(await proven(no), false, String(no));
 });
 
 test('agentboxd: on the agent channel the signature names the sender, not the From header', async () => {

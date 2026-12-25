@@ -1,6 +1,6 @@
 /** Turns a message or an anomaly into findings, a reply and sometimes a case. Owner: voice. */
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { getMail, type InboundMail, type MailAdapter } from '../adapters/mail.ts';
+import { getMail, replySubject, type InboundMail, type MailAdapter } from '../adapters/mail.ts';
 import { db, json, tx } from '../db/index.ts';
 import { now, realNow } from '../lib/clock.ts';
 import { bareAddress, redactPublic } from '../lib/mail-safety.ts';
@@ -29,7 +29,7 @@ export interface InboundRow {
   id: string; provider_message_id: string; water_body: string; thread_id: string | null; channel: 'email' | 'agent' | 'web';
   from_address: string; subject: string | null; body_text: string | null; headers: Record<string, string>;
   attachments: { id: string; filename: string; content_type: string; size: number }[];
-  received_at: string; triage: Triage | null; findings: Findings | null; engine: Engine | null;
+  received_at: string; sender_proven: boolean | null; triage: Triage | null; findings: Findings | null; engine: Engine | null;
   attempts: number; status: InboundStatus; case_id: string | null; error: string | null;
 }
 
@@ -136,10 +136,10 @@ async function work(id: string, deps: Deps): Promise<void> {
   const from = addressOf(mail.from);
   await db.query(
     `update inbound_messages set thread_id = $2, channel = $3, from_address = $4, subject = $5, body_text = $6, headers = $7::jsonb, attachments = $8::jsonb,
-       received_at = $9, agent_verified = $10 where id = $1`,
+       received_at = $9, agent_verified = $10, sender_proven = $11 where id = $1`,
     [id, mail.threadId, mail.channel, from, clean(mail.subject), clean(mail.text).slice(0, 20_000), json(mail.headers).replaceAll('\\u0000', ''),
       json(mail.attachments.map((a) => ({ id: a.id, filename: a.filename, content_type: a.contentType, size: a.size }))).replaceAll('\\u0000', ''),
-      mail.receivedAt, mail.channel === 'agent' ? mail.agentVerified : null]);
+      mail.receivedAt, mail.channel === 'agent' ? mail.agentVerified : null, mail.channel === 'email' && mail.senderProven === true]);
   const row = await load(id);
   if (mail.withheld) return hold(row, 'withheld', 'The mail provider is holding a message back for screening.');
 
@@ -221,7 +221,7 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
       slug: r.water_body, bodyName: called(body), hasGauge: !!body.site, triage: { ...triage, emergency }, findings, caseId: publicId, drafted, subject: r.subject ?? '', channel: r.channel,
     });
     await createOutbound({
-      waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, subject: text.subject, body: text.body, inboundId: r.id,
+      waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, subject: answerSubject(r) ?? text.subject, body: text.body, inboundId: r.id,
       caseId: (await load(r.id)).case_id ?? undefined, inReplyTo: r.channel === 'web' ? undefined : r.provider_message_id,
       engine: text.engine, requiresApproval: false, idempotencyKey: replyKey,
     });
@@ -290,11 +290,14 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   return answer(findings, found, publicId, drafted);
 }
 
+/** The writer's own subject, so that the answer stays in their thread. Only for a proven sender: a faked letter must not put its words in someone else's inbox. */
+const answerSubject = (r: InboundRow): string | null => (r.sender_proven && r.subject?.trim() ? replySubject(r.subject) : null);
+
 /** One a day for each writer, whatever their letters are like: the key is the same for the second. */
 async function sendPhoneLine(r: InboundRow, body: WaterBodyConfig): Promise<void> {
-  const writer = createHash('sha256').update(r.from_address).digest('hex').slice(0, 32);
+  const writer = createHash('sha256').update(r.from_address).digest('hex').slice(0, 32), line = phoneLine(body);
   await createOutbound({
-    waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, ...phoneLine(body), inboundId: r.id,
+    waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, subject: answerSubject(r) ?? line.subject, body: line.body, inboundId: r.id,
     inReplyTo: r.channel === 'web' ? undefined : r.provider_message_id, engine: 'rules', requiresApproval: false,
     idempotencyKey: `${PHONE_LINE}${realNow().toISOString().slice(0, 10)}:${writer}`,
   });

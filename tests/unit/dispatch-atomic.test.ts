@@ -1,4 +1,4 @@
-/** An approval, a discard or a send lands together with its ledger entry, and two processes finishing one send record it once. */
+/** An edit, an approval, a discard or a send lands together with its ledger entry, and two processes finishing one send record it once. */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -9,7 +9,7 @@ delete process.env.DATABASE_URL;
 const { closeDb, db, usingEmbeddedDb } = await import('../../src/db/index.ts');
 const { provisionInboxes } = await import('../../src/adapters/mail.ts');
 const { exportLedger } = await import('../../src/lib/ledger.ts');
-const { approveOutbound, createOutbound, discardOutbound, dispatchNext } = await import('../../src/outbound/dispatch.ts');
+const { approveOutbound, createOutbound, discardOutbound, dispatchNext, editOutbound } = await import('../../src/outbound/dispatch.ts');
 
 before(provisionInboxes);
 after(closeDb);
@@ -24,10 +24,12 @@ const status = async (id: string) => (await db.query<{ status: string }>('select
 const approve = async (id: string) => approveOutbound(id, (await db.query<{ h: string }>('select content_sha256 as h from outbound_messages where id = $1', [id]))[0].h, 'Ada Guardian');
 const kinds = async (publicId: string) => (await exportLedger(publicId)).map((e) => e.payload!.kind);
 
-test('when the ledger entry cannot be written, the approval, the discard and the send are not recorded either', async () => {
+test('when the ledger entry cannot be written, the edit, the approval, the discard and the send are not recorded either', async () => {
   const o = await complaint();
-  await db.query("alter table case_events add constraint broken check (kind not in ('approved', 'discarded', 'sent')) not valid");
+  await db.query("alter table case_events add constraint broken check (kind not in ('edited', 'approved', 'discarded', 'sent')) not valid");
   try {
+    await assert.rejects(editOutbound(o.id, { body: 'Other words.' }));
+    assert.match((await db.query<{ b: string }>('select body_text as b from outbound_messages where id = $1', [o.id]))[0].b, /^Foam\./);
     await assert.rejects(approve(o.id));
     assert.equal(await status(o.id), 'awaiting_approval');
     await assert.rejects(discardOutbound(o.id, 'Ada Guardian', 'no'));

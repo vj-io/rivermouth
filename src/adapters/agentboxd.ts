@@ -1,6 +1,7 @@
 /** The only file that imports the Agentboxd SDK. Owner: voice. */
 import { Agentboxd, AgentboxdError, DEFAULT_BASE_URL, type Message } from 'agentboxd';
-import { MailError, MAX_ATTACHMENT_BYTES, type InboundMail, type MailAdapter } from './mail.ts';
+import { bareAddress } from '../lib/mail-safety.ts';
+import { MailError, MAX_ATTACHMENT_BYTES, replySubject, type InboundMail, type MailAdapter, type OutboundMail } from './mail.ts';
 
 /** Refusals that pass with time. Every other 4xx needs a person. */
 const RETRYABLE = new Set([408, 423, 425, 429]);
@@ -15,6 +16,9 @@ async function call<T>(work: Promise<T>): Promise<T> {
 
 /** The provider's verdicts on the sender. Its documentation names the first two. */
 const AUTH_FAILED = /^(?:dmarc|spf|dkim|auth)[-_]fail(?:ed)?$/i;
+
+/** The verdict line the provider's own server writes. Two such lines, one from elsewhere, or a second verdict that a sender could have put in their own address, prove nothing. */
+const proven = (line: unknown): boolean => typeof line === 'string' && /^mx\.agentboxd\.com;(?:[^;]*;)*\s*dmarc=pass\b/.test(line) && line.match(/(?<![.\w])dmarc=/g)!.length === 1;
 
 /** Who really sent it: on the agent channel the provider's signature says, never the From header. */
 const senderOf = (m: Message) => (m.channel === 'agent' ? m.agent?.from ?? '' : m.from);
@@ -32,7 +36,14 @@ export function toInbound(m: Message): InboundMail {
     })),
     receivedAt: m.received_at ?? m.created_at, agentVerified: m.channel === 'agent' && m.agent?.verified === true,
     data: m.data ?? null, withheld: !!m.withheld, authFailed: !!m.labels?.some((l) => AUTH_FAILED.test(l)),
+    senderProven: m.channel !== 'agent' && proven(m.headers?.['authentication-results']),
   };
+}
+
+function wouldSendTheSame(m: Message, msg: OutboundMail): boolean {
+  if (m.direction !== 'inbound' || m.channel === 'agent' || msg.data !== undefined || msg.subject !== replySubject(m.subject ?? '')) return false;
+  // `bareAddress` throws when there is not exactly one address.
+  try { return msg.to.length === 1 && bareAddress(msg.to[0]) === bareAddress(m.from) && (!m.reply_to || bareAddress(m.reply_to) === bareAddress(m.from)); } catch { return false; }
 }
 
 // The SDK sets no time limit of its own.
@@ -74,9 +85,15 @@ export function agentboxdMail(client = new Agentboxd({ fetch: timedFetch }), fet
       const m = await call(client.messages.send(inboxId, { to, subject, text, html, type, data: data as never }, { idempotencyKey }));
       return { id: m.id, threadId: m.thread_id ?? null };
     },
-    // The provider's own reply takes no subject and no recipient: it uses the other side's subject and
-    // their Reply-To. What a guardian approved goes out as approved, at the price of a new thread.
-    reply: (inboxId, _inReplyTo, msg, idempotencyKey) => mail.send(inboxId, msg, idempotencyKey),
+    // An answer inside its thread reaches the inbox; the same words in a thread of their own were taken for spam. But the
+    // provider's reply takes no subject and no recipient: it uses the other side's subject and their Reply-To. So it is
+    // used only when those are exactly what we would send. Otherwise the message goes out as given, in a new thread.
+    async reply(inboxId, inReplyTo, msg, idempotencyKey) {
+      const m = await call(client.messages.get(inReplyTo));
+      if (!wouldSendTheSame(m, msg)) return mail.send(inboxId, msg, idempotencyKey);
+      const r = await call(client.messages.reply(inboxId, inReplyTo, { text: msg.text, html: msg.html }, { idempotencyKey }));
+      return { id: r.id, threadId: r.thread_id ?? null };
+    },
   };
   return mail;
 }

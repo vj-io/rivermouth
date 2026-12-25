@@ -1,0 +1,19 @@
+{
+ "id": "a1b2c3d4-0001-4000-8000-000000000001",
+ "type": "message.received",
+ "created_at": "2026-09-25T09:14:03.311Z",
+ "data": {
+  "inbox_id": "6f1c2a9e-3b7d-4c55-9a51-0d2f8e4b7c10",
+  "thread_id": "b2d4e6f8-1a3c-4e5f-8a9b-7c6d5e4f3a21",
+  "message_id": "0e9d8c7b-6a5f-4e3d-9c2b-1a0f9e8d7c65",
+  "from": "Dana Whitfield <dana@example.com>",
+  "to": [
+   "support-bot@homingbox.net"
+  ],
+  "subject": "Invoice #4471 was charged twice",
+  "labels": [],
+  "received_at": "2026-09-25T09:14:03.120Z",
+  "channel": "email",
+  "type": "message"
+ }
+}

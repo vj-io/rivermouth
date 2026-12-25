@@ -391,6 +391,11 @@ test('an automatic answer by mail does not repeat the subject a stranger chose',
   const { reply } = await arrive({ ...mails.report_vague, subject: lure });
   assert.equal(reply!.subject, 'Your letter to the Cuyahoga River');
   assert.ok(!reply!.body_text.includes('locked'));
+  // Once the provider proved who wrote, the words can only go back to the person who chose them, and the answer stays in their thread.
+  const known = await arrive({ ...mails.report_vague, subject: 'Brown water' }, { senderProven: true });
+  assert.equal(known.reply!.subject, 'Re: Brown water');
+  assert.equal((await arrive({ ...mails.report_vague, subject: 'Re: Brown water' }, { senderProven: true })).reply!.subject, 'Re: Brown water');
+  assert.equal((await arrive({ ...mails.report_vague, subject: '' }, { senderProven: true })).reply!.subject, 'Your letter to the Cuyahoga River');
 });
 
 test('follow-ups say only what the guardian approved, however the case is titled', async () => {

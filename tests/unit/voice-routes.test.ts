@@ -2,6 +2,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { deliverLocal } from '../../src/adapters/local-mail.ts';
 import { provisionInboxes } from '../../src/adapters/mail.ts';
 import { ingest, submitLetter } from '../../src/agent/pipeline.ts';
@@ -105,7 +106,10 @@ test('a signed event answers 204 first, with the message already written down, a
   assert.deepEqual(await statusOf(id), [{ status: 'answered', attempts: 1 }]);
   // The same message announced again, in both payload styles.
   const full = { type: 'message.enriched', data: { inbox: { id: 'local:cuyahoga', address: 'x' }, thread_id: 't', message: { id } } };
-  for (const e of [envelope(id), full]) {
+  // The service's own example, with our ids in it.
+  const theirs = JSON.parse(readFileSync('fixtures/agentboxd/webhook-message-received.json', 'utf8'));
+  theirs.data.inbox_id = 'local:cuyahoga'; theirs.data.message_id = id;
+  for (const e of [envelope(id), full, theirs]) {
     const again: (() => Promise<void>)[] = [];
     assert.equal((await receive(hook(e), (w) => again.push(w), (m, i) => ingest(m, i, deps))).status, 204);
     assert.equal(again.length, 1, 'it was understood');

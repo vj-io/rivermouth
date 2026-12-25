@@ -96,6 +96,7 @@ create table if not exists inbound_messages (
 );
 -- Added as separate statements, so that a database made before them gets them too.
 alter table inbound_messages add column if not exists accepted_at timestamptz;  -- took one of the day's places, before anything was spent on it
+alter table inbound_messages add column if not exists sender_proven boolean;    -- email only: the provider proved the From address
 create index if not exists inbound_pending on inbound_messages (status, created_at) where status in ('received', 'triaged');
 
 create table if not exists cases (

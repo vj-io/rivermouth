@@ -1,0 +1,74 @@
+{
+ "id": "00000000-0000-4000-8000-000000000001",
+ "inbox_id": "00000000-0000-4000-8000-000000000002",
+ "thread_id": "00000000-0000-4000-8000-000000000003",
+ "direction": "inbound",
+ "status": "received",
+ "rfc_message_id": "<message-1@mail.example.org>",
+ "in_reply_to": null,
+ "references": [],
+ "from": "A Writer <writer@example.org>",
+ "to": [
+  "maumee@homingbox.net"
+ ],
+ "cc": [],
+ "bcc": [],
+ "reply_to": null,
+ "subject": "Test letter: grey foam below a pipe near Side Cut Metropark",
+ "text": "Hello river,\n\nThis is a test of your mailbox by the people who built it.\n\nThis morning there was thick grey foam on the water just below a pipe on\nthe north bank, near Side Cut Metropark in Maumee, Ohio. It smelled like\ndetergent and the water coming out was cloudy. I did not see any dead fish.\n\nWho should know about this, and is it normal after rain?\n\nThank you\n",
+ "html": "<html><body><div dir=\"auto\">Hello river,<br><br>This is a test of your mailbox by the people who built it.<br><br>This morning there was thick grey foam on the water just below a pipe on the north bank, near Side Cut Metropark in Maumee, Ohio. It smelled like detergent and the water coming out was cloudy. I did not see any dead fish.<br><br>Who should know about this, and is it normal after rain?<br><br>Thank you</div></body></html>\n",
+ "extracted_text": "Hello river,\n\nThis is a test of your mailbox by the people who built it.\n\nThis morning there was thick grey foam on the water just below a pipe on\nthe north bank, near Side Cut Metropark in Maumee, Ohio. It smelled like\ndetergent and the water coming out was cloudy. I did not see any dead fish.\n\nWho should know about this, and is it normal after rain?\n\nThank you",
+ "body_truncated": false,
+ "headers": {
+  "to": "maumee@homingbox.net",
+  "date": "Fri, 25 Dec 2026 04:36:30 -0500",
+  "from": "A Writer <writer@example.org>",
+  "subject": "Test letter: grey foam below a pipe near Side Cut Metropark",
+  "message-id": "<message-1@mail.example.org>",
+  "content-type": "multipart/alternative; boundary=\"0000000000001f42ee0663720f98\"",
+  "mime-version": "1.0",
+  "received-spf": "pass (mx.agentboxd.com: domain of writer@example.org designates 192.0.2.1 as permitted sender) client-ip=192.0.2.1; envelope-from=\"writer@example.org\"; helo=mail.example.org;",
+  "authentication-results": "mx.agentboxd.com; dkim=pass header.i=@example.org header.s=20260707 header.a=rsa-sha256 header.b=BPu3a1Ag; spf=pass (mx.agentboxd.com: domain of writer@example.org designates 192.0.2.1 as permitted sender) smtp.mailfrom=writer@example.org smtp.helo=mail.example.org; arc=pass (i=1); dmarc=pass (p=NONE sp=QUARANTINE arc=pass) policy.dmarc=none header.from=example.org header.d=example.org"
+ },
+ "labels": [],
+ "is_read": false,
+ "provider_message_id": null,
+ "size_bytes": 6356,
+ "sent_at": "2026-12-25T09:36:30.000Z",
+ "received_at": "2026-12-25T09:36:33.889Z",
+ "created_at": "2026-12-25T09:36:33.915Z",
+ "contact_id": "00000000-0000-4000-8000-000000000004",
+ "attachments": [],
+ "ai": {
+  "verification": null,
+  "enrichment_skipped": "ai_off",
+  "local_screen": {
+   "score": 0,
+   "flagged": false,
+   "reasons": [],
+   "version": 2,
+   "complete": true,
+   "hidden_chars": 0
+  }
+ },
+ "analysis": {
+  "state": "skipped",
+  "coverage": null,
+  "reason": "ai_off"
+ },
+ "screening": {
+  "state": "screened",
+  "reason": "ai_off",
+  "released_at": null
+ },
+ "auto_reply": false,
+ "channel": "email",
+ "type": "message",
+ "data": null,
+ "delivery": null,
+ "agent": null,
+ "author": null,
+ "approval": null,
+ "ai_disclosure": null,
+ "calendar": null
+}

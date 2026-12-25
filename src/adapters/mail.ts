@@ -21,6 +21,8 @@ export interface InboundMail {
   withheld: boolean;
   /** the provider's own check says the From address is not to be believed */
   authFailed?: boolean;
+  /** email: the provider's own check says the From address is who wrote */
+  senderProven?: boolean;
 }
 export interface OutboundMail {
   to: string[]; subject: string; text: string; html?: string;
@@ -38,7 +40,7 @@ export interface MailAdapter {
   fetchAttachment(messageId: string, attachmentId: string): Promise<{ bytes: Uint8Array; contentType: string }>;
   /** Called only from src/outbound/dispatch.ts and src/scheduler/sandbox.ts. A static test enforces it. */
   send(inboxId: string, msg: OutboundMail, idempotencyKey: string): Promise<SentMail>;
-  /** Goes out exactly as given: to msg.to, under msg.subject. Stays in the thread only where that is possible as well. */
+  /** Goes out exactly as given: to msg.to, under msg.subject. Stays in the thread wherever that is possible as well. */
   reply(inboxId: string, inReplyTo: string, msg: OutboundMail, idempotencyKey: string): Promise<SentMail>;
 }
 
@@ -52,6 +54,9 @@ export class MailError extends Error {
     this.retryAfterSeconds = retryAfterSeconds;
   }
 }
+
+/** How a mail program titles an answer. */
+export const replySubject = (theirs: string): string => (/^re:/i.test(theirs.trim()) ? theirs.trim() : `Re: ${theirs.trim()}`);
 
 /** Largest attachment the app will read. */
 export const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;

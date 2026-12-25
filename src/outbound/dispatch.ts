@@ -150,14 +150,15 @@ export async function editOutbound(id: string, change: { subject?: string; body?
   const hash = contentHash(r.to_addresses, subject, body);
   // The provider drops a second text under a key it has seen. New words after a try that may have arrived need a new key.
   const second = r.maybe_sent && hash !== r.content_sha256;
-  const [saved] = await db.query(
-    `update outbound_messages set subject = $2, body_text = $3, content_sha256 = $4, status = 'awaiting_approval', requires_approval = true,
-       approved_by = null, approved_at = null, error = null, revision = revision + $8, maybe_sent = maybe_sent and $8 = 0
-     where id = $1 and status = any($5) and subject = $6 and body_text = $7 and maybe_sent = $9 returning id`,
-    [id, subject, body, hash, DRAFT_STATES, r.subject, r.body_text, second ? 1 : 0, r.maybe_sent]);
-  if (!saved) throw new OutboundError('changed', 'the message changed while it was being edited');
+  await recorded(id, () => ({ kind: 'edited', actor: 'guardian', summary: `A guardian edited the ${LABEL[r.intent]}. It needs approval again.` }), async (t) => {
+    const [saved] = await t.query(
+      `update outbound_messages set subject = $2, body_text = $3, content_sha256 = $4, status = 'awaiting_approval', requires_approval = true,
+         approved_by = null, approved_at = null, error = null, revision = revision + $8, maybe_sent = maybe_sent and $8 = 0
+       where id = $1 and status = any($5) and subject = $6 and body_text = $7 and maybe_sent = $9 returning id`,
+      [id, subject, body, hash, DRAFT_STATES, r.subject, r.body_text, second ? 1 : 0, r.maybe_sent]);
+    if (!saved) throw new OutboundError('changed', 'the message changed while it was being edited');
+  });
   if (second) await deskAlert('send_failed', r.water_body, `The first version of the ${LABEL[r.intent]} may have arrived. If you approve the new one, the recipient may get both.`, { table: 'outbound_messages', id });
-  if (r.case_id) await appendEvent({ caseId: r.case_id, kind: 'edited', actor: 'guardian', summary: `A guardian edited the ${LABEL[r.intent]}. It needs approval again.` });
   return { contentHash: hash };
 }
 

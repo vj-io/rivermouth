@@ -59,7 +59,8 @@ export function sensorTools(ctx: ToolContext): SensorTools {
         gauge: g.name, site: g.site, role: g.role, km_upstream: g.kmUpstream, source_url: g.sourceUrl,
         note: 'USGS data, provisional',
         measures: g.vitals.map((v) => ({
-          param: v.code, name: v.name, unit: v.unit, state: v.state, reason: v.reason,
+          param: v.code, name: v.name, unit: v.code === '00400' ? '' : v.unit, // pH has none
+          state: v.state, reason: v.reason,
           latest: v.latest && { t: v.latest.t, v: v.latest.v }, usual: v.baseline?.median ?? null,
         })),
       }));
