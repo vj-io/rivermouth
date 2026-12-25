@@ -4,7 +4,7 @@ import { getMail, replySubject, type InboundMail, type MailAdapter } from '../ad
 import { db, json, tx } from '../db/index.ts';
 import { now, realNow } from '../lib/clock.ts';
 import { bareAddress, redactPublic } from '../lib/mail-safety.ts';
-import { bodyConfig, loadRegistryFile, type WaterBodyConfig } from '../lib/registry-file.ts';
+import { bodyConfig, gaugedBody, loadRegistryFile, type WaterBodyConfig } from '../lib/registry-file.ts';
 import { getBodies, getSandboxInbox } from '../lib/registry.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { Findings, Triage } from '../lib/schemas.ts';
@@ -215,9 +215,10 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   if (triage.emergency && !danger) await urgent(r);
 
   let emergency = triage.emergency;
+  const gauged = gaugedBody(body, triage.location);
   const answer = async (findings: Findings | null, found: Engine, publicId: string | null, drafted: boolean) => {
     const text = await composeReply({
-      slug: r.water_body, bodyName: called(body), hasGauge: !!body.site, triage: { ...triage, emergency }, findings, caseId: publicId, drafted, subject: r.subject ?? '', channel: r.channel,
+      slug: r.water_body, bodyName: called(body), hasGauge: !!body.site, feeder: gauged && gauged !== body ? called(gauged) : undefined, triage: { ...triage, emergency }, findings, caseId: publicId, drafted, subject: r.subject ?? '', channel: r.channel,
     });
     await createOutbound({
       waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, subject: answerSubject(r) ?? text.subject, body: text.body, inboundId: r.id,
@@ -249,8 +250,9 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
 
   let findings = r.findings, found = r.engine ?? triageEngine;
   const asOf = realNow();
+  const tools = () => toolsFor(deps, { slug: gauged?.slug ?? r.water_body, source: 'live', asOf });
   if (!findings) {
-    const box = new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), (what, detail) => step(r.id, what, detail));
+    const box = new Toolbox(tools(), (what, detail) => step(r.id, what, detail));
     ({ value: findings, engine: found } = await investigateLetter({ row: r, body, triage, asOf, box, mail: deps.mail ?? await getMail() }));
     await db.query("update inbound_messages set findings = $2::jsonb, engine = $3, status = 'investigated' where id = $1", [r.id, json(findings), found]);
   }
@@ -276,7 +278,7 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
     const written = letterText(r);
     // The public version is always the fixed rules' own text, so they look as well.
     const rules = found === 'rules' ? findings
-      : await findingsByRules({ body, triage, letter: written, asOf, photos: 0 }, new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), async () => {}));
+      : await findingsByRules({ body, triage, letter: written, asOf, photos: 0 }, new Toolbox(tools(), async () => {}));
     const c = await openCase({
       slug: r.water_body, findings: publicFindings(findings, rules, { body, triage }), engine: found,
       from: { inboundId: r.id, address: r.from_address, point: written.lat != null && written.lon != null ? { lat: written.lat, lon: written.lon } : null },

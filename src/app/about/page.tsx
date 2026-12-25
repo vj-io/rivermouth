@@ -24,7 +24,7 @@ export default function About() {
           <h2 id="how" className="text-40">What happens to a letter</h2>
           <p>The agent sorts the letter first: a question, a report, or something else. Then it reads the river&rsquo;s gauges, the last day of rain and flow, and the discharge permits upstream. It writes to you with what it found and what it could not find out.</p>
           <p>If a report holds up, it opens a public case and drafts a complaint. A guardian reads it, changes it or throws it away. Only then does it go.</p>
-          <p>Then it waits, and keeps count. After 3 days without an answer it asks again, and once more on day 7. On day 14 it drafts a letter to the next office up, which needs its own approval. After 30 days the case is marked unanswered, in public.</p>
+          <p>Then it waits, and keeps count. After 3 days without an answer it writes a reminder, and another on day 7. A guardian approves each one, or all of them for a case in advance. On day 14 it drafts a letter to the next office up, which needs its own approval. After 30 days the case is marked unanswered, in public.</p>
         </div>
         <div className="measure space-y-4">
           <h2 className="text-40">What happens without a letter</h2>

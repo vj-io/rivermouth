@@ -483,6 +483,30 @@ test('Lake Erie has no gauge and nobody to write to: it says so and asks a perso
   assert.match(reply!.body_text, /no gauge of its own for Lake Erie/);
 });
 
+test('Lake Erie answers with the gauge of a river that feeds it, and says whose gauge it is', async () => {
+  const asked: string[] = [];
+  const d: Deps = { ...deps, tools: (ctx) => { asked.push(ctx.slug); return fixtureTools()(); } };
+  const q = await arrive({ subject: 'A question', body: 'How is the water in the lake doing this week?', to: 'lake-erie' }, {}, d);
+  assert.deepEqual([q.r.status, q.r.triage.category, asked], ['answered', 'question', ['maumee']]);
+  assert.match(q.reply!.body_text, /Lake Erie has no gauge of its own, so I read the Maumee River, which flows into it\./);
+  assert.match(q.reply!.body_text, /ft³\/s/);
+  assert.ok(q.r.findings.what_we_do_not_know.some((u: string) => /no gauge of its own.*the Maumee River, which flows into it/.test(u)));
+
+  // A report becomes a public case. No office is on record for the lake, so nothing is drafted and a person decides.
+  const { r, reply, complaint } = await arrive({ ...mails.report_outfall_foam, to: 'lake-erie' }, {}, d);
+  const [c] = await rows('select * from cases where id = $1', [r.case_id]);
+  assert.match(c.public_id, /^ERI-/);
+  assert.deepEqual([complaint, r.findings.public_record, await alerts(c.id)], [undefined, [], ['held']]);
+  assert.ok(!/\briver\b/.test(JSON.stringify(c.findings.plausible_explanations.map((e: { explanation: string }) => e.explanation))));
+  assert.match(reply!.body_text, new RegExp(c.public_id));
+});
+
+test('a letter with a place on the map reads the nearest river that feeds the lake', async () => {
+  const { gaugedBody, bodyConfig } = await import('../../src/lib/registry-file.ts');
+  const lake = bodyConfig('lake-erie')!, at = (lat: number, lon: number) => gaugedBody(lake, { lat, lon })?.slug;
+  assert.deepEqual([at(41.51, -81.7), at(41.7, -83.4), gaugedBody(lake)?.slug, gaugedBody(bodyConfig('cuyahoga')!)?.slug], ['cuyahoga', 'maumee', 'maumee', 'cuyahoga']);
+});
+
 test('mail for the sandbox office or an unknown inbox is not a letter to a river', async () => {
   const id = await deliverLocal({ to: SANDBOX, from: 'x@example.org', subject: 's', text: 't' });
   await ingest(id, 'local:regulator-sandbox', deps);

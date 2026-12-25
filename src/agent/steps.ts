@@ -3,7 +3,7 @@ import type { MailAdapter } from '../adapters/mail.ts';
 import { db } from '../db/index.ts';
 import { ask, askWithTools, LlmError, llmStatus, MODELS, type Content, type Purpose, type Tool } from '../lib/llm.ts';
 import { redactPublic } from '../lib/mail-safety.ts';
-import type { WaterBodyConfig } from '../lib/registry-file.ts';
+import { gaugedBody, loadRegistryFile, type WaterBodyConfig } from '../lib/registry-file.ts';
 import { findingsSchema, recipientReplySchema, triageSchema, type Findings, type RecipientReply, type Triage } from '../lib/schemas.ts';
 import type { AnomalyRow, Engine } from '../lib/types.ts';
 import { logStep, safeError } from '../outbound/desk.ts';
@@ -11,7 +11,7 @@ import { checkFindings } from './checks.ts';
 import type { Toolbox, ToolName } from './facts.ts';
 import type { InboundRow } from './pipeline.ts';
 import { prompt } from './prompts.ts';
-import { answerByRules, anomalyFindingsByRules, colourLine, findingsByRules, triageByRules, type LetterText } from './rules.ts';
+import { answerByRules, anomalyFindingsByRules, borrowedGauge, colourLine, findingsByRules, triageByRules, type LetterText } from './rules.ts';
 import { called, clip, saidTime, tidy, writtenTimes } from './words.ts';
 
 export interface Thought<T> { value: T; engine: Engine }
@@ -107,11 +107,12 @@ const lookups = (box: Toolbox) => ({
 });
 const WRITE_IT_DOWN = 'Now write down your findings. Cite only links the lookups returned.';
 
-function aboutTheGauge(body: WaterBodyConfig, asOf: Date): string {
+function aboutTheGauge(body: WaterBodyConfig, asOf: Date, at?: Triage['location']): string {
+  const from = gaugedBody(body, at);
   return [
     `Time now: ${saidTime(asOf)}.`,
     `Lookups take a period in UTC: now is ${asOf.toISOString()}.`,
-    body.site ? `Main gauge: ${body.site.name}.` : `${body.name} has no gauge of its own.`,
+    body.site ? `Main gauge: ${body.site.name}.` : `${borrowedGauge(body, from)}${from ? ` The lookups read ${from.site!.name}. Say whose gauge it is with every reading.` : ''}`,
     body.darkSensors.length ? `This gauge no longer reports: ${body.darkSensors.map((d) => d.name).join(', ')}.` : '',
   ].filter(Boolean).join('\n');
 }
@@ -122,9 +123,9 @@ function checked(f: Findings, box: Toolbox, listed: string[], emergency: boolean
   return photos ? out.findings : { ...out.findings, photo_description: null };
 }
 
-/** Every facility on the permit list here, whether or not a lookup returned it. */
+/** Every facility on the permit list here or on a river that feeds this water, whether or not a lookup returned it. */
 export const facilitiesOf = async (slug: string): Promise<string[]> =>
-  (await db.query<{ name: string }>('select name from facilities where water_body = $1', [slug])).map((f) => f.name);
+  (await db.query<{ name: string }>('select name from facilities where water_body = any($1)', [[slug, ...loadRegistryFile().rivers.filter((r) => r.downstream.includes(slug)).map((r) => r.slug)]])).map((f) => f.name);
 
 export interface LetterCase { row: InboundRow; body: WaterBodyConfig; triage: Triage; asOf: Date; box: Toolbox; mail?: Pick<MailAdapter, 'fetchAttachment'> }
 export async function investigateLetter(i: LetterCase): Promise<Thought<Findings>> {
@@ -135,7 +136,7 @@ export async function investigateLetter(i: LetterCase): Promise<Thought<Findings
     return askWithTools({
       purpose: 'investigate', model: MODELS.reasoning(), effort: 'medium', schema: findingsSchema, ...lookups(i.box),
       system: prompt('investigate', 'System', { WATER_BODY_NAME: called(i.body) }),
-      content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\n${letterForModel(i.row, letter, i.triage)}`), ...photos],
+      content: [text(`${aboutTheGauge(i.body, i.asOf, i.triage.location)}\n\n${letterForModel(i.row, letter, i.triage)}`), ...photos],
       check: (f) => checked(f, i.box, listed, i.triage.emergency, photos.length, `${letter.subject}\n${letter.body}\n${letter.place ?? ''}`),
     }, WRITE_IT_DOWN);
   }, () => findingsByRules({ body: i.body, triage: i.triage, letter, asOf: i.asOf, photos: pictures.length }, i.box));

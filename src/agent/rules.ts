@@ -4,7 +4,7 @@
  * here is labelled `rules`. English only, and it says so to anyone who writes in another language.
  */
 import type { AnomalyRow } from '../lib/types.ts';
-import type { WaterBodyConfig } from '../lib/registry-file.ts';
+import { gaugedBody, type WaterBodyConfig } from '../lib/registry-file.ts';
 import type { Cited, Findings, RecipientReply, Triage } from '../lib/schemas.ts';
 import { blames, named, NOT_ASSERTING } from './checks.ts';
 import { conditionsShape, dischargersShape, rainShape, seriesShape, type GaugeFacts, type Measure, type Toolbox } from './facts.ts';
@@ -279,12 +279,13 @@ export async function findingsByRules(e: Enquiry, box: Toolbox): Promise<Finding
   const { triage, body } = e;
   const report = triage.category === 'pollution_report';
   const signs = report ? signsIn(triage.observations.map((o) => o.what).join(' ')) : [];
+  const gauged = gaugedBody(body, triage.location);
 
-  const seen = body.site ? await box.read(conditionsShape, 'get_current_conditions') : null;
+  const seen = gauged ? await box.read(conditionsShape, 'get_current_conditions') : null;
   const main = seen?.data.find((g) => g.role === 'main') ?? seen?.data[0];
   const flow = main?.measures.some((m) => m.param === '00060' && live(m))
     ? await box.read(seriesShape, 'get_series_summary', { param: '00060', start: new Date(e.asOf.getTime() - 3 * DAY).toISOString(), end: e.asOf.toISOString() }) : null;
-  const rain = body.site ? await rainOver(box, e.asOf) : null;
+  const rain = gauged ? await rainOver(box, e.asOf) : null;
   const strong = signs.some((s) => s.strong);
   const permits = body.site && report && strong ? await box.read(dischargersShape, 'get_upstream_dischargers', { limit: 25 }) : null;
   const names = [...box.facilityNames];
@@ -311,8 +312,8 @@ export async function findingsByRules(e: Enquiry, box: Toolbox): Promise<Finding
 
   const unknown = [
     triage.missing.length ? `The letter does not say ${list(triage.missing.map((m) => (m === 'location' ? 'exactly where' : 'what time')))}.` : null,
-    report ? distanceLine(body, triage) : null,
-    darkLine(body),
+    report || !body.site ? distanceLine(body, triage) : null,
+    darkLine(gauged ?? body),
     report ? 'No water sample was taken.' : 'These sensors do not measure bacteria or toxins.',
     e.photos ? 'The photo has not been examined: fixed rules cannot read pictures.' : null,
     'The readings are provisional and USGS may revise them.',
@@ -333,7 +334,7 @@ export async function findingsByRules(e: Enquiry, box: Toolbox): Promise<Finding
     public_record: permits ? [{
       statement: `The public record lists ${permits.data.total} permitted dischargers within ${permits.data.search_km} km upstream of the gauge. Being listed says nothing about this report.`, source_url: permits.url,
     }] : [],
-    plausible_explanations: explain(signs, rain, flowUp, unexplained),
+    plausible_explanations: explain(signs, rain, flowUp, unexplained).map((x) => ({ ...x, explanation: x.explanation.replace(/\briver\b/g, body.kind) })),
     confidence: unexplained ? 'high' : strong && located && when ? 'medium' : 'low',
     recommended_action: action,
     what_we_do_not_know: unknown,
@@ -362,8 +363,13 @@ export function publicFindings(f: Findings, rules: Findings, letter: { body: Wat
   };
 }
 
+/** Whose readings these are, for water without a gauge. */
+export const borrowedGauge = (body: WaterBodyConfig, from: WaterBodyConfig | null): string => from
+  ? `${body.name} has no gauge of its own. These readings come from ${called(from)}, which flows into it, and not from the ${body.kind} itself.`
+  : `${body.name} has no gauge of its own in this project.`;
+
 function distanceLine(body: WaterBodyConfig, t: Triage): string {
-  if (!body.site) return `${body.name} has no gauge of its own in this project.`;
+  if (!body.site) return borrowedGauge(body, gaugedBody(body, t.location));
   const { lat, lon } = t.location;
   const at = gaugePlace(body.site.name);
   if (lat == null || lon == null) return `The gauge is at ${at}, not where this was seen, so it can miss something local.`;
@@ -403,7 +409,10 @@ export async function anomalyFindingsByRules(a: AnomalyRow, body: WaterBodyConfi
 
 export interface ReplyInput {
   /** "the Maumee River", "Lake Erie" */
-  bodyName: string; hasGauge: boolean; subject: string; triage: Triage; findings: Findings | null;
+  bodyName: string; hasGauge: boolean;
+  /** "the Maumee River": whose gauge was read, for water without one */
+  feeder?: string;
+  subject: string; triage: Triage; findings: Findings | null;
   /** the case this letter opened or belongs to */
   caseId: string | null;
   /** a complaint was drafted and waits for a guardian */
@@ -460,7 +469,7 @@ export function replyByRules(i: ReplyInput): string {
   const said = f.what_the_sensors_show.map((s) => s.statement);
   const shown = [...together(said.filter((s) => !RANGE.test(s)).slice(0, report ? 2 : 3)), ...said.filter((s) => RANGE.test(s))];
   if (shown.length || f.weather_context) {
-    parts.push(['Here is what I checked.', ...shown, f.weather_context?.statement].filter(Boolean).join(' '));
+    parts.push([i.feeder ? `${bodyName} has no gauge of its own, so I read ${i.feeder}, which flows into it.` : 'Here is what I checked.', ...shown, f.weather_context?.statement].filter(Boolean).join(' '));
   } else {
     parts.push(`${i.hasGauge ? 'I tried the river gauge and the rain record, and neither gave me anything to go on' : `There is no gauge of its own for ${bodyName} in this project`}, so I cannot compare your letter with any readings. I have kept it for a human guardian to read.`);
   }

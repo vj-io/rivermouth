@@ -50,6 +50,15 @@ let cached: RegistryFile | undefined;
 export function loadRegistryFile(): RegistryFile {
   return (cached ??= file.parse(JSON.parse(readFileSync(join(process.cwd(), 'config', 'rivers.json'), 'utf8'))));
 }
+/** Whose gauge speaks for this water: its own, or for a lake without one, that of a river flowing into it, the nearest when a place is given. */
+export function gaugedBody(b: WaterBodyConfig, at?: { lat: number | null; lon: number | null }): WaterBodyConfig | null {
+  if (b.site) return b;
+  const { lat = null, lon = null } = at ?? {};
+  const feeders = loadRegistryFile().rivers.filter((r) => r.site && r.downstream.includes(b.slug));
+  // A degree of longitude is about three quarters of a degree of latitude here. Enough to tell which river is nearer.
+  const far = (r: WaterBodyConfig) => (lat === null || lon === null ? 0 : Math.hypot(r.site!.lat - lat, (r.site!.lon - lon) * 0.75));
+  return feeders.sort((x, y) => far(x) - far(y))[0] ?? null;
+}
 export function bodyConfig(slug: string): WaterBodyConfig | null {
   return loadRegistryFile().rivers.find((r) => r.slug === slug) ?? null;
 }

@@ -36,7 +36,7 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
   const { findings, triage } = i;
   // A thank-you needs no thinking about.
   const { value: text, engine }: Thought<string> = !findings ? { value: replyByRules(i), engine: 'rules' } : await think('compose', async () => {
-    const material = JSON.stringify({ findings, observations: triage.observations, question: triage.question, place: triage.location.description, missing: triage.missing });
+    const material = JSON.stringify({ findings, observations: triage.observations, question: triage.question, place: triage.location.description, missing: triage.missing, ...(i.feeder && { readings_from: `${i.feeder}, which flows into ${i.bodyName}. ${i.bodyName} has no gauge of its own.` }) });
     const facilityNames = await facilitiesOf(i.slug);
     const { body } = await ask({
       purpose: 'compose', model: MODELS.reasoning(), effort: 'low', schema: replySchema.pick({ body: true }), content: [asMaterial(material)],

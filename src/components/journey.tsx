@@ -3,7 +3,7 @@ const STEPS: { name: string; bank: 'water' | 'land'; text: string }[] = [
   { name: 'Sense', bank: 'water', text: 'Your letter arrives, or a gauge reads something unusual for that river.' },
   { name: 'Check', bank: 'water', text: 'The agent reads the gauges, the last day of rain and the permits upstream. Weather comes first: a storm is not a spill.' },
   { name: 'Write', bank: 'land', text: 'You get an answer within minutes. If it needs more, a guardian reads the complaint, changes it, and decides whether it goes.' },
-  { name: 'Ask again', bank: 'water', text: 'No answer after 3 days, and it asks again. Then on day 7. On day 14 it proposes writing to the next office up.' },
+  { name: 'Ask again', bank: 'water', text: 'No answer after 3 days, or after 7? A reminder is ready for the guardian to send. On day 14 it proposes writing to the next office up.' },
   { name: 'Remember', bank: 'land', text: 'Every step is sealed into a public ledger that anyone can check, answered or not.' },
 ];
 
