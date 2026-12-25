@@ -4,6 +4,8 @@ Live address: **https://rivermouth.deployxa.online**
 
 Rivermouth is one container on Deployxa's free plan: half a CPU, 512 MB of memory, one copy. That container is the web server, the mail receiver and the scheduler. The database is a separate Postgres (Neon, Frankfurt), because the free plan has no managed one and the embedded database we use for local work needs more memory than 512 MB leaves.
 
+The database's free plan allows 100 compute-hours and 5 GB of outgoing data per project, counted from the first of each month. The scheduler looks for work every few seconds, so the database never sleeps: about 6 compute-hours a day at its smallest size, and about 9 MB an hour (measured on 25 December). That is enough for the first 16 days of a month. To run longer, move to a paid plan or lengthen `EVERY_MS` in `src/scheduler/tick.ts` until the database can sleep between passes.
+
 ## An agent did the deploying
 
 No one clicked "New project". Claude Code created the project, set its environment, started each deployment, read the failures and fixed them, through Deployxa's own MCP server (`https://deployxa.com/api/mcp`). The access key can read, deploy and set environment variables. It cannot touch billing or domains, and it expires after 30 days.
