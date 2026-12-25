@@ -32,7 +32,7 @@ export function RiverFinder() {
       // Two decimals, about a kilometre, is all the search needs to know about where someone is.
       const r = await fetch(`/api/your-river?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`);
       if (r.ok) { setFound((await r.json()) as Found); setTimeout(() => results.current?.focus(), 0); }
-      else setError(r.status === 503 ? 'USGS is not answering right now, so gauges cannot be looked up. Try again in a few minutes.' : r.status === 429 ? 'That was a lot of searches. Wait a minute and try again.' : 'Those coordinates do not look right. Latitude comes first, as in 41.395, -81.630.');
+      else setError(r.status === 503 ? 'USGS is not answering right now, so gauges cannot be looked up. Try again in a few minutes.' : r.status === 429 ? 'That was a lot of searches. Try again in an hour.' : 'Those coordinates do not look right. Latitude comes first, as in 41.395, -81.630.');
     } catch { setError('There is no connection. Try again when you are back online.'); }
     setState('done');
   }

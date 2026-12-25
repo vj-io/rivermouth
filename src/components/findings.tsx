@@ -1,18 +1,17 @@
 import type { Findings as F } from '@/lib/schemas';
+import { sourceName } from './format';
 
-const HOSTS: [RegExp, string][] = [[/usgs\.gov/, 'USGS'], [/echo.*epa\.gov/, 'EPA ECHO'], [/epa\.gov/, 'EPA'], [/open-meteo\.com/, 'Open-Meteo'], [/geoconnex/, 'geoconnex.us']];
-export const sourceName = (url: string) => HOSTS.find(([re]) => re.test(url))?.[1] ?? (URL.canParse(url) ? new URL(url).hostname : 'source');
-const Source = ({ url }: { url: string }) => (URL.canParse(url) && /^https?:/.test(url) ? <a href={url} rel="noreferrer" className="whitespace-nowrap text-15">{sourceName(url)}</a> : null);
+/** A link only to a source we read ourselves. Any other address in a case stays out of reach of a click. */
+const Source = ({ url }: { url: string }) => { const name = sourceName(url); return name && <a href={url} rel="noreferrer" className="whitespace-nowrap text-15">{name}</a>; };
 const KIND = { natural: 'Natural', weather: 'Weather', human_activity: 'Human activity', sensor: 'Sensor fault' } as const;
 const SURE = { low: 'Low', medium: 'Medium', high: 'High' } as const;
 
-/** What the agent found, every statement with its source, and what it could not find out. */
+/** What the agent found, every statement with its source, and what it could not find out. The report itself is the summary at the head of the page. */
 export function Findings({ f }: { f: F }) {
   const list = (items: { statement: string; source_url: string }[]) => <ul className="mt-2 space-y-2">{items.map((s) => <li key={s.statement}>{s.statement} <Source url={s.source_url} /></li>)}</ul>;
   return (
-    <div className="mt-6 grid gap-x-16 gap-y-10 lg:grid-cols-[1.4fr_1fr]">
+    <div className="mt-6 grid grid-cols-1 gap-x-16 gap-y-10 wrap-anywhere lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-7">
-        <div><h3 className="text-21">What was reported</h3><p className="mt-2 measure">{f.what_was_reported}</p>{f.photo_description && <p className="mt-2 measure">Photo, not published: {f.photo_description}</p>}</div>
         {f.what_the_sensors_show.length > 0 && <div><h3 className="text-21">What the sensors show</h3>{list(f.what_the_sensors_show)}</div>}
         {f.weather_context && <div><h3 className="text-21">The weather</h3>{list([f.weather_context])}</div>}
         {f.public_record.length > 0 && <div><h3 className="text-21">The public record</h3><p className="mt-2 font-semibold">For context only. We are not asserting a source.</p>{list(f.public_record)}</div>}

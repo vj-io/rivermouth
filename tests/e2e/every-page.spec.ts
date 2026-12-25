@@ -56,10 +56,10 @@ test('an unknown address answers 404 and says what to do', async ({ page }) => {
 
 test('everything can be reached with Tab, and focus shows', async ({ page }) => {
   test.slow();
-  for (const path of ['/', '/rivers/cuyahoga', '/cases/CUY-2026-0001', '/your-river']) {
+  for (const path of ['/', '/rivers/cuyahoga', '/rivers/maumee', '/cases/CUY-2026-0001', '/your-river']) {
     await page.goto(path);
     await expect(page.getByRole('button', { name: /Send the letter|Check this ledger|Use where I am/ })).toBeEnabled();
-    if (path === '/rivers/cuyahoga' || path === '/your-river') await expect(page.locator('canvas.maplibregl-canvas')).toBeAttached();
+    if (path.startsWith('/rivers/') || path === '/your-river') await expect(page.locator('canvas.maplibregl-canvas')).toBeAttached();
     // One stop per radio group, and nothing inside a closed <details>.
     const want = await page.evaluate(() => {
       const groups = new Set<string>();
@@ -101,4 +101,20 @@ test.describe('without JavaScript', () => {
       for (const w of words) await expect(page.getByText(w).filter({ visible: true }).first(), `${path}: ${w}`).toBeVisible();
     }
   });
+});
+
+test('only the scripts of this very response may run', async ({ page }) => {
+  const policies = [];
+  for (const path of ['/', '/', '/nope']) policies.push(/script-src ([^;]+)/.exec((await page.goto(path))!.headers()['content-security-policy'])![1]);
+  for (const p of policies) { expect(p).toContain("'nonce-"); expect(p).not.toContain('unsafe'); }
+  expect(new Set(policies).size, 'the mark is new each time').toBe(3);
+  await page.goto('/');
+  const ran = await page.evaluate(async () => {
+    const s = document.createElement('div');
+    s.innerHTML = '<img src="data:," onerror="window.canary = 1">';
+    document.body.append(s);
+    await new Promise((r) => setTimeout(r, 300));
+    return 'canary' in window;
+  });
+  expect(ran, 'a script written into the page as markup').toBe(false);
 });

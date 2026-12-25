@@ -17,7 +17,7 @@ export function State({ state, word }: { state: VitalState; word?: string }) {
 }
 const ORDER: VitalState[] = ['unexplained', 'watch', 'suspect', 'normal', 'unavailable', 'dark'];
 /** What to call a measure. "Normal" is kept for one that has a usual range and is inside it. */
-function standing(v: Vital): { state: VitalState; word?: string } {
+export function standing(v: Vital): { state: VitalState; word?: string } {
   if (v.state !== 'normal') return { state: v.state };
   if (!v.latest || !v.baseline) return { state: 'normal', word: 'Reporting' };
   return v.latest.v > v.baseline.high ? { state: 'watch', word: 'Above usual' } : v.latest.v < v.baseline.low ? { state: 'watch', word: 'Below usual' } : { state: 'normal' };
@@ -41,6 +41,7 @@ export const CONTEXT: Record<ContextLabel, { word: string; state: VitalState; me
   possible_road_salt: { word: 'Possibly road salt', state: 'watch', meaning: 'A winter rise in dissolved salts with melt or rain. Worth a look.' },
   unexplained: { word: 'Unexplained', state: 'unexplained', meaning: 'The flow was steady and there was no real rain. The agent investigates.' },
 };
+export const HEALTHY_EVENT = { word: 'Unusual, but healthy', state: 'normal' as VitalState, meaning: 'A change for this river, within what water life needs. Noted, and nothing more.' };
 
 export function Time({ t }: { t: string }) { return <time dateTime={t} className="whitespace-nowrap">{when(t)}</time>; }
 export function Sandbox() {

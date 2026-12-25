@@ -54,5 +54,5 @@ export default function RiverMap({ name, course, map: data }: RiverMapProps) {
     return () => m.remove();
   }, [name, course, data]);
   if (state === 'failed') return <p className="bg-shoal p-6">The map cannot start in this browser. The list beside it has the same places.</p>;
-  return <div ref={box} data-map={state} className="h-[24rem] w-full bg-shoal md:h-[34rem]" />;
+  return <div ref={box} data-map={state} className="h-[18rem] w-full bg-shoal md:h-[34rem]" />;
 }

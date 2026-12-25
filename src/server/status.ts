@@ -19,9 +19,11 @@ async function orElse<T>(step: string, fallback: T, run: () => Promise<T>): Prom
     return fallback;
   }
 }
+/** Read once for the whole page. */
+const settingsOf = cache(getSettings);
 /** A week of readings per gauge is the costliest read of a page, and they change every 15 minutes. A replay moves faster, so it is always read. */
 export const vitalsOf = cache((slug: string): Promise<VitalsPayload | null> => orElse('page_vitals', null, async () => {
-  const { replay } = await getSettings();
+  const { replay } = await settingsOf();
   return replay?.slug === slug ? getVitals(slug) : keep(`vitals|${slug}`, () => getVitals(slug));
 }));
 export const mapOf = cache((slug: string): Promise<MapPayload | null> => orElse('page_map', null, () => keep(`map|${slug}`, () => getMap(slug))));
@@ -32,11 +34,13 @@ export interface SiteStatus {
   database: boolean; paused: boolean; clockDays: number; replay: ReplayState | null; model: LlmStatus; localMail: boolean;
 }
 export const siteStatus = cache(async (): Promise<SiteStatus> => {
-  const s = await orElse('page_settings', null, getSettings);
+  const [s, model] = await Promise.all([
+    orElse('page_settings', null, settingsOf),
+    orElse<LlmStatus>('page_model', process.env.ANTHROPIC_API_KEY ? 'ready' : 'no_key', llmStatus),
+  ]);
   return {
     database: s !== null, paused: s?.outbound_enabled === false, clockDays: (s?.demo_clock_offset_seconds ?? 0) / 86_400, replay: s?.replay ?? null,
-    model: await orElse<LlmStatus>('page_model', process.env.ANTHROPIC_API_KEY ? 'ready' : 'no_key', llmStatus),
-    localMail: !process.env.AGENTBOXD_API_KEY,
+    model, localMail: !process.env.AGENTBOXD_API_KEY,
   };
 });
 

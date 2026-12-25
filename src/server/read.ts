@@ -5,6 +5,7 @@
  * from_address, headers, a private ledger entry or a letter that has not been sent.
  */
 import { createHash } from 'node:crypto';
+import { reporterLetterFor } from '../agent/cases.ts';
 import { db } from '../db/index.ts';
 import { now } from '../lib/clock.ts';
 import { redactPublic } from '../lib/mail-safety.ts';
@@ -27,11 +28,11 @@ const toPublic = (b: WaterBody): PublicBody => ({
 });
 export const readBodies = async (): Promise<PublicBody[]> => (await getBodies()).map(toPublic);
 
-export type PublicAnomaly = Pick<AnomalyRow, 'id' | 'site' | 'param' | 'direction' | 'started_at' | 'ended_at' | 'peak_at' | 'peak_value' | 'baseline_median' | 'context_label' | 'sensor_suspect' | 'source'> & { rationale: string[] };
+export type PublicAnomaly = Pick<AnomalyRow, 'id' | 'site' | 'param' | 'direction' | 'started_at' | 'ended_at' | 'peak_at' | 'peak_value' | 'baseline_median' | 'context_label' | 'sensor_suspect' | 'source'> & { rationale: string[]; healthy: boolean };
 export async function readAnomalies(slug: string, limit = 8): Promise<PublicAnomaly[]> {
   return db.query<PublicAnomaly>(
     `select id, site, param, direction, started_at, ended_at, peak_at, peak_value, baseline_median, context_label, sensor_suspect, source,
-            coalesce(context->'rationale', '[]'::jsonb) as rationale
+            coalesce(context->'rationale', '[]'::jsonb) as rationale, coalesce(context->>'healthy' = 'true', false) as healthy
        from anomalies where water_body = $1 order by started_at desc limit $2`, [slug, limit]);
 }
 
@@ -137,13 +138,15 @@ export interface DeskDraft {
   id: string; caseId: string | null; slug: string; intent: OutboundIntent; to: string[]; subject: string; body: string;
   status: OutboundStatus; contentHash: string; engine: Engine | null; approvedBy: string | null; error: string | null; createdAt: string;
   findings: Findings | null; nudgeNumber: number | null; escalationLevel: number | null;
+  /** What the person wrote who started the case, to compare the draft with. Never leaves the desk. */
+  letter: Awaited<ReturnType<typeof reporterLetterFor>>;
 }
 export interface DeskAlert { id: string; kind: string; slug: string | null; summary: string; at: string }
 export interface DeskCase extends CaseHead { id: string; autoNudge: boolean }
 export async function readDesk(): Promise<{ drafts: DeskDraft[]; alerts: DeskAlert[]; cases: DeskCase[] }> {
   const at = await now();
   const [drafts, alerts, cases] = [
-    await db.query<DeskDraft>(
+    await db.query<Omit<DeskDraft, 'letter'>>(
       `select o.id, c.public_id as "caseId", o.water_body as slug, o.intent, o.to_addresses as "to", o.subject, o.body_text as body, o.status,
               o.content_sha256 as "contentHash", o.engine, o.approved_by as "approvedBy", o.error, o.created_at as "createdAt", c.findings,
               o.nudge_number as "nudgeNumber", o.escalation_level as "escalationLevel"
@@ -156,5 +159,6 @@ export async function readDesk(): Promise<{ drafts: DeskDraft[]; alerts: DeskAle
     await db.query<HeadRow & { id: string; auto_nudge: boolean }>(
       `select id, auto_nudge, ${HEAD} from cases order by status in ('resolved', 'closed'), opened_at desc limit 40`),
   ];
-  return { drafts, alerts, cases: cases.map((r) => ({ ...toHead(r, at), id: r.id, autoNudge: r.auto_nudge })) };
+  const letters = await Promise.all(drafts.map((d) => (d.caseId ? reporterLetterFor(d.caseId) : null)));
+  return { drafts: drafts.map((d, i) => ({ ...d, letter: letters[i] })), alerts, cases: cases.map((r) => ({ ...toHead(r, at), id: r.id, autoNudge: r.auto_nudge })) };
 }
