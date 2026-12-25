@@ -71,6 +71,7 @@ test('the Antwerp shape, 12.3 falling to 11: logged with a reason, no warning an
   assert.equal(open.peak_value, 11);
   assert.equal(open.context.healthy, true);
   assert.match(open.context.rationale[0], /^Lower than usual for this river, but still at least 6 mg\/L/);
+  assert.doesNotMatch(open.context.rationale.join(' '), /worth a|does not explain/, 'no verdict that calls it a problem');
   const seen = (await vitalsAt('maumee', 'live', clock))[0].vitals.find((v) => v.code === '00300')!;
   assert.equal(seen.state, 'normal');
   assert.equal(seen.reason, open.context.rationale[0]);

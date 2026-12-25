@@ -75,7 +75,8 @@ async function detectSeries(source: DataSource, replay: ReplayState | null, gaug
     // One way only: an event that has once left the healthy range is never healthy again.
     if (isHealthy(param, ev.peakValue) && (!before || before.healthy)) {
       const note = `${ev.direction === 'high' ? 'Higher' : 'Lower'} than usual for this river, but ${HEALTHY[param].still}.`;
-      ctx = { ...ctx, action: 'log', healthy: true, rationale: [note, ...ctx.rationale] };
+      // The last line is classifyContext's verdict ("worth a human look"), which no longer holds.
+      ctx = { ...ctx, action: 'log', healthy: true, rationale: [note, ...ctx.rationale.slice(0, -1)] };
     }
     const values = [ev.peakAt, ev.peakValue, ev.peakZ, ev.baselineMedian, ev.baselineScale, ev.reasons, ctx.label, json(ctx)];
 
