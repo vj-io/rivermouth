@@ -48,3 +48,18 @@ test('without WebGL the map says so and the list remains', async ({ page }) => {
   await expect(page.getByText('The map cannot start in this browser.')).toBeVisible();
   await expect(page.getByText('40 permitted dischargers upstream')).toBeVisible();
 });
+test('the week makes no sound until asked, then plays and stops', async ({ page, complaints }) => {
+  await page.addInitScript(() => { const Real = AudioContext; let n = 0; Object.assign(window, { AudioContext: class extends Real { constructor() { super(); n++; } }, sounds: () => n }); });
+  const sounds = () => page.evaluate(() => (window as never as { sounds: () => number }).sounds());
+  await page.goto('/rivers/maumee');
+  const button = page.getByRole('button', { name: 'Listen to the week' });
+  await expect(button).toBeVisible();
+  expect(await sounds()).toBe(0);
+  await button.click();
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
+  expect(await sounds()).toBe(1);
+  await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(button).toBeVisible();
+  expect(complaints).toEqual([]);
+});

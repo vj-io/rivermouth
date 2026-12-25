@@ -6,7 +6,7 @@ import lines from '../../../../config/river-lines.json';
 import { CaseLedger } from '@/components/case-ledger';
 import { Findings } from '@/components/findings';
 import { CASE_STATUS, count, day } from '@/components/format';
-import { Sandbox, State } from '@/components/marks';
+import { DemoClock, Sandbox, State } from '@/components/marks';
 import { layLine, meander, type Course } from '@/components/river-geo';
 import { bodyConfig } from '@/lib/registry-file';
 import { readCase, type CasePage as Case } from '@/server/read';
@@ -38,6 +38,7 @@ export default async function CasePage({ params }: Props) {
     <div className="page pt-10">
       <p><Link href={`/rivers/${c.slug}`} className="water text-21">{river.name}</Link> <span className="ml-3">Case {c.publicId}</span></p>
       <h1 className="mt-3 max-w-4xl text-40 sm:text-64">{standing(c)}</h1>
+      {c.ledger.some((l) => l.entry?.data.demo_clock_offset_seconds) && <p className="mt-3"><DemoClock /> <span className="text-15">Some of these days passed on the demonstration clock, not in the world.</span></p>}
       <div className="mt-6 grid gap-x-16 gap-y-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="measure space-y-3">
           <p className="text-21 font-semibold leading-snug">{c.title}</p>

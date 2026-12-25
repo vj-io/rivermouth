@@ -1,6 +1,7 @@
 import type { GaugeVitals, Vital } from '@/lib/types';
 import type { PublicAnomaly } from '@/server/read';
 import { lastSeen, num, PLAIN, placeOf, plainName, when } from './format';
+import { Listen } from './listen';
 import { CONTEXT, State } from './marks';
 import { DayTable, VitalChart } from './vital-chart';
 
@@ -19,12 +20,14 @@ export function GaugeReadings({ gauge: g, anomalies, from, to }: { gauge: GaugeV
   const live = g.vitals.filter((v) => v.state !== 'dark' && v.state !== 'unavailable' && v.latest);
   const silent = g.vitals.filter((v) => v.state === 'unavailable' || (v.state !== 'dark' && !v.latest));
   const dark = g.vitals.filter((v) => v.state === 'dark');
+  const flow = live.find((v) => v.code === '00060');
   return (
     <section aria-labelledby={g.site} className="mt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 border-b-2 border-ink pb-2">
         <h3 id={g.site} className="text-28">{placeOf(g.name)}{g.role === 'sentinel' && <span className="ml-3 text-17 font-normal">the lookout{g.kmUpstream ? `, about ${Math.round(g.kmUpstream)} km upstream` : ' upstream'}</span>}</h3>
         <p className="text-15"><a href={g.sourceUrl}>{g.name}</a>{g.newestReadingAt && <>, newest reading {when(g.newestReadingAt)}</>}</p>
       </div>
+      {g.role === 'main' && flow && flow.series.length > 24 && <Listen flow={flow.series} turbidity={live.find((v) => v.code === '63680')?.series ?? []} from={from} to={to} place={placeOf(g.name)} />}
       <ul className="xl:grid xl:grid-cols-2 xl:gap-x-14">
         {live.map((v) => {
           const name = plainName(v.code, v.name);

@@ -76,3 +76,20 @@ One moment on load: the river line draws itself from source to mouth in about 1.
 ## Water colour
 
 The letter form offers the Forel-Ule scale, the 21-step water colour scale used by oceanographers since the 1890s, so a passer-by can say what colour the water is in a way that can be compared later. Screen colours are approximate and the form says so.
+
+## What changed once it was on screen
+
+Each of these departs from the text above because a screenshot or a check showed it was wrong.
+
+- **The river above the first gauge is a bare line.** Upstream of Antwerp nothing measures the water, so the line there has no shoal, no tint and no flow. Above Fort Wayne it is lettered St. Marys River, which is its name.
+- **Soundings are turbidity only.** Mixing units along one line read as noise. Each is placed downstream of its gauge by how far the water would have drifted since the reading, at an assumed 0.6 m/s. The page says that the position is an estimate.
+- **No chart grid under the hero heading.** Grid lines through large type looked like a fault.
+- **Readings are ruled rows, as in an almanac, not cards.** Eleven boxes in a grid hid the charts they held.
+- **Each river is its own mark.** Its real course, drawn small, stands for it in lists and at the head of its page.
+- **The lake is suggested by its shore,** not filled, on the network chart. We hold river courses, not a surveyed shoreline.
+- **On the ledger the time sits on the opposite bank** from its entry, which keeps both banks in use down the page.
+- **Gauges that went dark are shown on ink,** the only dark field on the site.
+- **The two quiet notices share one band** (no model key, local mailbox). Stacked with the others they pushed the river off a phone's first screen. Replay, demo clock and paused mail still have a band each.
+- **A case finished under the demo clock says so beside its headline,** not only in the ledger.
+- **Sound.** "Listen to the week" plays seven days of a gauge in 28 seconds: rushing water follows the flow, a low note sinks as the water clouds, a bell marks midnight. It starts only when pressed, and every value in it is also in the charts.
+- **On paper** a case prints with its letters opened and its source addresses written out.

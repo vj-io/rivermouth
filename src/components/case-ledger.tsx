@@ -11,7 +11,7 @@ import { DemoClock, Time } from './marks';
 import { onLand } from './news';
 
 const WHO: Record<string, string> = { agent: 'The agent', guardian: 'The guardian', reporter: 'The person who wrote', recipient: 'The regulator’s side', system: 'Rivermouth', water_body_agent: 'The river’s agent, to another water' };
-const REPLY: Record<string, string> = { auto_ack: 'An automatic receipt, not an answer', acknowledgment: 'An acknowledgment, not yet an answer', referral: 'Sent on to another office', substantive: 'A real answer', closure: 'They closed it' };
+const REPLY: Record<string, string> = { auto_ack: 'An automatic receipt, not an answer', acknowledgment: 'An acknowledgment, not yet an answer', referral: 'Sent on to another office', substantive: 'An answer, not only a receipt', closure: 'They closed it' };
 
 type Run = { done: number; bad: { seq: number; reason: string } | null; message: string; copy: boolean } | null;
 

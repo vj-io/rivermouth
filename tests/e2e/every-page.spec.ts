@@ -18,7 +18,7 @@ async function sound(page: Page, path: string, complaints: string[]) {
   const answer = await page.goto(path);
   expect(answer!.status()).toBe(200);
   await expect(page.locator('h1')).toHaveCount(1);
-  for (const width of [360, 768, 1280, 1920]) {
+  for (const width of [320, 360, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await overflow(page), `${path} at ${width}`).toEqual({ by: 0, out: [] });
   }

@@ -40,7 +40,7 @@
   h1, h2, h3, h4 { font-weight: 600; font-stretch: 110%; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
   a { color: var(--color-river); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
   a:hover { text-decoration-thickness: 2px; }
-  summary { cursor: pointer; }
+  summary { cursor: pointer; padding-block: 0.25rem; }
   :focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 2px; border-radius: 2px; }
   ::selection { background: var(--color-shoal-2); }
 }
@@ -121,9 +121,11 @@
   .page { max-width: none; padding-inline: 0; }
   header nav { display: none; }
   details::details-content { content-visibility: visible; block-size: auto; }
-  .ledger-entry, .ledger > li { break-inside: avoid; }
+  /* A step stays in one piece, except one that carries a whole letter. */
+  .ledger > li:not(:has(details)) { break-inside: avoid; }
+  .ledger-time, h2, h3 { break-after: avoid; }
   * { print-color-adjust: exact; }
-  a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; overflow-wrap: anywhere; }
+  a[href^='http']:not(.wrap-anywhere)::after { content: ' (' attr(href) ')'; font-size: 0.8em; overflow-wrap: anywhere; }
 }
 
 /* On the network chart, light dashes run the way the water does. */

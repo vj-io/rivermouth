@@ -13,7 +13,7 @@ export default async function LetterPage({ params }: { params: Promise<{ token: 
   if (!letter) notFound();
   return (
     <div className="page pt-10">
-      <LetterThread token={token} first={letter} />
+      <LetterThread token={token} first={letter} now={Date.now()} />
       <noscript><p className="mt-6 font-semibold">This page follows the agent by itself when JavaScript is on. Without it, reload the page to see what is new.</p></noscript>
       <p className="mt-14 max-w-2xl border-t border-shoal-2 pt-4 text-15">Only someone with this page&rsquo;s address can read it. Keep the address if you want to come back; there is no other way in. <Link href="/">Write another letter</Link></p>
     </div>

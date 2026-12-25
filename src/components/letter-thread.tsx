@@ -21,8 +21,8 @@ function headline(v: LetterView): [title: string, text: string | null] {
   }
 }
 
-export function LetterThread({ token, first }: { token: string; first: LetterView }) {
-  const [v, setV] = useState(first), [lost, setLost] = useState(false);
+export function LetterThread({ token, first, now }: { token: string; first: LetterView; now: number }) {
+  const [v, setV] = useState(first), [lost, setLost] = useState(false), [opened] = useState(now);
   const working = !v.reply && (WORKING.has(v.status) || v.status === 'answered');
   useEffect(() => {
     if (!working) return;
@@ -43,6 +43,9 @@ export function LetterThread({ token, first }: { token: string; first: LetterVie
     return () => { stopped = true; clearTimeout(timer); };
   }, [working, token]);
 
+  // A letter that has only just gone in arrives here already read, so its steps appear in turn.
+  const fresh = v.progress.length > 0 && Date.parse(first.receivedAt) > opened - 60_000;
+  const turn = (i: number) => (fresh ? { className: 'river-late', style: { animationDelay: `${0.25 + i * 0.22}s` } } : {});
   const [title, text] = headline(v);
   return (
     <>
@@ -61,12 +64,12 @@ export function LetterThread({ token, first }: { token: string; first: LetterVie
             <h2 id="steps" className="mb-4 text-21">What the agent did</h2>
             <ol className="border-l-3 border-river" aria-live="polite">
               {v.progress.map((p, i) => (
-                <li key={`${p.at}${i}`} className="relative pb-5 pl-6">
+                <li key={`${p.at}${i}`} className="relative pb-5 pl-6"><div {...turn(i)}>
                   <span aria-hidden="true" className="absolute -left-[0.6rem] top-1 size-4 rounded-full border-3 border-river bg-white" />
                   <p className="font-semibold">{p.step}</p>
                   {p.detail && <p className="text-15">{p.detail}</p>}
                   <p className="text-13 text-ink-soft"><Time t={p.at} /></p>
-                </li>
+                </div></li>
               ))}
               {working && <li className="relative pl-6"><span aria-hidden="true" className="absolute -left-[0.6rem] top-1 size-4 animate-pulse rounded-full bg-river" /><p className="text-ink-soft">{v.progress.length ? 'Working on the next step…' : 'Opening your letter…'}</p></li>}
             </ol>
@@ -75,7 +78,7 @@ export function LetterThread({ token, first }: { token: string; first: LetterVie
         {v.reply ? (
           <section aria-labelledby="reply">
             <h2 id="reply" className="mb-3 text-21">The answer, <Time t={v.reply.sentAt} /></h2>
-            <LetterSheet river letter={{ from: `${v.to.name}, by its AI agent`, to: 'You', subject: v.reply.subject, body: v.reply.body }} note={`${wroteIt(v.reply.engine)}. Readings are provisional USGS data.`} />
+            <div {...turn(v.progress.length)}><LetterSheet river letter={{ from: `${v.to.name}, by its AI agent`, to: 'You', subject: v.reply.subject, body: v.reply.body }} note={`${wroteIt(v.reply.engine)}. Readings are provisional USGS data.`} /></div>
             {v.caseId && <p className="mt-6 text-21 leading-snug">Your letter opened a case. <Link href={`/cases/${v.caseId}`}>Follow {v.caseId}</Link> to see whether anyone answers.</p>}
           </section>
         ) : (

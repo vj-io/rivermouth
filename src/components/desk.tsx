@@ -74,7 +74,7 @@ function Draft({ d, river }: { d: DeskDraft; river: string }) {
           </form>
         ) : <div className="mt-5 max-w-[66ch] whitespace-pre-line wrap-anywhere"><Linked text={d.body} /></div>}
       </div>
-      <div className="space-y-4">
+      <div className="h-fit space-y-4 lg:sticky lg:top-6">
         <h3 className="text-28">{INTENT[d.intent]}{d.nudgeNumber ? ` ${d.nudgeNumber}` : ''}</h3>
         <p className="text-15">{d.caseId && <>For case <Link href={`/cases/${d.caseId}`}>{d.caseId}</Link>. </>}{wroteIt(d.engine)}, {when(d.createdAt)}.</p>
         <p><Sandbox /></p>
@@ -113,7 +113,7 @@ function AlertRow({ a, river }: { a: DeskAlert; river: string | null }) {
     <li className="grid items-start gap-x-8 gap-y-2 border-b border-shoal-2 py-4 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
       <div><p className={`font-semibold ${a.kind === 'emergency' ? 'text-magenta' : ''}`}>{a.kind === 'emergency' && <span aria-hidden="true">◆ </span>}{KIND[a.kind] ?? a.kind.replaceAll('_', ' ')}</p><p className="text-15">{river && `${river}, `}<Time t={a.at} /></p></div>
       <p>{a.summary}</p>
-      <div><button type="button" className="btn btn-quiet" disabled={busy} onClick={() => call('POST', `alerts/${a.id}/clear`, {}, 'Cleared.')}>Seen it<span className="sr-only">: {a.summary}</span></button>{said && !said.ok && <Say said={said} />}</div>
+      <div><button type="button" className="btn btn-quiet" disabled={busy} onClick={() => call('POST', `alerts/${a.id}/clear`, {}, 'Cleared.')}>Seen it<span className="sr-only"> {a.summary}</span></button>{said && !said.ok && <Say said={said} />}</div>
     </li>
   );
 }
@@ -190,7 +190,7 @@ function DemoControls({ status, site, names }: { status: Status; site: SiteStatu
       <h3 className="mt-8 text-21">Replay of archived readings</h3>
       {r ? <div className="mt-1 space-y-3"><p className="text-15">Playing {day(r.from)} to {day(r.to)} on the <Link href={`/rivers/${r.slug}`}>{names[r.slug] ?? r.slug}</Link>, now at {when(r.cursor)}{r.done && ', finished'}.</p><button type="button" className="btn" disabled={busy} onClick={() => call('POST', 'replay', { action: 'clear' }, 'Back to live readings.')}>Stop, and go back to live readings</button></div>
         : status.replays.length === 0 ? <p className="mt-1 text-15">No replays are stored on this copy.</p>
-          : <ul className="mt-2 space-y-4">{status.replays.map((x) => <li key={x.id}><p className="font-semibold">{x.title}</p><p className="text-15">{names[x.slug]}, {day(x.from)} to {day(x.to)}. {x.what}</p><button type="button" className="btn btn-quiet mt-2" disabled={busy} onClick={() => call('POST', 'replay', { action: 'load', id: x.id }, 'The replay is running.')}>Play it<span className="sr-only">: {x.title}</span></button></li>)}</ul>}
+          : <ul className="mt-2 space-y-4">{status.replays.map((x) => <li key={x.id}><p className="font-semibold">{x.title}</p><p className="text-15">{names[x.slug]}, {day(x.from)} to {day(x.to)}. {x.what}</p><button type="button" className="btn btn-quiet mt-2" disabled={busy} onClick={() => call('POST', 'replay', { action: 'load', id: x.id }, 'The replay is running.')}>Play it<span className="sr-only"> {x.title}</span></button></li>)}</ul>}
       <h3 className="mt-8 text-21">How the sandbox regulator answers</h3>
       <div className="mt-2 flex flex-wrap gap-2">
         {([['short', 'Answers the first reminder'], ['full', 'Takes its time, answers the second']] as const).map(([k, label]) => <button key={k} type="button" className={`btn ${status.script === k ? '' : 'btn-quiet'}`} aria-pressed={status.script === k} disabled={busy} onClick={() => call('PATCH', 'settings', { sandboxScript: k }, 'Saved. It applies to the next letter the sandbox receives.')}>{label}</button>)}

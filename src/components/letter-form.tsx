@@ -101,7 +101,7 @@ export function LetterForm({ bodies, to, emergency }: { bodies: FormBody[]; to: 
       {error && <p role="alert" className="font-semibold text-magenta">{error}</p>}
       <button type="submit" disabled={!ready || sending} className="btn w-full">{sending ? 'Sending…' : 'Send the letter'}</button>
       <noscript><p>Sending a letter from this page needs JavaScript.</p></noscript>
-      <p className="text-15 text-ink-soft">You get a private link to the answer. No account, and no email address needed.</p>
+      <p className="text-15 text-ink-soft">An AI agent reads your letter and answers it, and a guardian may read it too. You get a private link to the answer. No account, and no email address needed.</p>
     </form>
   );
 }

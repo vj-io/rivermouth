@@ -18,7 +18,7 @@ export default async function Home() {
   return (
     <>
       <div className="grid xl:grid-cols-[minmax(0,1fr)_27rem]">
-        <section aria-labelledby="top" className="pl-[max(clamp(1.25rem,4vw,4rem),calc((100vw-90rem)/2+4rem))] pr-[clamp(1.25rem,4vw,4rem)] pt-8 pb-10">
+        <section aria-labelledby="top" className="pl-[calc(max(0px,(100vw-90rem)/2)+clamp(1.25rem,4vw,4rem))] pr-[clamp(1.25rem,4vw,4rem)] pt-8 pb-10">
           <div className="relative z-10 xl:max-w-[31rem]">
             <h1 id="top" className="text-40 sm:text-64">This river has an inbox.</h1>
             <p className="mt-4 max-w-[34rem] text-17 sm:text-21 sm:leading-normal">
