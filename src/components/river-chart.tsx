@@ -44,6 +44,8 @@ export function RiverChart(p: RiverChartProps) {
     return { d: toPath(line.slice(km, Math.min(line.lengthKm, km + step * 1.15))), km: km + step / 2 };
   });
 
+  // The page heading sits over the empty top left of the large chart, so no grid is drawn there.
+  const head = f.w > 600 ? [620, 300] : [0, 0];
   const curves = p.names.map(([, from, to, offset]) => nameCurve(line, from, to, offset));
   const end = line.at(line.lengthKm), before = line.at(line.lengthKm - 6);
   const placeBoxes: Box[] = [
@@ -81,8 +83,8 @@ export function RiverChart(p: RiverChartProps) {
             </mask>
           </defs>
           <g stroke="var(--color-shoal)" strokeWidth="1">
-            {[-85, -84.5, -84, -83.5].map((lon) => { const x = line.project(lon, 41)[0]; return x > 0 && x < f.w && <line key={lon} x1={x} x2={x} y1="0" y2={f.h} />; })}
-            {[41, 41.5].map((lat) => { const y = line.project(-84, lat)[1]; return <line key={lat} y1={y} y2={y} x1="0" x2={f.w} />; })}
+            {[-85, -84.5, -84, -83.5].map((lon) => { const x = line.project(lon, 41)[0]; return x > 0 && x < f.w && <line key={lon} x1={x} x2={x} y1={x < head[0] ? head[1] : 0} y2={f.h} />; })}
+            {[41, 41.5].map((lat) => { const y = line.project(-84, lat)[1]; return <line key={lat} y1={y} y2={y} x1={y < head[1] ? head[0] : 0} x2={f.w} />; })}
           </g>
           <g className="narrow" fontSize={font * 0.8} fill="var(--color-ink-soft)">
             {[-84.5, -84, -83.5].map((lon) => { const x = line.project(lon, 41)[0]; return x < f.w - 60 && <text key={lon} x={x + 4} y={f.h - 6}>{degrees(lon, 'W')}</text>; })}
@@ -115,7 +117,7 @@ export function RiverChart(p: RiverChartProps) {
           <text className="water" x={line.at(line.lengthKm)[0] + p.mouth.dx} y={line.at(line.lengthKm)[1] + p.mouth.dy} textAnchor="end" fontSize={p.names[0][4] * 0.8} letterSpacing={2} fill="var(--color-river)">{p.mouth.text}</text>
           <g transform={`translate(${p.scaleAt[0]} ${p.scaleAt[1]})`} stroke="var(--color-ink)" fill="none">
             <path d={`M0 -5V0H${(20 * kmPx).toFixed(1)}V-5`} strokeWidth="1.2" />
-            <text x={20 * kmPx + 6} y="1" fontSize={font * 0.8} stroke="none" fill="var(--color-ink-soft)" className="narrow">20 km</text>
+            <text x={(20 * kmPx + 6).toFixed(1)} y="1" fontSize={font * 0.8} stroke="none" fill="var(--color-ink-soft)" className="narrow">20 km</text>
           </g>
         </svg>
         {p.flow !== null && <Water line={line} from={first} widthAt={widthAt} flow={p.flow} frame={f} />}

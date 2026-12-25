@@ -7,7 +7,9 @@ import { llmStatus, type LlmStatus } from '../lib/llm.ts';
 import { getSettings, type ReplayState } from '../lib/settings.ts';
 import { isGuardian } from '../lib/session.ts';
 import type { MapPayload, VitalsPayload } from '../lib/types.ts';
+import { budgetState, type BudgetState } from '../outbound/budget.ts';
 import { getMap } from '../sensing/network.ts';
+import { listReplays, type ReplayInfo } from '../sensing/replay.ts';
 import { getVitals } from '../sensing/vitals.ts';
 
 async function orElse<T>(step: string, fallback: T, run: () => Promise<T>): Promise<T> {
@@ -32,3 +34,12 @@ export const siteStatus = cache(async (): Promise<SiteStatus> => {
     localMail: !process.env.AGENTBOXD_API_KEY,
   };
 });
+
+/** Guardian only. The replay and demo clock controls are off unless this copy asks for them. */
+export async function deskStatus(): Promise<{ budget: BudgetState | null; demo: boolean; replays: ReplayInfo[]; script: 'short' | 'full' }> {
+  const demo = process.env.DEMO_CONTROLS === 'true';
+  return {
+    budget: await orElse('page_budget', null, budgetState), demo, replays: demo ? await orElse('page_replays', [], listReplays) : [],
+    script: await orElse('page_settings', 'short' as const, async () => (await getSettings()).sandbox_script),
+  };
+}

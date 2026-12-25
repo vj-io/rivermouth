@@ -3,6 +3,8 @@ export type XY = [number, number];
 export interface Course { lengthKm: number; gauges: { site: string; km: number }[]; line: number[][] }
 export interface Frame { w: number; h: number; top: number; right: number; bottom: number; left: number }
 
+// Trigonometry differs in the last digit between Node and browsers, and the server's drawing must match the browser's.
+const cut = ([x, y]: XY, p = 100): XY => [Math.round(x * p) / p, Math.round(y * p) / p];
 const R = 6371.0088, rad = (d: number) => (d * Math.PI) / 180;
 export function kmBetween([a, b]: number[], [c, d]: number[]): number {
   const h = Math.sin(rad(d - b) / 2) ** 2 + Math.cos(rad(b)) * Math.cos(rad(d)) * Math.sin(rad(c - a) / 2) ** 2;
@@ -26,7 +28,7 @@ export function layLine(course: Course, f: Frame): Line {
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const k = Math.cos(rad((y0 + y1) / 2));
   const s = Math.min((f.w - f.left - f.right) / ((x1 - x0) * k), (f.h - f.top - f.bottom) / (y1 - y0));
-  const project = (lon: number, lat: number): XY => [f.left + (lon - x0) * k * s, f.top + (y1 - lat) * s];
+  const project = (lon: number, lat: number): XY => cut([f.left + (lon - x0) * k * s, f.top + (y1 - lat) * s]);
   const pts = course.line.map(([lon, lat]) => project(lon, lat));
 
   const run = [0];
@@ -40,12 +42,12 @@ export function layLine(course: Course, f: Frame): Line {
     let i = 1;
     while (i < kms.length - 1 && kms[i] < q) i++;
     const t = (q - kms[i - 1]) / (kms[i] - kms[i - 1] || 1);
-    return [pts[i - 1][0] + t * (pts[i][0] - pts[i - 1][0]), pts[i - 1][1] + t * (pts[i][1] - pts[i - 1][1])];
+    return cut([pts[i - 1][0] + t * (pts[i][0] - pts[i - 1][0]), pts[i - 1][1] + t * (pts[i][1] - pts[i - 1][1])]);
   };
   const normal = (km: number): XY => {
     const [a, b] = [at(km - 9), at(km + 9)];
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
+    return cut([-(b[1] - a[1]) / d, (b[0] - a[0]) / d], 1e4);
   };
   const slice = (from: number, to: number): XY[] => [at(from), ...pts.filter((_, i) => kms[i] > from && kms[i] < to), at(to)];
   return { lengthKm: course.lengthKm, project, at, normal, slice };
@@ -136,7 +138,8 @@ export function meander(line: Line, n: number): string[] {
   const S = 26, reach = line.lengthKm / n;
   const cuts = Array.from({ length: n }, (_, i) => {
     const v = Array.from({ length: S + 1 }, (_, j) => swing(i * reach + (j / S) * reach));
-    return v.map((q, j) => q - v[0] - ((v[S] - v[0]) * j) / S);
+    // Flattened towards each end, so that neighbouring reaches meet running the same way.
+    return v.map((q, j) => (q - v[0] - ((v[S] - v[0]) * j) / S) * Math.min(1, (6 * j * (S - j)) / S ** 2));
   });
   const most = Math.max(...cuts.flat().map(Math.abs)) || 1;
   return cuts.map((c) => toPath(c.map((q, j) => [50 + (q / most) * 34, (j / S) * 100])));

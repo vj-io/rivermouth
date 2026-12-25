@@ -37,7 +37,7 @@
 @layer base {
   html { background: var(--color-deep); color: var(--color-ink); font-family: var(--font-land); font-size: 100%; }
   body { font-size: var(--text-17); line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { font-weight: 600; font-stretch: 110%; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
+  h1, h2, h3, h4 { font-weight: 600; font-stretch: 110%; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
   a { color: var(--color-river); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
   a:hover { text-decoration-thickness: 2px; }
   summary { cursor: pointer; }
@@ -125,3 +125,7 @@
   * { print-color-adjust: exact; }
   a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; overflow-wrap: anywhere; }
 }
+
+/* On the network chart, light dashes run the way the water does. */
+.flowing { animation: flowing 1.6s linear infinite; }
+@keyframes flowing { to { stroke-dashoffset: -26; } }

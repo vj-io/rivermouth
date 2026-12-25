@@ -18,15 +18,15 @@ export default async function Home() {
   return (
     <>
       <div className="grid xl:grid-cols-[minmax(0,1fr)_27rem]">
-        <section aria-labelledby="top" className="px-[clamp(1.25rem,4vw,4rem)] pt-8 pb-10">
-          <div className="relative z-10 bg-white xl:max-w-[31rem]">
+        <section aria-labelledby="top" className="pl-[max(clamp(1.25rem,4vw,4rem),calc((100vw-90rem)/2+4rem))] pr-[clamp(1.25rem,4vw,4rem)] pt-8 pb-10">
+          <div className="relative z-10 xl:max-w-[31rem]">
             <h1 id="top" className="text-40 sm:text-64">This river has an inbox.</h1>
             <p className="mt-4 max-w-[34rem] text-17 sm:text-21 sm:leading-normal">
               Write to it. An AI agent reads the river&rsquo;s gauges, answers you, and asks the regulator to look into pollution, once a person has approved the letter. Then it keeps asking until someone answers.
             </p>
             <a href="#write" className="btn mt-4 xl:hidden">Write to the river</a>
           </div>
-          <div className="mt-6 xl:-mt-52"><HeroChart course={lines.maumee} vitals={vitals.maumee ?? null} now={Date.now()} /></div>
+          <div className="mt-6 xl:-mt-36 min-[90rem]:-mt-48"><HeroChart course={lines.maumee} vitals={vitals.maumee ?? null} now={Date.now()} /></div>
         </section>
         <section id="write" aria-label="Write a letter" className="scroll-mt-4 bg-land px-[clamp(1.25rem,4vw,2rem)] py-8">
           {bodies.length > 0 && <LetterForm bodies={formBodies(bodies)} to="maumee" emergency={loadRegistryFile().emergency} />}
