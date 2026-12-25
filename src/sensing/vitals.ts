@@ -7,7 +7,7 @@ import { bodyConfig } from '../lib/registry-file.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { AnomalyRow, DataSource, GaugeVitals, Vital, VitalsPayload } from '../lib/types.ts';
 import { faultCheck, trusted } from './detect.ts';
-import { gaugesOf, paramInfo, type RiverGauge } from './gauges.ts';
+import { gaugesOf, paramInfo, replayedGauges, type RiverGauge } from './gauges.ts';
 import { faultCode, STALE_HOURS } from './limits.ts';
 import { readSeries, type StoredReading } from './readings.ts';
 
@@ -32,7 +32,8 @@ export async function getVitals(slug: string): Promise<VitalsPayload | null> {
 export async function vitalsAt(slug: string, source: DataSource, asOf: Date): Promise<GaugeVitals[]> {
   const body = bodyConfig(slug);
   if (!body) return [];
-  return Promise.all(gaugesOf(body).map(async (g) => {
+  const replay = source === 'replay' ? (await getSettings()).replay : null;
+  return Promise.all((replay?.slug === slug ? replayedGauges(slug, replay.id) : gaugesOf(body)).map(async (g) => {
     // A replay shows what the archive had, so today's dark sensors do not apply to it.
     const dark = source === 'live' && g.role === 'main' ? body.darkSensors : [];
     const vitals = await Promise.all([

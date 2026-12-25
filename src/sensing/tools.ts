@@ -8,7 +8,7 @@ import { bodyConfig } from '../lib/registry-file.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { DataSource } from '../lib/types.ts';
 import { fixtureRain } from './fixture.ts';
-import { gaugesOf, paramInfo, type RiverGauge } from './gauges.ts';
+import { gaugesOf, paramInfo, replayedGauges, type RiverGauge } from './gauges.ts';
 import { facilitiesOf, recentNonCompliance } from './network.ts';
 import { readSeries } from './readings.ts';
 import { vitalsAt } from './vitals.ts';
@@ -40,7 +40,8 @@ export function sensorTools(ctx: ToolContext): SensorTools {
     if (ctx.source === 'live') return { gauge: gauges[0], replayId: null };
     const state = (await getSettings()).replay;
     if (!state || state.slug !== ctx.slug) throw new Error('replay is not loaded for this river');
-    return { gauge: gauges.find((g) => g.usgs === state.site) ?? gauges[0], replayId: state.id };
+    const then = replayedGauges(ctx.slug, state.id);
+    return { gauge: then.find((g) => g.usgs === state.site) ?? then[0], replayId: state.id };
   };
   const replayNote = 'Permit compliance records are only known as of today, so they are left out of a replay.';
 

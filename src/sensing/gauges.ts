@@ -1,7 +1,8 @@
 /** The registry's gauges, parameter names, and the record of which sources are down. */
 import { db } from '../db/index.ts';
 import { DEFAULT_RULES } from '../lib/anomaly.ts';
-import { loadRegistryFile, type Gauge, type WaterBodyConfig } from '../lib/registry-file.ts';
+import { bodyConfig, loadRegistryFile, type Gauge, type WaterBodyConfig } from '../lib/registry-file.ts';
+import { readFixture } from './fixture.ts';
 
 export interface RiverGauge extends Gauge { slug: string; role: 'main' | 'sentinel'; kmUpstream: number | null; parameters: string[] }
 
@@ -13,6 +14,16 @@ export function gaugesOf(body: WaterBodyConfig): RiverGauge[] {
   ];
 }
 export const allGauges = (): RiverGauge[] => loadRegistryFile().rivers.flatMap(gaugesOf);
+
+/**
+ * A replayed gauge reports what the archive held, which can be more than today: the Cuyahoga
+ * still had its chemistry sensors in 2025.
+ */
+export function replayedGauges(slug: string, replayId: string): RiverGauge[] {
+  const { readings } = readFixture(replayId);
+  const body = bodyConfig(slug);
+  return body ? gaugesOf(body).map((g) => ({ ...g, parameters: Object.keys(readings[g.usgs] ?? {}) })) : [];
+}
 
 const OTHER: Record<string, { name: string; unit: string }> = {
   '00060': { name: 'Discharge', unit: 'ft³/s' },

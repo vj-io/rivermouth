@@ -7,7 +7,7 @@ import { getSettings, type ReplayState } from '../lib/settings.ts';
 import type { AnomalyRow, DataSource } from '../lib/types.ts';
 import { fixtureRain } from './fixture.ts';
 import { faultCode, FLATLINE_COUNT, STALE_HOURS } from './limits.ts';
-import { allGauges, sourceStatus, type RiverGauge } from './gauges.ts';
+import { allGauges, replayedGauges, sourceStatus, type RiverGauge } from './gauges.ts';
 import { readSeries, type StoredReading } from './readings.ts';
 
 export interface Detected { anomaly: AnomalyRow; action: 'log' | 'review' | 'investigate'; change: 'opened' | 'closed' }
@@ -33,7 +33,7 @@ export async function detect(source: DataSource, asOf: Date = realNow()): Promis
     if (!replay) return [];
   }
   const out: Detected[] = [];
-  for (const gauge of allGauges().filter((g) => !replay || g.slug === replay.slug)) {
+  for (const gauge of replay ? replayedGauges(replay.slug, replay.id) : allGauges()) {
     for (const param of gauge.parameters) {
       if (DEFAULT_RULES[param]) await detectSeries(source, replay, gauge, param, asOf, out);
     }

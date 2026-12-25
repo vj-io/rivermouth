@@ -10,9 +10,10 @@ import { classifyContext, DEFAULT_RULES, DISCHARGE_CODE, scan, sensorFault } fro
 import { allGauges, gaugesOf } from '../src/sensing/gauges.ts';
 import { faultCode, FLATLINE_COUNT } from '../src/sensing/limits.ts';
 import { bodyConfig } from '../src/lib/registry-file.ts';
-import { ARCHIVE, load, pull, type Row } from './archive.ts';
+import { ARCHIVE, load, PARAMS, pull, type Row } from './archive.ts';
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
+const month = (d: Date) => d.toISOString().slice(0, 7);
 const series = (rows: Row[]) => rows.filter((r) => !faultCode(r[3])).map(([t, v]) => ({ t, v }));
 
 async function rainFor(site: string, from: string, to: string): Promise<Rain[]> {
@@ -79,7 +80,13 @@ async function save(slug: string, site: string, param: string, startedAt: string
   for (const g of gauges) {
     const codes = [...new Set([...g.parameters, ...(g.usgs === 'USGS-04208000' ? Object.keys(DEFAULT_RULES) : [])])];
     for (const code of codes) {
-      const rows = await getSeries(g.usgs, code, from, to);
+      // The pulled archive serves what it has, so only stage and temperature need asking for.
+      const archived = ARCHIVE.some((a) => a.site === g.usgs && a.from <= month(from) && a.to >= month(to)) && PARAMS.includes(code);
+      const rows = archived
+        ? load(g.usgs, code, month(from), month(to))
+          .filter(([t]) => Date.parse(t) >= from.getTime() && Date.parse(t) <= to.getTime())
+          .map(([t, v, approval, qualifier]) => ({ t, v, approval, qualifier }))
+        : await getSeries(g.usgs, code, from, to);
       if (!rows.length) continue;
       const [{ approval, qualifier }] = rows;
       // [minutes after `from`, value], with approval and qualifier only where they differ from the usual.

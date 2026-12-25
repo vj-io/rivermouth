@@ -11,8 +11,8 @@ export interface ReplayInfo { id: string; slug: string; title: string; from: str
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 /** A day of archive per ten seconds. */
 const SPEED = DAY / 10_000;
-/** The detector runs once per archive hour, so a slow or fast caller sees the same events. */
-const STEP = HOUR;
+/** The detector runs at fixed three-hour points of archive time, so a slow or fast caller sees the same events. */
+const STEP = 3 * HOUR;
 
 export async function listReplays(): Promise<ReplayInfo[]> {
   return fixtureIds().map((id) => {
