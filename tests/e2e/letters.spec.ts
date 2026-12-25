@@ -22,6 +22,9 @@ test('a sample letter goes out as written, and the answer arrives while you watc
   await expect(page.getByText('Checked both gauges')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The river wrote back.');
   await expect(page.getByText('Test reply from the river.')).toBeVisible();
+  // Read once, at that moment: an answer that arrives while someone watches is never held back or faded from nothing.
+  const faintest = await page.getByRole('region', { name: /^The answer/ }).evaluate((e) => Math.min(...[e, ...e.querySelectorAll('*')].map((x) => Number(getComputedStyle(x).opacity))));
+  expect(faintest).toBe(1);
   await expect(page.getByRole('link', { name: 'Follow CUY-2026-0001' })).toBeVisible();
   // Once answered it stops asking.
   const total = asked;

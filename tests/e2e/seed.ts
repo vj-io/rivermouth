@@ -125,12 +125,13 @@ async function seed(): Promise<void> {
     const [r] = await db.query<{ id: string }>(
       `insert into inbound_messages (provider_message_id, water_body, channel, from_address, subject, body_text, headers, received_at, engine, progress, letter_token_hash, status, case_id)
        values ($1,'cuyahoga','web',$2,$3,$4,$5::jsonb,$6,'rules',$7::jsonb,$8,$9,$10) returning id`,
-      [id, CANARY.address, subject, body, json({ 'x-test': CANARY.header }), ago(1), json(steps.map(([h, step, detail]) => ({ at: ago(h), step, detail }))), hash(token), status, caseId]);
+      [id, CANARY.address, subject, body, json({ 'x-test': CANARY.header }), ago(steps[0][0] + 0.01), json(steps.map(([h, step, detail]) => ({ at: ago(h), step, detail }))), hash(token), status, caseId]);
     return r.id;
   };
   const answered = await inbound('test_answered', 'answered', TOKENS.answered, 'Something odd near the Station Road bridge', 'This is a test letter. There was thick tan foam along the east bank below a concrete pipe. Is this normal?',
     [[0.99, 'Read the letter', 'A report of foam and grey water, with a place and a time.'], [0.985, 'Checked the gauge at Independence', 'Flow 918 ft³/s, close to its median for the week.'], [0.98, 'Looked at the last day of rain', '1.2 mm in 24 hours.'], [0.97, 'Wrote back', '']], ids['CUY-2026-0001']);
-  await inbound('test_working', 'received', TOKENS.working, 'Test: the water looks brown', 'This is a test letter that is still being worked on.', [[0.01, 'Read the letter', 'A question about brown water.']], null);
+  // Dated a little ahead, so that however late the test runs the page takes it for a letter that has just gone in.
+  await inbound('test_working', 'received', TOKENS.working, 'Test: the water looks brown', 'This is a test letter that is still being worked on.', [[-0.25, 'Read the letter', 'A question about brown water.']], null);
   const outbound = (o: { key: string; intent: string; caseId: string | null; inboundId?: string; to: string; subject: string; body: string; status: string; approval: boolean; body2?: string }) => db.query(
     `insert into outbound_messages (case_id, water_body, intent, to_addresses, subject, body_text, status, content_sha256, requires_approval, idempotency_key, inbound_id, sent_at, delivery, engine)
      values ($1,$2,$3,$4::text[],$5,$6,$7,$8,$9,$10,$11,$12,$13,'rules')`,
