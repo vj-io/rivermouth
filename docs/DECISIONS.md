@@ -18,3 +18,7 @@ What changed from the planning documents in `docs/product` and `docs/engineering
 12. **The design was replaced.** See `design/DESIGN.md`.
 13. **`LIVE_REGULATOR_SENDS=true` stops the app from starting.** Nothing in this build may write to a real agency.
 14. **River distances come from the network.** `scripts/build-river-lines.mjs` joins the USGS main-stem flowlines into one line per river and measures along it: 33 km from Waterville to the mouth, 129 km from Antwerp to Waterville, 20.5 km from Independence to the mouth (USGS says about 13 miles).
+15. **Only code writes the public case page before a guardian approves something.** An outside review by a model from another company showed that a model's words could reach the public page from a letter. The page now holds sentences that code makes from the data, and the approved letter.
+16. **The newest process runs the scheduler.** After a deploy the old container lives on for some minutes and kept the lease, so old code answered a letter. The process that started last now takes the lease at once, and an older one takes it back 45 seconds after the newer one stops.
+17. **Our own demonstration letters say so.** The first cases on the live site were opened by letters that we wrote. Their first ledger entry and their summary say that, and the guardian on them is called "Demo Guardian".
+18. **A letter that gives orders tells its writer what happened.** It gets no reply by email, but its private page says that orders were found and that none were followed. Silence looked like a fault.
