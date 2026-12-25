@@ -120,3 +120,24 @@ export function tint(fnu: number | null): string {
   const [a, b] = [[11, 85, 99], [138, 90, 18]];
   return `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(' ')})`;
 }
+
+/**
+ * The course unrolled down a page: how far the river swings from its own general direction, cut into
+ * n reaches. Each starts and ends on the centre line, so they join whatever height each is drawn at.
+ * Paths are in a 100 x 100 box.
+ */
+export function meander(line: Line, n: number): string[] {
+  const swing = (km: number) => {
+    let x = 0, y = 0;
+    for (let d = -16; d <= 16; d += 4) { const p = line.at(km + d); x += p[0] / 9; y += p[1] / 9; }
+    const p = line.at(km), [nx, ny] = line.normal(km);
+    return (p[0] - x) * nx + (p[1] - y) * ny;
+  };
+  const S = 26, reach = line.lengthKm / n;
+  const cuts = Array.from({ length: n }, (_, i) => {
+    const v = Array.from({ length: S + 1 }, (_, j) => swing(i * reach + (j / S) * reach));
+    return v.map((q, j) => q - v[0] - ((v[S] - v[0]) * j) / S);
+  });
+  const most = Math.max(...cuts.flat().map(Math.abs)) || 1;
+  return cuts.map((c) => toPath(c.map((q, j) => [50 + (q / most) * 34, (j / S) * 100])));
+}
