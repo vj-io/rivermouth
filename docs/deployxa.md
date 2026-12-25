@@ -1,0 +1,47 @@
+# How Rivermouth runs on Deployxa
+
+Live address: **https://rivermouth.deployxa.online**
+
+Rivermouth is one container on Deployxa's free plan: half a CPU, 512 MB of memory, one copy. That container is the web server, the mail receiver and the scheduler. The database is a separate Postgres (Neon, Frankfurt), because the free plan has no managed one and the embedded database we use for local work needs more memory than 512 MB leaves.
+
+## An agent did the deploying
+
+No one clicked "New project". Claude Code created the project, set its environment, started each deployment, read the failures and fixed them, through Deployxa's own MCP server (`https://deployxa.com/api/mcp`). The access key can read, deploy and set environment variables. It cannot touch billing or domains, and it expires after 30 days.
+
+| Step | MCP tool |
+|---|---|
+| Create the project from the public repository, with our Dockerfile and `/api/health` as the health check | `deployxa_create_project` |
+| Set each setting. Values go from a git-ignored file straight to the call and are never printed | `deployxa_set_environment` |
+| Start a deployment and follow it | `deployxa_create_deployment`, `deployxa_get_deployment` |
+| Find out why one failed | `deployxa_diagnose_deployment`, `deployxa_get_deployment_logs` |
+| Ask whether anything is missing | `deployxa_get_readiness` |
+
+The build itself needs nothing from us but a [Dockerfile](../Dockerfile): one stage installs and builds, the second holds only the compiled server and runs it as an ordinary user.
+
+## What the first deployments taught us
+
+| Attempt | What happened | What we changed |
+|---|---|---|
+| 1 | The build stopped with `Cannot find name 'nextConfig'`. Before building, Deployxa edits some source files to help beginners' projects through. It added two lines to `next.config.ts` that assume the settings object is called `nextConfig`. Ours had another name. | We use the usual name. |
+| 2 | The build stopped with `Invalid URL`. The same step replaces `'http://localhost:3000'` in the source with an empty string, and our page header used it as a fallback address. | No fallback address: without a configured one there is none. |
+| 3 | The build passed and the app ran: it created its tables and polled the river gauges for four minutes. The release step then ended as failed, without a reason in the log. | Nothing. Deployxa marked it as worth retrying. |
+| 4 | The same commit went live at the first health check. | |
+
+To stop guessing about the first two, we made the same edits to a clean copy of the repository and built that copy in our own Docker until it passed. The deployment then built on the first try.
+
+## What we learned from the live site
+
+- **Everyone looked like one visitor.** Two proxies stand between a visitor and the app, Cloudflare and Deployxa's own. Our limits on sign-in tries and lookups believed the last address in `X-Forwarded-For`, which here is Deployxa's internal proxy. One stranger with five wrong passcodes could have kept the guardian out for a quarter of an hour. The limiter now reads the header named in `CLIENT_ADDRESS_HEADER` (here `cf-connecting-ip`, which Cloudflare always overwrites).
+- **Half a CPU is little.** The river page read about 8,000 sensor values for every view and took up to four seconds. Pages now share one reading from memory and renew it in the background.
+
+## Settings on the server
+
+`DATABASE_URL`, `PUBLIC_BASE_URL`, `CLIENT_ADDRESS_HEADER`, `SESSION_SECRET`, `CRON_SECRET`, `REPORTER_HASH_SALT`, `GUARDIAN_PASSCODE`, `GUARDIAN_NAME`, `LIVE_REGULATOR_SENDS=false`, and for mail `AGENTBOXD_API_KEY`, `AGENTBOXD_WEBHOOK_SECRET` and `MAIL_INGEST=webhook`. [`.env.example`](../.env.example) says what each one does.
+
+`GET /api/health` answers with the state of the database, the time of the last scheduler run and the last gauge reading, and which mail and model back ends are in use. It holds nothing private.
+
+## Doing it yourself
+
+1. Fork the repository and make a project on Deployxa from it. Choose the Dockerfile strategy and set the health check to `/api/health`.
+2. Create a Postgres database anywhere and set the settings above. The app creates its own tables.
+3. Deploy. Without mail or model keys the site still works: letters are answered by fixed rules and stay on the site, and a band at the top says so.

@@ -6,7 +6,7 @@ import { realNow } from '../lib/clock.ts';
 import { bodyConfig } from '../lib/registry-file.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { AnomalyRow, DataSource, GaugeVitals, Vital, VitalsPayload } from '../lib/types.ts';
-import { faultCheck, trusted } from './detect.ts';
+import { faultCheck, trusted, type EventContext } from './detect.ts';
 import { gaugesOf, paramInfo, replayedGauges, type RiverGauge } from './gauges.ts';
 import { faultCode, STALE_HOURS } from './limits.ts';
 import { readSeries, type StoredReading } from './readings.ts';
@@ -87,6 +87,8 @@ async function vital(source: DataSource, g: RiverGauge, code: string, asOf: Date
       : 'Within its usual range for the past week.');
   }
   const moved = `${event.direction === 'high' ? 'Above' : 'Below'} its usual level since ${utc(event.started_at)}`;
+  const context = event.context as EventContext | null;
+  if (context?.healthy) return set('normal', context.rationale[0]);
   if (event.context_label === 'storm_explained') return set('normal', `${moved}, which fits ordinary storm runoff.`);
   if (event.context_label === 'unexplained') return set('unexplained', `${moved}, and neither rain nor river flow accounts for it.`);
   return set('watch', `${moved}; ${event.context_label === 'possible_road_salt' ? 'it may be road salt washing in' : 'it may be linked to the weather'}. Worth a look.`);
