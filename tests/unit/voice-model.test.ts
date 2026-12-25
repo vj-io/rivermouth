@@ -128,7 +128,8 @@ test('a made-up source, a made-up reading and an accusation do not survive', asy
 
 test('what a model wrote without a source stays off the public record, and only cited statements reach it', async () => {
   const secret = /John|Smith|Station Road|motor oil|jet black|scrapyard|eight fifteen|Harvard/;
-  play({ findings: () => says({ ...FINDINGS,
+  // A point the model worked out from the writer's words is the writer's words too.
+  play({ triage: () => says({ ...TRIAGE, location: { ...TRIAGE.location, lat: 41.2631, lon: -81.5592 } }), findings: () => says({ ...FINDINGS,
     headline: 'John Smith poured motor oil near Station Road Bridge', what_was_reported: 'Jet black water by the scrapyard at eight fifteen.',
     what_the_sensors_show: [...FINDINGS.what_the_sensors_show, { statement: 'Flow at Independence was 918 ft³/s, upstream of Station Road.', source_url: GAUGE }, { statement: 'Flow was 918 ft³/s while a sour smell hung around the pipe all morning long.', source_url: GAUGE }],
     plausible_explanations: [{ explanation: 'Someone from the scrapyard', kind: 'human_activity', support: 'John Smith was seen' }], what_we_do_not_know: ['Whether John Smith did it.'] }) });
@@ -143,6 +144,7 @@ test('what a model wrote without a source stays off the public record, and only 
   assert.match(JSON.stringify(c.findings.what_we_do_not_know), /No water sample was taken/, 'the rules\' own words');
   // The desk still has all of it.
   assert.match(r.findings.headline, /John Smith/);
+  assert.equal(r.triage.location.lat, 41.2631);
   assert.ok(complaint);
 });
 
