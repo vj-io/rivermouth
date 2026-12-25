@@ -41,7 +41,7 @@ test('concurrent appends form one valid chain, redacted, with private entries se
   assert.ok(!JSON.stringify(l).includes('jane.doe'));
   assert.ok(!JSON.stringify(l).includes('private thought'));
   const ok = await verifyLedger(l, 'CUY-2026-0001');
-  assert.deepEqual({ ...ok, head: '' }, { ok: true, checked: 3, opened: 2, head: '' });
+  assert.deepEqual({ ...ok, head: '' }, { ok: true, checked: 3, opened: 2, sealed: 1, head: '' });
 });
 test('any edit, removal or reordering breaks the chain', async () => {
   const good = await exportLedger('CUY-2026-0001');
