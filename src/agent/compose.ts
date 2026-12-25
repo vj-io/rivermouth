@@ -11,7 +11,7 @@ import { appendOnce } from './cases.ts';
 import { citedLinks, NOT_ASSERTING, textProblems, type TextCheck } from './checks.ts';
 import { prompt } from './prompts.ts';
 import { complaintByRules, escalationByRules, nudgeByRules, replyByRules, type ComplaintInput, type ReplyInput } from './rules.ts';
-import { facilitiesOf, text as asText, think, type Thought } from './steps.ts';
+import { facilitiesOf, material as asMaterial, think, type Thought } from './steps.ts';
 import { called, caseUrl, clip, saidTime, sourceLabel, tidy } from './words.ts';
 
 const guardian = (): string | null => process.env.GUARDIAN_NAME?.trim() || null;
@@ -39,7 +39,7 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
     const material = JSON.stringify({ findings, observations: triage.observations, question: triage.question, place: triage.location.description, missing: triage.missing });
     const facilityNames = await facilitiesOf(i.slug);
     const { body } = await ask({
-      purpose: 'compose', model: MODELS.reasoning(), effort: 'low', schema: replySchema.pick({ body: true }), content: [asText(material)],
+      purpose: 'compose', model: MODELS.reasoning(), effort: 'low', schema: replySchema.pick({ body: true }), content: [asMaterial(material)],
       system: `${prompt('compose', 'Shared rules')}\n\n${prompt('compose', 'Reply', { WATER_BODY_NAME: i.bodyName, LANGUAGE: triage.language, NEXT_STEP: nextStep(i) })}`,
       check(r) { mustPass(r.body, { kind: 'reply', links: new Set(), facilityNames, material, caseId: i.caseId, maxLength: 1600 }); return r; },
     });
@@ -105,7 +105,7 @@ async function complaintByModel(i: ComplaintInput, c: CaseFile, body: WaterBodyC
   const material = JSON.stringify({ findings: i.findings, came_from: i.trigger, received_at: saidTime(i.receivedAt), sources });
   const facilityNames = await facilitiesOf(c.water_body);
   return ask({
-    purpose: 'compose', model: MODELS.reasoning(), effort: 'medium', schema: complaintSchema, content: [asText(material)],
+    purpose: 'compose', model: MODELS.reasoning(), effort: 'medium', schema: complaintSchema, content: [asMaterial(material)],
     system: `${prompt('compose', 'Shared rules')}\n\n${prompt('compose', 'Complaint', { WATER_BODY_NAME: called(body) })}`,
     check(r) {
       const same = { links: new Set<string>(), facilityNames, material, caseId: c.public_id };

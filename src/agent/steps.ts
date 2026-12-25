@@ -24,6 +24,8 @@ export async function think<T>(purpose: Purpose, model: () => Promise<T>, rules:
 /** Outside text for a prompt. Without angle brackets it cannot close the tag that marks it as untrusted. */
 const quoted = (s: string, max = 8000): string => s.replaceAll('<', '‹').replaceAll('>', '›').slice(0, max);
 export const text = (t: string): Content => ({ type: 'text', text: t });
+/** What a writer is given to write from. It quotes a letter, so it is marked as the letter itself is. */
+export const material = (json: string): Content => text(`<findings untrusted="true">\n${quoted(json, 40_000)}\n</findings>`);
 
 /** The letter with what its writer picked on the form. */
 export function letterText(r: InboundRow): LetterText {
@@ -31,14 +33,14 @@ export function letterText(r: InboundRow): LetterText {
   const at = (k: string) => (picked[k] == null || !Number.isFinite(Number(picked[k])) ? null : Number(picked[k]));
   return { subject: r.subject ?? '', body: r.body_text ?? '', place: picked.place ?? null, lat: at('lat'), lon: at('lon'), waterColour: at('water_colour') };
 }
-function letterForModel(r: InboundRow, l: LetterText): string {
+function letterForModel(r: InboundRow, l: LetterText, notes?: Triage): string {
   return `<email untrusted="true">
 From-domain: ${r.channel === 'web' ? 'written on the Rivermouth site' : quoted(r.from_address.split('@').at(-1) ?? '', 100)}
 Subject: ${quoted(l.subject, 200)}
 Received: ${new Date(r.received_at).toISOString()}
 Attachments: ${quoted(r.attachments.map((a) => a.content_type).join(', '), 200) || 'none'}${l.place ? `\nPlace the writer picked: ${quoted(l.place, 160)}` : ''}${l.lat != null && l.lon != null ? `\nPoint the writer picked on the map: ${l.lat}, ${l.lon}` : ''}${l.waterColour ? `\n${colourLine(l.waterColour)}` : ''}
 
-${quoted(l.body)}
+${quoted(l.body)}${notes ? `\n\nNotes made from this email by the first reading: ${quoted(JSON.stringify(notes))}` : ''}
 </email>`;
 }
 
@@ -129,7 +131,7 @@ export async function investigateLetter(i: LetterCase): Promise<Thought<Findings
     return askWithTools({
       purpose: 'investigate', model: MODELS.reasoning(), effort: 'medium', schema: findingsSchema, ...lookups(i.box),
       system: prompt('investigate', 'System', { WATER_BODY_NAME: called(i.body) }),
-      content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\nTriage: ${JSON.stringify(i.triage)}\n\n${letterForModel(i.row, letter)}`), ...photos],
+      content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\n${letterForModel(i.row, letter, i.triage)}`), ...photos],
       check: (f) => checked(f, i.box, listed, i.triage.emergency, photos.length, `${letter.subject}\n${letter.body}\n${letter.place ?? ''}`),
     }, WRITE_IT_DOWN);
   }, () => findingsByRules({ body: i.body, triage: i.triage, letter, asOf: i.asOf, photos: pictures.length }, i.box));
