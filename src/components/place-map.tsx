@@ -25,6 +25,7 @@ export function PlaceMap({ centre, point, onPick, className = '', zoom = 10 }: {
     if (!point) { marker.current?.remove(); marker.current = null; return; }
     marker.current ??= new Marker({ color: '#a3195b' }).setLngLat(point).addTo(map.current);
     marker.current.setLngLat(point);
+    if (map.current.getZoom() < 7) map.current.jumpTo({ center: point, zoom: 9 });
   }, [point]);
   if (failed) return <p className="py-3 text-15">The map cannot start in this browser. Typing the place works just as well.</p>;
   return (

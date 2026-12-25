@@ -16,6 +16,7 @@ export function HeroChart({ course, vitals, now }: { course: Course; vitals: Vit
   const marks = (step: number) => soundings(course.lengthKm, known, asOf, step);
   const base = {
     course, gauges: known.map(({ name, km, turbidity }) => ({ name, km, turbidity })), flow: known.find((g) => g.km === Math.max(...known.map((x) => x.km)))?.flow ?? null,
+    silence: vitals ? 'No turbidity reading has arrived in the last two hours, so there are no numerals on the chart.' : 'The readings are unavailable right now, so there are no numerals on the chart.',
   };
   const wide: RiverChartProps = {
     ...base, id: 'river', frame: { w: 1000, h: 760, top: 74, right: 74, bottom: 46, left: 40 }, font: 17, soundings: marks(4.6),
@@ -25,7 +26,7 @@ export function HeroChart({ course, vitals, now }: { course: Course; vitals: Vit
   };
   const narrow: RiverChartProps = {
     ...base, id: 'river-s', frame: { w: 400, h: 330, top: 44, right: 40, bottom: 34, left: 16 }, font: 13, soundings: marks(9),
-    names: [['Maumee River', 150, 246, 60, 25], ['St. Marys River', 70, 6, -13, 14]],
+    names: [['Maumee River', 150, 246, 60, 25], ['St. Marys River', 68, 1, -16, 13]],
     places: [{ text: 'Fort Wayne', km: 73.4, dx: 6, dy: 18 }, { text: 'Antwerp', km: kmOf('USGS-04183500'), dx: -8, dy: -30, anchor: 'end' }, { text: 'Waterville', km: kmOf('USGS-04193500'), dx: 36, dy: 26 }],
     mouth: { text: 'Lake Erie', dx: 36, dy: -24 }, scaleAt: [150, 296],
   };

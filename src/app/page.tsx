@@ -11,7 +11,7 @@ import { readAlerts, readBodies, readCases, readNews } from '@/server/read';
 import { siteStatus, vitalsOf } from '@/server/status';
 
 export default async function Home() {
-  const up = (await siteStatus()).database;
+  const up = (await siteStatus()).database, { emergency } = loadRegistryFile();
   const [bodies, news, cases, alerts] = up ? [await readBodies(), await readNews(6), await readCases(null, 50), await readAlerts('lake-erie', 1)] : [[], [], [], []];
   const vitals = Object.fromEntries(await Promise.all(bodies.map(async (b) => [b.slug, await vitalsOf(b.slug)] as const)));
 
@@ -29,17 +29,25 @@ export default async function Home() {
           <div className="mt-6 xl:-mt-36 min-[90rem]:-mt-48"><HeroChart course={lines.maumee} vitals={vitals.maumee ?? null} now={Date.now()} /></div>
         </section>
         <section id="write" aria-label="Write a letter" className="scroll-mt-4 bg-land px-[clamp(1.25rem,4vw,2rem)] py-8">
-          {bodies.length > 0 && <LetterForm bodies={formBodies(bodies)} to="maumee" emergency={loadRegistryFile().emergency} />}
+          {up ? <LetterForm bodies={formBodies(bodies)} to="maumee" emergency={emergency} /> : (
+            <>
+              <h2 className="text-28">Write to the river</h2>
+              <p className="mt-3">Letters cannot be taken right now, because the database is not answering. Come back in a few minutes.</p>
+              <p className="mt-5 border-l-4 border-magenta pl-3 text-15">{emergency.text} <a href={emergency.source}>About the National Response Center</a></p>
+            </>
+          )}
         </section>
       </div>
 
       <div className="page mt-20 space-y-24">
-        <Waters bodies={bodies} vitals={vitals} cases={cases} alert={alerts[0] ?? null} />
+        {up && <Waters bodies={bodies} vitals={vitals} cases={cases} alert={alerts[0] ?? null} />}
         <Journey />
-        <section aria-labelledby="news">
-          <h2 id="news" className="text-40">What has happened lately</h2>
-          <News items={news} />
-        </section>
+        {up && (
+          <section aria-labelledby="news">
+            <h2 id="news" className="text-40">What has happened lately</h2>
+            <News items={news} />
+          </section>
+        )}
         <section aria-labelledby="why" className="grid gap-x-16 gap-y-6 lg:grid-cols-2">
           <div className="measure space-y-4">
             <h2 id="why" className="text-40">Why these waters</h2>

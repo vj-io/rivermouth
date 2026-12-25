@@ -12,6 +12,8 @@ export interface RiverChartProps {
   id: string; course: Course; frame: Frame; font: number; soundings: Sounding[]; gauges: ChartGauge[];
   /** ft³/s at the lowest gauge; null when unavailable, and then the water stands still */
   flow: number | null;
+  /** why there are no numerals, when there are none */
+  silence: string;
   /** letters the names along the course: [text, from km, to km, offset, size] */
   names: [string, number, number, number, number][];
   places: { text: string; km: number; dx: number; dy: number; anchor?: 'start' | 'end' }[];
@@ -131,7 +133,7 @@ export function RiverChart(p: RiverChartProps) {
             </label>
             <p className="water text-21 leading-snug min-h-[3.4em] sm:min-h-0 max-w-[34rem]" aria-live="off">{say(sel)}</p>
           </>
-        ) : <p>No turbidity reading has arrived in the last two hours, so there are no numerals on the chart.</p>}
+        ) : <p>{p.silence}</p>}
       </figcaption>
     </figure>
   );
