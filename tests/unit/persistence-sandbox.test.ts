@@ -50,6 +50,7 @@ beforeEach(async () => {
   await setSandboxInbox({ id: 'sbx', address: SANDBOX });
   await db.query("update water_bodies set inbox_id = slug, inbox_address = slug || '@inbox.invalid'");
   await setSetting('sandbox_script', 'short');
+  await setSetting('outbound_enabled', true);
 });
 after(closeDb);
 
@@ -62,6 +63,16 @@ test('a complaint gets one labelled receipt, from the sandbox to the river that 
   assert.equal(sent[0].msg.text.split('\n')[0], LABEL);
   assert.match(sent[0].msg.text, /reference SBX-2026-0001\b/);
   assert.doesNotMatch(sent[0].msg.text, /\{\{/);
+});
+
+test('a pause pressed between two replies stops the second, which goes out once mail is on again', async () => {
+  for (let i = 0; i < 2; i++) await letter(await fake.sentCase('maumee'), 'complaint');
+  const pausing = { ...adapter, reply: async (...a: Parameters<MailAdapter['reply']>) => { const r = await adapter.reply(...a); await setSetting('outbound_enabled', false); return r; } } as MailAdapter;
+  assert.equal(await runSandboxRegulator(async () => pausing), 1);
+  assert.equal(sent.length, 1);
+  await setSetting('outbound_enabled', true);
+  assert.equal(await run(), 1);
+  assert.equal(new Set(sent.map((x) => x.to)).size, 2);
 });
 
 test('it waits its delay in real time, whatever the demo clock says', async () => {

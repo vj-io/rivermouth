@@ -53,7 +53,7 @@ export function refusal(e: unknown, action: string): Response {
 /** Checks the session, where the request came from and its body, writes down who asked, then runs it. */
 export async function guarded<T>(request: Request, action: string, schema: z.ZodType<T>, run: (input: T, who: string) => Promise<object | void>): Promise<Response> {
   try {
-    if (!validSession(request.headers.get('cookie'))) throw new Refused(401, 'signed_out', 'Please sign in again.');
+    if (!await validSession(request.headers.get('cookie'))) throw new Refused(401, 'signed_out', 'Please sign in again.');
     checkSource(request);
     const input = await readJson(request, schema);
     const who = guardianName();

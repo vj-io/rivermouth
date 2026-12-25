@@ -17,8 +17,12 @@ export interface AppendInput {
   public?: boolean;
 }
 
-/** `alongside` runs in the same transaction, with the case row locked: if it throws, nothing is written. */
-export async function appendEvent(e: AppendInput, alongside?: (t: Db) => Promise<unknown>): Promise<LedgerEntry> {
+/**
+ * `alongside` runs in the same transaction, with the case row locked, so a change and its entry land together.
+ * If it throws, nothing is written. If it returns false, the change was made before and needs no second
+ * entry: what it did itself is kept, and the answer is null.
+ */
+export async function appendEvent(e: AppendInput, alongside?: (t: Db) => Promise<unknown>): Promise<LedgerEntry | null> {
   // Read the clock before the transaction: PGlite has one connection and would deadlock.
   const [at, offset] = [await now(), await clockOffsetSeconds()];
   const isPublic = e.public ?? true;
@@ -26,7 +30,7 @@ export async function appendEvent(e: AppendInput, alongside?: (t: Db) => Promise
     // Locking the case row makes concurrent appends to the same case take turns.
     const [c] = await t.query<{ public_id: string }>('select public_id from cases where id = $1 for update', [e.caseId]);
     if (!c) throw new Error(`no such case: ${e.caseId}`);
-    await alongside?.(t);
+    if (await alongside?.(t) === false) return null;
     const [last] = await t.query<{ seq: number; hash: string }>('select seq, hash from case_events where case_id = $1 order by seq desc limit 1', [e.caseId]);
     // Round-trip through JSON so what is hashed is exactly what jsonb will give back.
     const data = JSON.parse(json({ ...e.data, ...(offset ? { demo_clock_offset_seconds: offset } : {}) }));

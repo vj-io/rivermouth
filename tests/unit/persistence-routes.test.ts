@@ -37,10 +37,28 @@ test('a case ledger is published in a form that verifies, and private entries st
   assert.ok(!text.includes('private thought'));
   const body = JSON.parse(text);
   assert.equal(body.caseId, 'MAU-2026-0001');
-  assert.equal(body.entries.length, 2);
-  assert.equal((await verifyLedger(body.entries, body.caseId)).ok, true);
+  assert.deepEqual([body.entries.length, body.count, body.head], [2, 2, body.entries[1].hash]);
+  const whole = { count: body.count, head: body.head };
+  assert.deepEqual(await verifyLedger(body.entries, body.caseId, whole), { ok: true, checked: 2, opened: 1, sealed: 1, head: body.head });
   assert.equal((await get('MAU-2026-0002')).status, 404);
   assert.equal((await get('\0')).status, 404);
+});
+
+test('the check notices a ledger that was cut short, emptied or has another newest seal, and counts what it cannot show', async () => {
+  const [c] = await db.query<{ id: string }>("insert into cases (public_id, water_body, title, trigger) values ('MAU-2026-0003','maumee','t','citizen_report') returning id");
+  for (const summary of ['Opened.', 'Sent.', 'Answered.', 'Unanswered.']) await appendEvent({ caseId: c.id, kind: 'note', actor: 'agent', summary });
+  const { entries, count, head, caseId } = await (await ledger.GET(new Request('http://x/'), { params: Promise.resolve({ publicId: 'MAU-2026-0003' }) })).json();
+  const check = (e: typeof entries, expected?: { count: number; head: string }) => verifyLedger(e, caseId, expected);
+  assert.equal((await check(entries, { count, head })).ok, true);
+  assert.deepEqual(await check(entries.slice(0, 2), { count, head }), { ok: false, seq: 3, reason: 'the ledger was published with 4 entries and this copy has 2' });
+  assert.deepEqual(await check(entries, { count, head: entries[0].hash }), { ok: false, seq: 4, reason: 'its seal is not the newest seal that was published' });
+  assert.equal((await check([], { count, head })).ok, false);
+  assert.deepEqual(await check([]), { ok: false, seq: 0, reason: 'there are no entries to check' });
+  // The older call still works, and cannot see that the end is missing.
+  assert.equal((await check(entries.slice(0, 2))).ok, true);
+  // An entry blanked to look private still fits the chain, so the count of such entries is what gives it away.
+  const blanked = structuredClone(entries); blanked[1].payload = null;
+  assert.deepEqual(await check(blanked, { count, head }), { ok: true, checked: 4, opened: 3, sealed: 1, head });
 });
 
 test('health says what is running and holds no secrets, and turns 503 when the database is gone', async () => {
