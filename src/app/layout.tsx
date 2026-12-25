@@ -13,6 +13,8 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PUBLIC_BASE_URL || 'http://localhost:3000'),
   title: { default: 'Rivermouth', template: '%s | Rivermouth' },
+  // Phones make links of numbers and addresses they find in text. In a stranger's letter those must stay text.
+  formatDetection: { telephone: false, email: false, address: false, date: false, url: false },
   description: 'Rivers with their own inbox. Write to one: it checks its sensors, writes back, and keeps asking until someone answers.',
 };
 

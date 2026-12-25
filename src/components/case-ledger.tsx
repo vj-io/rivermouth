@@ -78,7 +78,7 @@ export function CaseLedger({ caseId, lines, reaches }: { caseId: string; lines: 
                 <span className="ledger-node">{mark === 'ok' ? '✓' : mark === 'bad' ? '◆' : ''}</span>
               </div>
               <p className="ledger-time text-15 text-ink-soft"><Time t={l.at} />{d.demo_clock_offset_seconds ? <><br /><DemoClock /></> : null}</p>
-              <div className="ledger-entry">
+              <div className="ledger-entry wrap-anywhere">
                 {l.entry ? (
                   <>
                     <p className="text-15">{WHO[l.actor] ?? l.actor}</p>

@@ -5,7 +5,6 @@ import type { DeskAlert, DeskCase, DeskDraft } from '@/server/read';
 import type { deskStatus, SiteStatus } from '@/server/status';
 import { CASE_STATUS, count, day, when } from './format';
 import { useGuardian, type Said } from './guardian-call';
-import { Linked } from './letter-sheet';
 import { Sandbox, Time, wroteIt } from './marks';
 
 type Status = Awaited<ReturnType<typeof deskStatus>>;
@@ -72,7 +71,7 @@ function Draft({ d, river }: { d: DeskDraft; river: string }) {
             <label className="block font-semibold">Letter<textarea className="field mt-1 font-normal" rows={18} value={body} onChange={(e) => setBody(e.target.value)} required /></label>
             <p className="flex flex-wrap gap-3"><button type="submit" className="btn" disabled={busy}>Save the changes</button><button type="button" className="btn btn-quiet" onClick={() => { setSubject(d.subject); setBody(d.body); setMode('read'); }}>Leave it as it was</button></p>
           </form>
-        ) : <div className="mt-5 max-w-[66ch] whitespace-pre-line wrap-anywhere"><Linked text={d.body} /></div>}
+        ) : <div className="mt-5 max-w-[66ch] whitespace-pre-line wrap-anywhere">{d.body}</div>}
       </div>
       <div className="h-fit space-y-4 lg:sticky lg:top-6">
         <h3 className="text-28">{INTENT[d.intent]}{d.nudgeNumber ? ` ${d.nudgeNumber}` : ''}</h3>

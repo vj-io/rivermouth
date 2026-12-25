@@ -144,7 +144,7 @@
   .ledger > li:not(:has(details)) { break-inside: avoid; }
   .ledger-time, h2, h3 { break-after: avoid; }
   * { print-color-adjust: exact; }
-  a[href^='http']:not(.wrap-anywhere)::after { content: ' (' attr(href) ')'; font-size: 0.8em; overflow-wrap: anywhere; }
+  a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; overflow-wrap: anywhere; }
 }
 
 /* On the network chart, light dashes run the way the water does. */
