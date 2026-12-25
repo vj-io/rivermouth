@@ -75,7 +75,7 @@ export const phoneLine = (body: WaterBodyConfig): { subject: string; body: strin
 /* ---- letters to an office, for a guardian ----------------------------------------------------- */
 
 interface CaseFile {
-  id: string; public_id: string; water_body: string; title: string; trigger: string; status: string; findings: Findings;
+  id: string; public_id: string; water_body: string; trigger: string; status: string; findings: Findings;
   opened_at: string; sent_at: string | null; nudges_sent: number; received_at: string | null;
   /** made from a replay of archived data */
   replayed: boolean;
@@ -152,14 +152,15 @@ export async function draftComplaint(caseId: string): Promise<{ outboundId: stri
   return { outboundId };
 }
 
-/** The complaint as it went out, and where to answer so that the thread stays whole. */
-async function thread(caseId: string): Promise<{ subject: string; body: string; to: string[]; replyTo: string | null }> {
+/** The complaint as it went out, and where to answer so that the thread stays whole. Follow-ups take their words from here only: a guardian approved these. */
+async function thread(caseId: string): Promise<{ subject: string; about: string; body: string; to: string[]; replyTo: string | null }> {
   const [sent] = await db.query<{ subject: string; body_text: string; to_addresses: string[]; provider_message_id: string | null }>(
     "select subject, body_text, to_addresses, provider_message_id from outbound_messages where case_id = $1 and intent = 'complaint' and status = 'sent'", [caseId]);
   if (!sent) throw new Error('nothing has been sent on this case yet');
   const [heard] = await db.query<{ provider_message_id: string }>(
     'select provider_message_id from inbound_messages where case_id = $1 and from_address = any($2) order by received_at desc limit 1', [caseId, sent.to_addresses]);
-  return { subject: sent.subject, body: sent.body_text, to: sent.to_addresses, replyTo: heard?.provider_message_id ?? sent.provider_message_id };
+  const about = sent.subject.replace(/^(?:re:\s*|\[[^\]]*\]\s*)*(?:request to investigate:\s*)?/i, '') || 'the report as first sent';
+  return { subject: sent.subject, about, body: sent.body_text, to: sent.to_addresses, replyTo: heard?.provider_message_id ?? sent.provider_message_id };
 }
 
 export async function draftNudge(caseId: string, number: number, total: number, requiresApproval: boolean): Promise<{ outboundId: string }> {
@@ -168,7 +169,7 @@ export async function draftNudge(caseId: string, number: number, total: number, 
   const have = await existing(key);
   if (have) return { outboundId: have };
   const t = await thread(c.id);
-  const text = nudgeByRules({ publicId: c.public_id, sentAt: c.sent_at!, headline: c.title, number, total });
+  const text = nudgeByRules({ publicId: c.public_id, sentAt: c.sent_at!, headline: t.about, number, total });
   const { id } = await createOutbound({
     waterBody: c.water_body, intent: { kind: 'nudge', river: c.water_body, previousRecipients: t.to }, subject: `Re: ${t.subject.replace(/^(?:re:\s*)+/i, '')}`,
     body: `${c.replayed ? `${REPLAY_LINE}\n\n` : ''}${text}\n\nCase page: ${caseUrl(c.public_id)}\n\n${followUpFooter(body, requiresApproval)}`,
@@ -187,9 +188,9 @@ export async function draftEscalation(caseId: string, toLevel: number): Promise<
   const have = await existing(key);
   if (have) return { outboundId: have };
   const t = await thread(c.id);
-  const note = escalationByRules({ publicId: c.public_id, sentAt: c.sent_at!, headline: c.title, nudges: c.nudges_sent });
+  const note = escalationByRules({ publicId: c.public_id, sentAt: c.sent_at!, headline: t.about, nudges: c.nudges_sent });
   const { id } = await createOutbound({
-    waterBody: c.water_body, intent: { kind: 'escalation', river: c.water_body, level: toLevel }, subject: `[Rivermouth ${c.public_id}] ${c.replayed ? '[REPLAY] ' : ''}No full answer yet: ${clip(c.title, 90)}`,
+    waterBody: c.water_body, intent: { kind: 'escalation', river: c.water_body, level: toLevel }, subject: `[Rivermouth ${c.public_id}] ${c.replayed ? '[REPLAY] ' : ''}No full answer yet: ${clip(t.about, 90)}`,
     body: `${c.replayed ? `${REPLAY_LINE}\n\n` : ''}${note}\n\nCase page: ${caseUrl(c.public_id)}\n\n${signature(body)}\n\n---- The report as first sent ----\n\n${t.body}`,
     caseId: c.id, engine: 'rules', escalationLevel: toLevel, requiresApproval: true, idempotencyKey: key,
   });

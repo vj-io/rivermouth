@@ -14,7 +14,7 @@ import { verifyLedger } from '../../src/lib/ledger-hash.ts';
 import { exportLedger } from '../../src/lib/ledger.ts';
 import { loadRegistryFile } from '../../src/lib/registry-file.ts';
 import { setSetting } from '../../src/lib/settings.ts';
-import { approveOutbound, dispatchNext } from '../../src/outbound/dispatch.ts';
+import { approveOutbound, dispatchNext, editOutbound } from '../../src/outbound/dispatch.ts';
 import { fixtureTools, noTools } from './voice-tools.ts';
 
 process.env.PGLITE_DIR = 'memory://';
@@ -355,6 +355,24 @@ test('an automatic answer by mail does not repeat the subject a stranger chose',
   const { reply } = await arrive({ ...mails.report_vague, subject: lure });
   assert.equal(reply!.subject, 'Your letter to the Cuyahoga River');
   assert.ok(!reply!.body_text.includes('locked'));
+});
+
+test('follow-ups say only what the guardian approved, however the case is titled', async () => {
+  const { r, complaint } = await arrive(mails.report_outfall_foam);
+  const { contentHash } = await editOutbound(complaint!.id, { subject: `${complaint!.subject.split(':')[0]}: Grey water by the trail` });
+  await approveOutbound(complaint!.id, contentHash, 'Ada Guardian');
+  await sendAll();
+  // The title is not part of what was approved, so nothing in it may reach the office.
+  await db.query("update cases set title = 'Example Point is poisoning the river', auto_nudge = true where id = $1", [r.case_id]);
+  await draftNudge(r.case_id, 1, 2, false);
+  await draftEscalation(r.case_id, 1);
+  const [nudge, escalation] = await rows("select subject, body_text, status from outbound_messages where case_id = $1 and intent in ('nudge', 'escalation') order by intent desc", [r.case_id]);
+  assert.equal(nudge.status, 'approved', 'this one goes out unread');
+  for (const m of [nudge, escalation]) {
+    assert.doesNotMatch(`${m.subject} ${m.body_text}`, /poisoning|Example Point/);
+    assert.match(m.body_text, /: Grey water by the trail\./);
+  }
+  assert.match(escalation.subject, /^\[Rivermouth CUY-\d{4}-\d{4}\] No full answer yet: Grey water by the trail$/);
 });
 
 /* ---- things going wrong ---------------------------------------------------------------------- */
