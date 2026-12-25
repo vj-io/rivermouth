@@ -18,7 +18,7 @@ import { appendOnce, openCase } from './cases.ts';
 import { citedLinks } from './checks.ts';
 import { composeReply, draftComplaint } from './compose.ts';
 import { Toolbox } from './facts.ts';
-import { triageByRules } from './rules.ts';
+import { anomalyFindingsByRules, answerLine, findingsByRules, publicFindings, triageByRules } from './rules.ts';
 import { investigateEvent, investigateLetter, letterText, readAnswer, triageLetter } from './steps.ts';
 import { called, clip, publicBase, tidy } from './words.ts';
 
@@ -184,6 +184,9 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   if (!triage) {
     ({ value: triage, engine: triageEngine } = await triageLetter(r, body));
     await db.query("update inbound_messages set triage = $2::jsonb, engine = $3, status = 'triaged' where id = $1", [r.id, json(triage), triageEngine]);
+    if (triage.category !== 'pollution_report' && triageByRules(letterText(r)).category === 'pollution_report') {
+      await deskAlert('held', r.water_body, 'The fixed rules read a letter as a pollution report and the model did not. Read it yourself.', { table: 'inbound_messages', id: r.id });
+    }
     await step(r.id, 'Read the letter', triage.emergency ? 'It describes something urgent. The human guardians have been alerted.' : READ_AS[triage.category]);
   }
   if (triage.injection_suspected) await deskAlert('injection', r.water_body, 'A letter tried to give the agent orders. None were followed.', { table: 'inbound_messages', id: r.id });
@@ -217,8 +220,8 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   }
 
   let findings = r.findings, found = r.engine ?? triageEngine;
+  const asOf = realNow();
   if (!findings) {
-    const asOf = realNow();
     const box = new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), (what, detail) => step(r.id, what, detail));
     ({ value: findings, engine: found } = await investigateLetter({ row: r, body, triage, asOf, box, mail: deps.mail ?? await getMail() }));
     await db.query("update inbound_messages set findings = $2::jsonb, engine = $3, status = 'investigated' where id = $1", [r.id, json(findings), found]);
@@ -242,7 +245,14 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
     await db.query('update inbound_messages set case_id = $2 where id = $1', [r.id, earlier.id]);
     await appendOnce({ caseId: earlier.id, kind: 'note', actor: 'reporter', summary: 'The person who reported this wrote again with more details.', data: { message: r.id } });
   } else if (report && deservesCase(findings, triage) && !triage.injection_suspected) {
-    const c = await openCase({ slug: r.water_body, findings, engine: found, from: { inboundId: r.id, address: r.from_address, triage } });
+    const written = letterText(r);
+    // The uncited half of the public version is always the fixed rules' own text, so they look as well.
+    const rules = found === 'rules' ? findings
+      : await findingsByRules({ body, triage, letter: written, asOf, photos: 0 }, new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), async () => {}));
+    const c = await openCase({
+      slug: r.water_body, findings: publicFindings(findings, rules, { body, triage }), engine: found,
+      from: { inboundId: r.id, address: r.from_address, point: written.lat != null && written.lon != null ? { lat: written.lat, lon: written.lon } : null },
+    });
     publicId = c.publicId;
     await step(r.id, 'Opened a case', `${c.publicId}, on the public ledger.`);
     drafted = await complain(c.id, body);
@@ -305,7 +315,8 @@ async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
   });
   const { sandboxRegulator } = loadRegistryFile();
   await appendOnce({
-    caseId: c.id, kind: 'reply_received', actor: 'recipient', summary: a.summary,
+    // A model's own summary cites nothing, so the ledger gets our fixed line. Their letter is below it, as they wrote it.
+    caseId: c.id, kind: 'reply_received', actor: 'recipient', summary: answerLine(a.kind, a.reference_number),
     data: {
       letter: { from: sandboxRegulator.name, to: bodyConfig(r.water_body)!.name, subject: noAddress(r.subject ?? ''), body: noAddress(clean(mail.text)), sandbox: true },
       kind: a.kind, reference_number: a.reference_number, message: r.id,
@@ -313,7 +324,7 @@ async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
   });
   if (a.referred_to || a.requests.length) {
     // Shown to a person as a suggestion. Never turned into a recipient.
-    await deskAlert('held', r.water_body, `An office answered case ${publicId}. ${a.referred_to ? `It names another office: ${tidy(a.referred_to)}. ` : ''}${a.requests.length ? `It asks: ${tidy(a.requests.join('; '))}` : ''}`, { table: 'inbound_messages', id: r.id });
+    await deskAlert('held', r.water_body, `An office answered case ${publicId}. ${a.summary} ${a.referred_to ? `It names another office: ${tidy(a.referred_to)}. ` : ''}${a.requests.length ? `It asks: ${tidy(a.requests.join('; '))}` : ''}`, { table: 'inbound_messages', id: r.id });
   }
   return finish(r.id, 'answered', engine);
 }
@@ -331,8 +342,10 @@ export async function investigateAnomaly(anomalyId: string, deps: Deps = {}): Pr
     const { replay } = await getSettings();
     const asOf = a.source === 'replay' ? new Date(replay?.cursor ?? a.peak_at) : realNow();
     const box = new Toolbox(toolsFor(deps, { slug: a.water_body, source: a.source, asOf }), async () => {});
-    const { value: findings, engine } = await investigateEvent({ anomaly: a, body, asOf, box });
-    if (findings.recommended_action === 'reply_only') return { caseId: null };
+    const { value: full, engine } = await investigateEvent({ anomaly: a, body, asOf, box });
+    if (full.recommended_action === 'reply_only') return { caseId: null };
+    // No letter, so no private row either: the draft is written from the public version too.
+    const findings = publicFindings(full, engine === 'rules' ? full : await anomalyFindingsByRules(a, body, asOf, box), null);
     const replayed = a.source === 'replay';
     if (replayed) {
       // Said by code, so that no writer can leave it out.

@@ -11,7 +11,7 @@ import { appendOnce } from './cases.ts';
 import { citedLinks, NOT_ASSERTING, textProblems, type TextCheck } from './checks.ts';
 import { prompt } from './prompts.ts';
 import { complaintByRules, escalationByRules, nudgeByRules, replyByRules, type ComplaintInput, type ReplyInput } from './rules.ts';
-import { text as asText, think, type Thought } from './steps.ts';
+import { facilitiesOf, text as asText, think, type Thought } from './steps.ts';
 import { called, caseUrl, clip, saidTime, sourceLabel, tidy } from './words.ts';
 
 const guardian = (): string | null => process.env.GUARDIAN_NAME?.trim() || null;
@@ -20,10 +20,6 @@ const SANDBOX_LINE = 'This is a demonstration project: complaints go to a sandbo
 const REPLAY_LINE = 'REPLAY OF ARCHIVED DATA. This letter was made for a demonstration from USGS readings recorded on the dates below. Nothing in it is happening now.';
 
 /* ---- the reply to the person who wrote -------------------------------------------------------- */
-
-/** Names no reply may contain, and no complaint outside its public-record section. */
-const facilitiesOf = async (slug: string): Promise<string[]> =>
-  (await db.query<{ name: string }>('select name from facilities where water_body = $1', [slug])).map((f) => f.name);
 
 /** Sends a text back to its writer with every reason it may not be used. */
 function mustPass(body: string, c: TextCheck): void {
@@ -76,8 +72,9 @@ interface CaseFile {
   replayed: boolean;
 }
 async function readCase(caseId: string): Promise<{ c: CaseFile; body: WaterBodyConfig }> {
+  // A letter's full findings are on its own private row. The case holds only what the public may read.
   const [c] = await db.query<CaseFile>(
-    `select c.*, (select min(received_at) from inbound_messages i where i.case_id = c.id) as received_at,
+    `select c.*, coalesce((select i.findings from inbound_messages i where i.case_id = c.id and i.findings is not null order by i.created_at limit 1), c.findings) as findings, (select min(received_at) from inbound_messages i where i.case_id = c.id) as received_at,
        exists (select 1 from anomalies a where a.id = c.anomaly_id and a.source = 'replay') as replayed from cases c where c.id = $1`, [caseId]);
   if (!c) throw new Error('no such case');
   return { c, body: (await getBody(c.water_body))! };

@@ -278,9 +278,8 @@ export async function findingsByRules(e: Enquiry, box: Toolbox): Promise<Finding
   if (triage.emergency) action = 'emergency_referral';
   else if (report && reachable && located && (strong || unexplained)) action = 'open_case';
 
-  const what = signs.slice(0, 2).map((s, i) => (i ? s.title.replace(/^(?:A|An) /, (a) => a.toLowerCase()).replace(/^[A-Z]/, (c) => c.toLowerCase()) : s.title));
   return {
-    headline: clip(report ? `${list(what.length ? what : ['Something unusual in the water'])} reported${place ? ` ${place}` : ''}` : `A question about ${called(body)}`, 140),
+    headline: clip(report ? `${titleOf(signs)} reported${place ? ` ${place}` : ''}` : `A question about ${called(body)}`, 140),
     what_was_reported: clip(!report ? (triage.question ? `The writer asked: "${own(triage.question)}"` : 'The writer asked about the river.')
       : `A member of the public wrote: "${quotes.join(' ') || 'something looked wrong with the water'}"${when ? ` Time given: ${own(when)}.` : ''}${e.letter.waterColour ? ` ${colourLine(e.letter.waterColour)}` : ''}`, 400),
     photo_description: null,
@@ -293,6 +292,28 @@ export async function findingsByRules(e: Enquiry, box: Toolbox): Promise<Finding
     confidence: unexplained ? 'high' : strong && located && when ? 'medium' : 'low',
     recommended_action: action,
     what_we_do_not_know: unknown,
+  };
+}
+
+/** "Dead fish and foam" */
+const titleOf = (signs: Sign[]): string =>
+  list(signs.slice(0, 2).map((s, i) => (i ? s.title[0].toLowerCase() + s.title.slice(1) : s.title))) || 'Something unusual in the water';
+
+/**
+ * What a case may show before a guardian has approved anything: our own wording, readings, and cited
+ * statements that passed their checks. The writer's words, and whatever a model wrote without a source,
+ * stay on the letter's own row. `rules` are the fixed rules' findings on the same matter.
+ */
+export function publicFindings(f: Findings, rules: Findings, letter: { body: WaterBodyConfig; triage: Triage } | null): Findings {
+  // The letter only picks signs from our list. None of its words come along.
+  const what = letter && titleOf(signsIn(letter.triage.observations.map((o) => o.what).join(' '))).replace(/ (?:on|in) the water/g, '');
+  return {
+    headline: what ? `${what} reported on ${called(letter.body)}` : rules.headline,
+    what_was_reported: what ? `A member of the public wrote about ${what[0].toLowerCase()}${what.slice(1)}.` : rules.what_was_reported,
+    photo_description: null,
+    what_the_sensors_show: f.what_the_sensors_show, weather_context: f.weather_context, public_record: f.public_record,
+    plausible_explanations: rules.plausible_explanations, what_we_do_not_know: rules.what_we_do_not_know,
+    confidence: f.confidence, recommended_action: f.recommended_action,
   };
 }
 
@@ -471,10 +492,14 @@ export function answerByRules(text: string, headers: Record<string, string> = {}
   // Unsure means "acknowledgment": better to ask once more than to stop asking too early.
   const kind = auto ? 'auto_ack' : ANSWER.find(([, re]) => re.test(body))?.[0] ?? 'acknowledgment';
   const reference = body.match(/\bref(?:erence)?\.?(?: (?:number|no\.?|is))*:?\s*#?([A-Z0-9][A-Z0-9/-]*\d[A-Z0-9/-]*)/i)?.[1] ?? null;
+  const to = kind === 'referral' ? body.match(/\b(?:handled by|(?:forwarded|referred|passed|transferred) (?:\w+ ){0,4}to|please contact|falls under)\s+(?:the )?([^,.;\n]{3,80})/i)?.[1] : null;
+  return { kind, summary: answerLine(kind, reference), reference_number: reference && clip(tidy(reference), 60), promised_by: null, referred_to: to ? clip(tidy(to), 120) : null, requests: [] };
+}
+/** What the public ledger says about an office's answer, whoever read it. */
+export function answerLine(kind: RecipientReply['kind'], reference: string | null): string {
   const said = {
     auto_ack: 'An automatic receipt arrived', acknowledgment: 'The recipient confirmed that they have the report', referral: 'The recipient says another office handles this',
     substantive: 'The recipient reported an action or a finding', closure: 'The recipient says the matter is closed or no action will follow',
   }[kind];
-  const to = kind === 'referral' ? body.match(/\b(?:handled by|(?:forwarded|referred|passed|transferred) (?:\w+ ){0,4}to|please contact|falls under)\s+(?:the )?([^,.;\n]{3,80})/i)?.[1] : null;
-  return { kind, summary: `${said}${reference ? `, reference ${tidy(reference)}` : ''}.`, reference_number: reference && clip(tidy(reference), 60), promised_by: null, referred_to: to ? clip(tidy(to), 120) : null, requests: [] };
+  return `${said}${reference ? `, reference ${tidy(reference)}` : ''}.`;
 }

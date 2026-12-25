@@ -126,6 +126,53 @@ test('a made-up source, a made-up reading and an accusation do not survive', asy
   assert.doesNotMatch(JSON.stringify([r.findings, out]), /evil\.example|900 FNU|Example Point/);
 });
 
+test('what a model wrote without a source stays off the public record, and only cited statements reach it', async () => {
+  const secret = /John|Smith|Station Road|motor oil|jet black|scrapyard|eight fifteen|Harvard/;
+  play({ findings: () => says({ ...FINDINGS,
+    headline: 'John Smith poured motor oil near Station Road Bridge', what_was_reported: 'Jet black water by the scrapyard at eight fifteen.',
+    what_the_sensors_show: [...FINDINGS.what_the_sensors_show, { statement: 'Flow at Independence was 918 ft³/s, upstream of Station Road.', source_url: GAUGE }, { statement: 'Flow was 918 ft³/s while a sour smell hung around the pipe all morning long.', source_url: GAUGE }],
+    plausible_explanations: [{ explanation: 'Someone from the scrapyard', kind: 'human_activity', support: 'John Smith was seen' }], what_we_do_not_know: ['Whether John Smith did it.'] }) });
+  const { r, complaint } = await arrive({ subject: 'Foam', body: 'There is foam from a pipe near Station Road Bridge, 8:15 am today. A sour smell hung around the pipe all morning.' });
+  assert.equal(r.engine, 'model');
+  const [c] = await rows('select title, summary, findings, location from cases where id = $1', [r.case_id]);
+  const record = JSON.stringify([c, await rows('select summary, data from case_events where case_id = $1', [r.case_id])]);
+  assert.doesNotMatch(record, secret);
+  assert.doesNotMatch(record, /sour smell/);
+  assert.deepEqual([c.title, c.location], ['Foam reported on the Cuyahoga River', null]);
+  assert.deepEqual(c.findings.what_the_sensors_show, FINDINGS.what_the_sensors_show, 'the cited statement stays, the two that repeat the letter go');
+  assert.match(JSON.stringify(c.findings.what_we_do_not_know), /No water sample was taken/, 'the rules\' own words');
+  // The desk still has all of it.
+  assert.match(r.findings.headline, /John Smith/);
+  assert.ok(complaint);
+});
+
+test('an uncited reading, a listed name or part of one is refused before it can reach a draft', async () => {
+  const bad = {
+    'a reading nobody gave': { headline: 'Dissolved oxygen fell to 0.4 mg/L near the bridge' },
+    'a listed facility no lookup returned': { what_was_reported: `Foam next to ${FACILITY}.` },
+    'part of its name': { plausible_explanations: [{ explanation: 'Illegal discharge from Example Point', kind: 'human_activity', support: 'Fits' }] },
+    'the name first': { headline: 'Example Point is dumping sewage into the river' },
+  };
+  for (const [name, over] of Object.entries(bad)) {
+    play({ findings: () => says({ ...FINDINGS, ...over }) });
+    const { r, out } = await arrive();
+    assert.deepEqual([times('findings'), r.engine], [2, 'rules'], name);
+    assert.doesNotMatch(JSON.stringify([r.findings, out]), /0\.4 mg|Example Point/, name);
+  }
+  play({ findings: () => says({ ...FINDINGS, headline: 'Foam at a point below the bridge, pH 9 by the writer\'s own kit' }) });
+  assert.equal((await arrive({ subject: 'Foam', body: `${mails.report_outfall_foam.body} My kit said pH 9.` })).r.engine, 'model', 'what the writer measured may be repeated to the guardian');
+});
+
+test('when the rules see a report and the model does not, a person is told', async () => {
+  play({ triage: () => says({ ...TRIAGE, category: 'out_of_scope' }) });
+  const { r } = await arrive({ subject: 'Foam', body: 'There is tan foam and dead fish under the bridge today.' });
+  assert.equal(r.status, 'ignored');
+  assert.deepEqual((await rows('select kind, summary from desk_alerts where ref_id = $1', [r.id])).map((a) => [a.kind, /fixed rules read .* as a pollution report/.test(a.summary)]), [['held', true]]);
+  play();
+  const agreed = await arrive();
+  assert.equal((await rows('select 1 from desk_alerts where ref_id = $1', [agreed.r.id])).length, 0);
+});
+
 test('findings that accuse someone twice are dropped for the rules\' own', async () => {
   play({ findings: () => says({ ...FINDINGS, headline: 'Foam caused by the treatment plant' }) });
   const { r, reply } = await arrive();
@@ -205,6 +252,7 @@ test('an office\'s answer read by the model: public words cleaned, and no addres
   const [e] = await rows("select summary, data from case_events where case_id = $1 and kind = 'reply_received'", [r.case_id]);
   assert.equal(e.data.reference_number, 'SBX-7');
   assert.doesNotMatch(JSON.stringify(e), /@/);
+  assert.equal(e.summary, 'The recipient reported an action or a finding, reference SBX-7.', 'our words, not the model\'s');
   assert.equal((await rows('select 1 from outbound_messages where to_addresses::text ilike $1', ['%agency.example%'])).length, 0, 'an office cannot name a new recipient');
 });
 

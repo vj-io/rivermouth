@@ -46,4 +46,7 @@ Facility names may appear only in `public_record`. Links may appear only in `sou
 - `emergency_referral` is forced when triage said `emergency: true`.
 - If no tool call succeeded, do not open a case; reply that the data sources are unavailable and that the report was saved.
 - A measurement that its own source did not return is dropped. Findings that name or blame a facility outside `public_record` are rejected.
+- A cited statement that repeats a name or five words in a row from the letter is dropped: its source never said them.
+- A measurement in a field without a link is rejected unless a cited statement or the letter gives it. Listed facilities are rejected there too, also by the short form of their name next to words such as "dumping".
+- Fields without a link never reach the public record. Until a guardian approves a letter, the case shows the fixed rules' wording for the headline, the report, the explanations and the unknowns, and only the cited statements come from the model.
 - An anomaly opens a case only when the detector called it unexplained and the sensor passed its checks.

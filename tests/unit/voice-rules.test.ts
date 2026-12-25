@@ -6,6 +6,7 @@ import { blames, checkFindings, inventedNumbers, NOT_ASSERTING, textProblems, ty
 import { Toolbox } from '../../src/agent/facts.ts';
 import { answerByRules, complaintByRules, findingsByRules, languageOf, nudgeByRules, replyByRules, triageByRules } from '../../src/agent/rules.ts';
 import { tidy } from '../../src/agent/words.ts';
+import { redactPublic } from '../../src/lib/mail-safety.ts';
 import { bodyConfig } from '../../src/lib/registry-file.ts';
 import { complaintSchema, findingsSchema, nudgeSchema, recipientReplySchema, replySchema, triageSchema, type Findings } from '../../src/lib/schemas.ts';
 import { FACILITY, fixtureTools, GAUGE, noTools, PROBED_AT } from './voice-tools.ts';
@@ -146,6 +147,19 @@ test('follow-ups are short, and only the last says no answer has come', () => {
   const n = (number: number) => nudgeByRules({ publicId: 'CUY-2026-0001', sentAt: '2026-12-22T15:00:00Z', headline: 'Foam near the bridge', number, total: 2 });
   for (const t of [n(1), n(2)]) { nudgeSchema.parse({ body: t }); assert.match(t, /December 22, 2026, case CUY-2026-0001/); }
   assert.deepEqual([/no answer has been received/.test(n(1)), /no answer has been received/.test(n(2))], [false, true]);
+});
+
+test('phones and addresses are masked however they are written, and the evidence is not', () => {
+  const secrets = ['419.555.0123', '419/555-0123', '419\u2013555\u20130123', '419\u2011555\u20110123', '(419) 555-0123', '+1.419.555.0123', '1-419-555-0123', '+44 20 7946 0958', '+49 (0)171/1234567', '4195550123',
+    'jane at gmail dot com', 'jane [at] gmail [dot] com', 'jane dot doe at gmail dot com', 'jane(at)gmail.com', 'jane at gmail.com', 'jane AT mail DOT example DOT org', 'josé@gmail.com', 'jane\uff20gmail.com', 'jane@gmail\u200b.com', 'jane.doe+river@gmail.com'];
+  for (const s of secrets) {
+    const out = redactPublic(`Reach me: ${s}, any time`);
+    assert.doesNotMatch(out, /555|0123|7946|1234567|gmail|jan?e\b|doe|josé|mail\b.*example/i, s);
+    assert.match(out, /^Reach me: .*(?:removed|•••).*, any time$/, s);
+  }
+  const evidence = ['On 2026-12-25 at 10:15 the flow was 1,130.5 ft³/s', '41.398712, -81.623451', 'USGS-04208000', 'permit OH0024651', 'from 733 to 1,130 ft³/s', '12/25/2026', '18.2 mm (0.72 in)', 'between 2026-12-22 and 2026-12-25',
+    'Foam at the outfall. The dot on the map is wrong', 'at Independence on December 25', 'https://waterdata.usgs.gov/monitoring-location/USGS-04208000/', 'https://echo.epa.gov/detailed-facility-report?fid=OH0024651', 'CUY-2026-0001-0f3a9b7c2d1e4f56', '+3 °C', 'नदी का पानी साफ़ है, क्\u200dया आप देख सकते हैं'];
+  for (const s of evidence) assert.equal(redactPublic(s), s);
 });
 
 /* ---- the checks themselves ------------------------------------------------------------------- */

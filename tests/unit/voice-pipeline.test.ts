@@ -147,6 +147,39 @@ test('the desk can read the letter behind a case, without its writer\'s address'
   assert.equal(await reporterLetterFor('CUY-2020-0001'), null);
 });
 
+/** Everything anyone can read about a case before a guardian has approved something. */
+async function publicRecord(caseId: string) {
+  const [c] = await rows('select public_id, title, summary, findings, location from cases where id = $1', [caseId]);
+  const entries = (await exportLedger(c.public_id)).map((e) => ({ summary: e.payload!.summary, data: e.payload!.data }));
+  assert.ok(entries.length >= 2);
+  return { c, text: JSON.stringify([c, entries]) };
+}
+
+test('nothing a writer wrote is public before a guardian approves it, and the draft still quotes them', async () => {
+  const letters: [string, string, string | null, RegExp][] = [
+    ['Creek behind my house', 'My name is Jane Doe and there is an oily sheen on the creek behind my house at 1423 riverview road, call me on 419.555.0123 or jane dot doe at gmail dot com.', null, /jane|doe\b|house|1423|riverview|419|0123|gmail|behind/i],
+    ['sheen', 'There is an oil sheen on the creek this morning at 8:15 behind our back yard.', '41.398712, -81.623451 (our back yard)', /41\.398712|41\.399|81\.623|back yard|8:15|this morning/i],
+    ['dumping', 'My neighbour John Smith dumped barrels of motor oil into the creek at Oak Park last night, he does it every week.', null, /neighbour|john|smith|oak park|last night|every week|motor/i],
+    ['dumping', 'Republic Steel is dumping orange water from its pipe into the river near the Harvard Avenue bridge this morning.', null, /republic|steel|harvard|orange|this morning/i],
+  ];
+  for (const [subject, body, place, secret] of letters) {
+    const { url } = await submitLetter({ to: 'cuyahoga', subject, body, place, lat: 41.39512, lon: -81.62987 }, deps);
+    assert.ok(url);
+    let r: Row = {};
+    for (let i = 0; i < 300 && !['answered', 'held', 'failed'].includes(r.status); i++) { [r] = await rows('select * from inbound_messages where body_text = $1', [body]); await new Promise((f) => setTimeout(f, 20)); }
+    assert.ok(r.case_id, `no case for: ${body}`);
+    const { c, text } = await publicRecord(r.case_id);
+    assert.doesNotMatch(text, secret);
+    assert.match(c.title, /^(?:A sheen|Dumped waste|A discharge from a pipe)(?: and [a-z ]+)? reported on the Cuyahoga River$/);
+    assert.deepEqual(c.location, { description: 'near 41.40, -81.63', lat: 41.4, lon: -81.63 }, 'about a kilometre');
+    assert.ok(c.findings.what_the_sensors_show.every((x: Row) => x.source_url) && c.findings.what_the_sensors_show.length, 'the cited readings are there');
+    // The same words are where they belong: with the guardian, and in the draft they read.
+    const [draft] = await rows("select status, body_text from outbound_messages where case_id = $1 and intent = 'complaint'", [r.case_id]);
+    assert.deepEqual([draft.status, secret.test(draft.body_text), (await reporterLetterFor(r.case_id))!.body], ['awaiting_approval', true, body]);
+    assert.doesNotMatch(draft.body_text, /419.555.0123|gmail/, 'no phone and no address even there');
+  }
+});
+
 /* ---- the agent channel, one test for each route ---------------------------------------------- */
 
 const agent = (over: Partial<InboundMail>): Partial<InboundMail> => ({ channel: 'agent', agentVerified: true, data: null, ...over });
@@ -291,7 +324,7 @@ test('a web letter returns a private link at once, keeps no token, and is answer
   assert.equal(r.body_text, 'Thick foam and a smell of detergent below a pipe, 8 am today.');
   assert.match(r.findings.what_was_reported, /color 16 on the Forel-Ule scale/);
   const [c] = await rows('select location from cases where id = $1', [r.case_id]);
-  assert.deepEqual([c.location.lat, c.location.lon], [41.395, -81.63], 'about 100 metres, not a front door');
+  assert.deepEqual([c.location.lat, c.location.lon], [41.4, -81.63], 'about a kilometre, not a front door');
   await sendAll();
   const [reply] = await rows("select status, delivery from outbound_messages where inbound_id = $1 and intent = 'reply_to_reporter'", [r.id]);
   assert.deepEqual(reply, { status: 'sent', delivery: 'web' });

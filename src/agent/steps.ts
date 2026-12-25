@@ -1,5 +1,6 @@
 /** The thinking steps. Each asks the model when there is one, and falls back to fixed rules when there is not or it fails. */
 import type { MailAdapter } from '../adapters/mail.ts';
+import { db } from '../db/index.ts';
 import { ask, askWithTools, LlmError, llmStatus, MODELS, type Content, type Purpose, type Tool } from '../lib/llm.ts';
 import type { WaterBodyConfig } from '../lib/registry-file.ts';
 import { findingsSchema, recipientReplySchema, triageSchema, type Findings, type RecipientReply, type Triage } from '../lib/schemas.ts';
@@ -108,24 +109,28 @@ function aboutTheGauge(body: WaterBodyConfig, asOf: Date): string {
     body.darkSensors.length ? `This gauge no longer reports: ${body.darkSensors.map((d) => d.name).join(', ')}.` : '',
   ].filter(Boolean).join('\n');
 }
-function checked(f: Findings, box: Toolbox, emergency: boolean, photos: number): Findings {
+function checked(f: Findings, box: Toolbox, listed: string[], emergency: boolean, photos: number, given: string): Findings {
   let out: ReturnType<typeof checkFindings>;
-  try { out = checkFindings(f, box.sources, [...box.facilityNames], emergency); } catch (e) { throw new LlmError(safeError(e)); }
+  try { out = checkFindings(f, box.sources, [...box.facilityNames, ...listed], emergency, given); } catch (e) { throw new LlmError(safeError(e)); }
   if (out.dropped.length) logStep('statements_dropped', { reasons: out.dropped });
   return photos ? out.findings : { ...out.findings, photo_description: null };
 }
+
+/** Every facility on the permit list here, whether or not a lookup returned it. */
+export const facilitiesOf = async (slug: string): Promise<string[]> =>
+  (await db.query<{ name: string }>('select name from facilities where water_body = $1', [slug])).map((f) => f.name);
 
 export interface LetterCase { row: InboundRow; body: WaterBodyConfig; triage: Triage; asOf: Date; box: Toolbox; mail?: Pick<MailAdapter, 'fetchAttachment'> }
 export async function investigateLetter(i: LetterCase): Promise<Thought<Findings>> {
   const letter = letterText(i.row);
   const pictures = i.row.attachments.filter((a) => a.content_type.startsWith('image/'));
   return think('investigate', async () => {
-    const photos = await photosOf(i.row, pictures.map((p) => p.id), i.mail);
+    const photos = await photosOf(i.row, pictures.map((p) => p.id), i.mail), listed = await facilitiesOf(i.body.slug);
     return askWithTools({
       purpose: 'investigate', model: MODELS.reasoning(), effort: 'medium', schema: findingsSchema, ...lookups(i.box),
       system: prompt('investigate', 'System', { WATER_BODY_NAME: called(i.body) }),
       content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\nTriage: ${JSON.stringify(i.triage)}\n\n${letterForModel(i.row, letter)}`), ...photos],
-      check: (f) => checked(f, i.box, i.triage.emergency, photos.length),
+      check: (f) => checked(f, i.box, listed, i.triage.emergency, photos.length, `${letter.subject}\n${letter.body}\n${letter.place ?? ''}`),
     }, WRITE_IT_DOWN);
   }, () => findingsByRules({ body: i.body, triage: i.triage, letter, asOf: i.asOf, photos: pictures.length }, i.box));
 }
@@ -135,15 +140,17 @@ export async function investigateEvent(i: EventCase): Promise<Thought<Findings>>
   const a = i.anomaly;
   // The tested detector decides whether an event deserves a case. The model may only be more careful.
   const mayOpen = a.context_label === 'unexplained' && !a.sensor_suspect;
+  const event = JSON.stringify({
+    gauge: a.site, parameter: a.param, direction: a.direction, started_at: a.started_at, ended_at: a.ended_at, peak_at: a.peak_at, peak_value: a.peak_value,
+    usual_value: a.baseline_median, weather_and_flow_check: a.context_label, sensor_fault_suspected: a.sensor_suspect, archived_data_replay: a.source === 'replay',
+  });
+  const listed = await facilitiesOf(i.body.slug);
   return think('investigate', () => askWithTools({
     purpose: 'investigate', model: MODELS.reasoning(), effort: 'medium', schema: findingsSchema, ...lookups(i.box),
     system: prompt('investigate', 'System', { WATER_BODY_NAME: called(i.body) }),
-    content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\nNobody wrote in. The detector found this sensor event: ${JSON.stringify({
-      gauge: a.site, parameter: a.param, direction: a.direction, started_at: a.started_at, ended_at: a.ended_at, peak_at: a.peak_at, peak_value: a.peak_value,
-      usual_value: a.baseline_median, weather_and_flow_check: a.context_label, sensor_fault_suspected: a.sensor_suspect, archived_data_replay: a.source === 'replay',
-    })}\nIn what_was_reported, say that the gauge recorded it and nobody reported it.`)],
+    content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\nNobody wrote in. The detector found this sensor event: ${event}\nIn what_was_reported, say that the gauge recorded it and nobody reported it.`)],
     check: (f) => {
-      const out = checked(f, i.box, false, 0);
+      const out = checked(f, i.box, listed, false, 0, event);
       return mayOpen ? out : { ...out, recommended_action: 'reply_only' };
     },
   }, WRITE_IT_DOWN), () => anomalyFindingsByRules(a, i.body, i.asOf, i.box));
