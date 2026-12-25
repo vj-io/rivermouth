@@ -47,7 +47,7 @@ const headers = { 'Cache-Control': 'no-store' };
 export function refusal(e: unknown, action: string): Response {
   if (e instanceof Refused) return Response.json({ error: e.code, message: e.message }, { status: e.status, headers });
   console.error(JSON.stringify({ step: `guardian_${action}`, error: redactPublic(e instanceof Error ? e.message : String(e)).slice(0, 200) }));
-  return Response.json({ error: 'failed', message: 'Something went wrong. Nothing was sent.' }, { status: 500, headers });
+  return Response.json({ error: 'failed', message: 'Something went wrong. Please try again.' }, { status: 500, headers });
 }
 
 /** Checks the session, where the request came from and its body, writes down who asked, then runs it. */
