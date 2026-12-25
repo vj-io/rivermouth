@@ -175,9 +175,9 @@ function inRange(s: { min: number; max: number; last: [string, number] }): strin
 }
 
 function readingStatement(g: GaugeFacts, m: Measure): Cited {
-  const usual = m.usual != null && !standsOut(m) ? ` About ${num(m.usual)}${m.param === '00400' ? '' : ` ${m.unit}`} has been usual this past week.` : '';
+  const usual = m.usual != null && !standsOut(m) ? ` (about ${num(m.usual)} over the past week)` : '';
   const why = standsOut(m) ? ` ${m.reason}` : '';
-  return { statement: clip(`At the ${gaugePlace(g.gauge)} gauge, ${phrase(m)} at ${saidTime(m.latest!.t)}.${usual}${why}`, 300), source_url: g.source_url };
+  return { statement: clip(`At the ${gaugePlace(g.gauge)} gauge, ${phrase(m)}${usual} at ${saidTime(m.latest!.t)}.${why}`, 300), source_url: g.source_url };
 }
 
 interface Rain { dayMm: number; totalMm: number; at: string; url: string }

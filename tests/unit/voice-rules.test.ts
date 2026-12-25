@@ -89,6 +89,15 @@ test('a complaint keeps its order, says it asserts no source, and leaves out a f
   assert.match(c.body, /reported by a member of the public, not measured/i);
 });
 
+test('two readings from one moment read as one sentence, each with its usual level', async () => {
+  const tools = fixtureTools()();
+  const { data } = await tools.get_current_conditions() as { data: { measures: { param: string; usual: number | null }[] }[] };
+  data[0].measures.forEach((m) => { if (m.param === '00060') m.usual = 860; });
+  const { triage, findings } = await investigate(mails.question_paddling, { ...tools, get_current_conditions: async () => ({ source_url: GAUGE, data }) });
+  const text = replyByRules({ bodyName: 'the Cuyahoga River', hasGauge: true, subject: 's', triage, findings, caseId: null, drafted: false });
+  assert.match(text, /At the Independence gauge at 12:15 AM EST on December 25, flow was 918 cubic feet per second \(ft³\/s\) \(about 860 over the past week\), the water was 6\.1 °C \(43 °F\) and the water level read 4\.16 ft\./);
+});
+
 test('what a live run got wrong stays fixed', async () => {
   // Both letters were first read against real USGS data on 25 December 2026.
   const park = await investigate({ subject: 's', body: 'There is brown foam and a smell of detergent coming out of a storm drain by Side Cut Metropark, around 8 am today.' });
