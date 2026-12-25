@@ -42,6 +42,13 @@ test('the map draws our own layers under the content security policy', async ({ 
   await expect(page.locator('[data-map="ready"]')).toBeVisible({ timeout: 20_000 });
   expect(complaints).toEqual([]);
 });
+test('when the background map fails the river and its gauges are still drawn', async ({ page }) => {
+  await page.route('**/styles/positron', (route) => route.abort());
+  await page.goto('/rivers/cuyahoga');
+  await page.locator('[data-map]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-map="ready"]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('The background map is unavailable right now')).toBeVisible();
+});
 test('without WebGL the map says so and the list remains', async ({ page }) => {
   await page.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: never[]) { return /webgl/.test(kind) ? null : (real as (...a: unknown[]) => never).call(this, kind, ...rest); } as never; });
   await page.goto('/rivers/cuyahoga');

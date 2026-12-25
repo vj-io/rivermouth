@@ -12,5 +12,15 @@ export function openMap(container: HTMLElement, options: Partial<MapOptions>, la
   map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new AttributionControl({ compact: false }));
   map.getCanvas().setAttribute('aria-label', label);
+  // Without the background map our own rivers and gauges are still drawn, on plain water.
+  let styled = false;
+  map.on('style.load', () => { styled = true; });
+  map.on('error', (e) => {
+    console.warn('map:', e.error?.message);
+    if (styled) return;
+    styled = true;
+    map.addControl(new AttributionControl({ compact: false, customAttribution: 'The background map is unavailable right now' }));
+    map.setStyle({ version: 8, sources: {}, layers: [{ id: 'plain', type: 'background', paint: { 'background-color': '#eef6f7' } }] });
+  });
   return map;
 }
