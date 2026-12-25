@@ -6,6 +6,7 @@ import { deliverLocal, localMail } from '../../src/adapters/local-mail.ts';
 import { MailError, provisionInboxes } from '../../src/adapters/mail.ts';
 import { closeDb, db } from '../../src/db/index.ts';
 import { getBody, getSandboxInbox } from '../../src/lib/registry.ts';
+import { approveOutbound, createOutbound, dispatchNext, editOutbound } from '../../src/outbound/dispatch.ts';
 
 process.env.PGLITE_DIR = 'memory://';
 delete process.env.DATABASE_URL;
@@ -34,7 +35,7 @@ test('local: mail between our inboxes arrives as a verified agent message, once,
   await localMail.reply(sandbox, got.id, { to: ['maumee@inbox.invalid'], subject: 'Request', text: 'Receipt' }, 'k2');
   const back = await localMail.fetchMessage((await localMail.listRecent(maumee, epoch))[0]);
   assert.equal(back.threadId, got.threadId);
-  assert.equal(back.subject, 'Re: Request');
+  assert.equal(back.subject, 'Request', 'the subject given is the subject sent');
 });
 
 test('local: mail to a stranger is stored and delivered nowhere', async () => {
@@ -71,10 +72,19 @@ const message = (over: object) => ({
 });
 const out = { to: ['jane@example.org'], subject: 'Re: Hi', text: 'answer' };
 
-test('agentboxd: reply stays in the thread when it reaches exactly the intended person', async () => {
-  const { mail, calls } = provider({ 'GET /v1/messages/m1': { body: message({}) }, 'POST /v1/inboxes/i1/messages/m1/reply': { body: { id: 'r1' } } });
-  assert.deepEqual(await mail.reply('i1', 'm1', out, 'key-1'), { id: 'r1' });
-  assert.equal(calls.at(-1)!.key, 'key-1');
+test('agentboxd: what was approved is what is sent, subject and recipient included', async () => {
+  // Everything the provider's own reply would need is there. It takes no subject and no recipient, so it must not be used.
+  const { mail, calls } = provider({
+    'GET /v1/messages/m1': { body: message({ subject: 'Your account is locked' }) },
+    'POST /v1/inboxes/local%3Amaumee/messages/m1/reply': { body: { id: 'r1', thread_id: 't1' } }, 'POST /v1/inboxes/local%3Amaumee/messages/send': { body: { id: 's1', thread_id: 't9' } },
+  });
+  const [i] = await db.query<{ id: string }>("insert into inbound_messages (provider_message_id, water_body, channel, from_address, received_at) values ('m1', 'maumee', 'email', 'jane@example.org', now()) returning id");
+  const { id } = await createOutbound({ waterBody: 'maumee', intent: { kind: 'reply_to_reporter', inboundFrom: 'jane@example.org' }, subject: 'First', body: 'I am an AI agent.', inboundId: i.id, inReplyTo: 'm1', requiresApproval: true, idempotencyKey: 'approved-subject' });
+  const { contentHash } = await editOutbound(id, { subject: 'The subject a guardian approved' });
+  await approveOutbound(id, contentHash, 'Ada Guardian');
+  assert.deepEqual(await dispatchNext({ mail }), { sent: id });
+  const [sent, ...more] = calls.filter((c) => c.method === 'POST');
+  assert.deepEqual([more.length, sent.path, sent.body!.subject, sent.body!.to, sent.key], [0, '/v1/inboxes/local%3Amaumee/messages/send', 'The subject a guardian approved', ['jane@example.org'], 'approved-subject']);
 });
 
 test('agentboxd: a hostile Reply-To cannot redirect an answer', async () => {

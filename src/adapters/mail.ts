@@ -36,7 +36,7 @@ export interface MailAdapter {
   fetchAttachment(messageId: string, attachmentId: string): Promise<{ bytes: Uint8Array; contentType: string }>;
   /** Called only from src/outbound/dispatch.ts and src/scheduler/sandbox.ts. A static test enforces it. */
   send(inboxId: string, msg: OutboundMail, idempotencyKey: string): Promise<{ id: string }>;
-  /** Stays in the thread when it can. Only ever reaches msg.to, whatever Reply-To the other side set. */
+  /** Goes out exactly as given: to msg.to, under msg.subject. Stays in the thread only where that is possible as well. */
   reply(inboxId: string, inReplyTo: string, msg: OutboundMail, idempotencyKey: string): Promise<{ id: string }>;
 }
 

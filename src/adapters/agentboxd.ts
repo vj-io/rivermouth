@@ -1,6 +1,5 @@
 /** The only file that imports the Agentboxd SDK. Owner: voice. */
 import { Agentboxd, AgentboxdError, DEFAULT_BASE_URL, type Message } from 'agentboxd';
-import { bareAddress } from '../lib/mail-safety.ts';
 import { MailError, MAX_ATTACHMENT_BYTES, type InboundMail, type MailAdapter } from './mail.ts';
 
 /** Refusals that pass with time. Every other 4xx needs a person. */
@@ -17,7 +16,6 @@ async function call<T>(work: Promise<T>): Promise<T> {
 /** The provider's verdicts on the sender. Its documentation names the first two. */
 const AUTH_FAILED = /^(?:dmarc|spf|dkim|auth)[-_]fail(?:ed)?$/i;
 
-const sameAddress = (a: string, b: string) => { try { return bareAddress(a) === bareAddress(b); } catch { return false; } };
 /** Who really sent it: on the agent channel the provider's signature says, never the From header. */
 const senderOf = (m: Message) => (m.channel === 'agent' ? m.agent?.from ?? '' : m.from);
 
@@ -76,16 +74,9 @@ export function agentboxdMail(client = new Agentboxd({ fetch: timedFetch }), fet
       const m = await call(client.messages.send(inboxId, { to, subject, text, html, type, data: data as never }, { idempotencyKey }));
       return { id: m.id };
     },
-    async reply(inboxId, inReplyTo, msg, idempotencyKey) {
-      // The provider's reply goes to the message's Reply-To, which its sender chose. Use it only when
-      // that is exactly who the registry or the envelope says we are writing to.
-      const parent = await call(client.messages.get(inReplyTo));
-      const target = parent.direction === 'inbound' ? parent.reply_to ?? senderOf(parent) : '';
-      if (msg.to.length !== 1 || !sameAddress(target, msg.to[0])) return mail.send(inboxId, msg, idempotencyKey);
-      const { text, html, type, data } = msg;
-      const m = await call(client.messages.reply(inboxId, inReplyTo, { text, html, type, data: data as never }, { idempotencyKey }));
-      return { id: m.id };
-    },
+    // The provider's own reply takes no subject and no recipient: it uses the other side's subject and
+    // their Reply-To. What a guardian approved goes out as approved, at the price of a new thread.
+    reply: (inboxId, _inReplyTo, msg, idempotencyKey) => mail.send(inboxId, msg, idempotencyKey),
   };
   return mail;
 }

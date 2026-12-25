@@ -67,7 +67,7 @@ export const localMail: MailAdapter = {
   },
   async fetchAttachment() { throw new MailError('the local mailbox has no attachments', false); },
   send: (from, msg, key) => store(from, msg, key, null),
-  reply: (from, inReplyTo, msg, key) => store(from, { ...msg, subject: /^re:/i.test(msg.subject) ? msg.subject : `Re: ${msg.subject}` }, key, inReplyTo),
+  reply: (from, inReplyTo, msg, key) => store(from, msg, key, inReplyTo),
 };
 
 /** Puts a letter from the outside world into a local inbox, as if someone had emailed it. For tests and the demo. */
