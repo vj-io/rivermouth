@@ -1,4 +1,132 @@
-/** Writes complaints, nudges and escalation notes as outbound rows. Never sends. Owner: voice. */
-export async function draftComplaint(caseId: string): Promise<{ outboundId: string }> { throw new Error('not built yet'); }
-export async function draftNudge(caseId: string, number: number, total: number, requiresApproval: boolean): Promise<{ outboundId: string }> { throw new Error('not built yet'); }
-export async function draftEscalation(caseId: string, toLevel: number): Promise<{ outboundId: string }> { throw new Error('not built yet'); }
+/** Writes replies, complaints, nudges and escalation notes as outbound rows. Never sends. Owner: voice. */
+import { db } from '../db/index.ts';
+import { createOutbound } from '../outbound/dispatch.ts';
+import { RecipientError } from '../lib/mail-safety.ts';
+import { loadRegistryFile, type WaterBodyConfig } from '../lib/registry-file.ts';
+import { getBody } from '../lib/registry.ts';
+import type { Findings } from '../lib/schemas.ts';
+import type { Engine } from '../lib/types.ts';
+import { appendOnce } from './cases.ts';
+import { citedLinks } from './checks.ts';
+import { complaintByRules, escalationByRules, nudgeByRules, replyByRules, type ReplyInput } from './rules.ts';
+import { called, caseUrl, clip, sourceLabel, tidy } from './words.ts';
+
+const guardian = (): string | null => process.env.GUARDIAN_NAME?.trim() || null;
+const SANDBOX_LINE = 'This is a demonstration project: complaints go to a sandbox inbox that we own, not to a real agency.';
+
+/* ---- the reply to the person who wrote -------------------------------------------------------- */
+
+export async function composeReply(i: ReplyInput & { channel: string }): Promise<{ subject: string; body: string; engine: Engine }> {
+  const text = replyByRules(i), engine: Engine = 'rules';
+  const links = i.findings ? citedLinks(i.findings) : [];
+  const { emergency } = loadRegistryFile();
+  return {
+    engine,
+    subject: `Re: ${clip(tidy(i.subject).replace(/^(?:re:\s*)+/i, '') || 'your letter', 110)}`,
+    body: [
+      // Put there by code, word for word, so no writer can leave it out or change it.
+      i.triage.emergency ? emergency.text : null,
+      text,
+      i.caseId ? `Case ${i.caseId}: ${caseUrl(i.caseId)}` : null,
+      links.length ? `What I checked:\n${links.map((u) => `- ${sourceLabel(u)}: ${u}`).join('\n')}` : null,
+      `--\nI'm an AI agent for ${i.bodyName}, run by the Rivermouth project and its human guardians. Nothing is sent to any authority without a guardian's approval. ${SANDBOX_LINE}${i.triage.emergency || i.caseId ? ' If you want an agency to act, please report it to them as well.' : ''} Sensor readings are provisional USGS data. ${i.channel === 'web' ? 'To add details, write another letter.' : 'Reply to this email to add details.'}`,
+    ].filter(Boolean).join('\n\n'),
+  };
+}
+
+/* ---- letters to an office, for a guardian ----------------------------------------------------- */
+
+interface CaseFile {
+  id: string; public_id: string; water_body: string; title: string; trigger: string; status: string; findings: Findings;
+  opened_at: string; sent_at: string | null; nudges_sent: number; received_at: string | null;
+}
+async function readCase(caseId: string): Promise<{ c: CaseFile; body: WaterBodyConfig }> {
+  const [c] = await db.query<CaseFile>(
+    `select c.*, (select min(received_at) from inbound_messages i where i.case_id = c.id) as received_at from cases c where c.id = $1`, [caseId]);
+  if (!c) throw new Error('no such case');
+  return { c, body: (await getBody(c.water_body))! };
+}
+const existing = async (key: string): Promise<string | null> =>
+  (await db.query<{ id: string }>('select id from outbound_messages where idempotency_key = $1', [key]))[0]?.id ?? null;
+
+const signature = (body: WaterBodyConfig): string => {
+  const name = guardian();
+  const who = name ? `${name}, guardian for ${called(body)} with the Rivermouth project` : `a human guardian for ${called(body)} with the Rivermouth project`;
+  return `${name ? `${name}\nGuardian, ${body.name}\n\n` : ''}--\nDrafted by an AI agent and reviewed, edited and approved by ${who}. The reporter's identity is withheld by default. ${SANDBOX_LINE}`;
+};
+const draftCreated = (caseId: string, intent: string, what: string) => appendOnce({
+  caseId, kind: 'draft_created', actor: 'agent', data: { intent }, summary: `${what} drafted. It waits for a guardian to read and approve it.`,
+});
+
+/** Throws RecipientError when the registry has nobody to write to: the case then waits for a guardian. */
+export async function draftComplaint(caseId: string): Promise<{ outboundId: string }> {
+  const { c, body } = await readCase(caseId);
+  const key = `complaint:${c.id}`;
+  let outboundId = await existing(key);
+  if (!outboundId) {
+    if (!body.escalation[0]?.length) throw new RecipientError(`the registry has no office to write to for ${body.name}`);
+    const text = complaintByRules({ findings: c.findings, receivedAt: c.received_at ?? c.opened_at, trigger: c.trigger });
+    // Taken before 'draft_created' is written, and never again: the guardian approves this exact text.
+    const [seal] = await db.query<{ hash: string }>('select hash from case_events where case_id = $1 order by seq desc limit 1', [c.id]);
+    const links = citedLinks(c.findings);
+    const full = [
+      text.body,
+      links.length ? `Sources\n${links.map((u, n) => `${n + 1}. ${sourceLabel(u)}: ${u}`).join('\n')}` : null,
+      `Case page: ${caseUrl(c.public_id)}`,
+      signature(body),
+      seal ? `Ledger seal: ${c.public_id}-${seal.hash.slice(0, 16)}` : null,
+    ].filter(Boolean).join('\n\n');
+    outboundId = (await createOutbound({
+      waterBody: c.water_body, intent: { kind: 'complaint', river: c.water_body }, subject: `[Rivermouth ${c.public_id}] Request to investigate: ${text.headline}`, body: full,
+      caseId: c.id, engine: 'rules', requiresApproval: true, idempotencyKey: key,
+    })).id;
+  }
+  await db.query("update cases set status = 'awaiting_approval' where id = $1 and status = 'draft'", [c.id]);
+  await draftCreated(c.id, 'complaint', 'Complaint');
+  return { outboundId };
+}
+
+/** The complaint as it went out, and where to answer so that the thread stays whole. */
+async function thread(caseId: string): Promise<{ subject: string; body: string; to: string[]; replyTo: string | null }> {
+  const [sent] = await db.query<{ subject: string; body_text: string; to_addresses: string[]; provider_message_id: string | null }>(
+    "select subject, body_text, to_addresses, provider_message_id from outbound_messages where case_id = $1 and intent = 'complaint' and status = 'sent'", [caseId]);
+  if (!sent) throw new Error('nothing has been sent on this case yet');
+  const [heard] = await db.query<{ provider_message_id: string }>(
+    'select provider_message_id from inbound_messages where case_id = $1 and from_address = any($2) order by received_at desc limit 1', [caseId, sent.to_addresses]);
+  return { subject: sent.subject, body: sent.body_text, to: sent.to_addresses, replyTo: heard?.provider_message_id ?? sent.provider_message_id };
+}
+
+export async function draftNudge(caseId: string, number: number, total: number, requiresApproval: boolean): Promise<{ outboundId: string }> {
+  const { c, body } = await readCase(caseId);
+  const key = `nudge:${c.id}:${number}`;
+  const have = await existing(key);
+  if (have) return { outboundId: have };
+  const t = await thread(c.id);
+  const text = nudgeByRules({ publicId: c.public_id, sentAt: c.sent_at!, headline: c.title, number, total });
+  const { id } = await createOutbound({
+    waterBody: c.water_body, intent: { kind: 'nudge', river: c.water_body, previousRecipients: t.to }, subject: `Re: ${t.subject.replace(/^(?:re:\s*)+/i, '')}`,
+    body: `${text}\n\nCase page: ${caseUrl(c.public_id)}\n\n${followUpFooter(body, requiresApproval)}`,
+    caseId: c.id, inReplyTo: t.replyTo ?? undefined, engine: 'rules', nudgeNumber: number, requiresApproval, idempotencyKey: key,
+  });
+  if (requiresApproval) await draftCreated(c.id, 'nudge', `Follow-up ${number}`);
+  return { outboundId: id };
+}
+/** A follow-up the guardian allowed in advance was not read one by one, so it does not claim to have been. */
+const followUpFooter = (body: WaterBodyConfig, requiresApproval: boolean): string => (requiresApproval ? signature(body)
+  : `--\nWritten and sent by the AI agent for ${called(body)}, Rivermouth project. ${guardian() ?? 'A human guardian'} approved the original report and allowed this follow-up in advance. ${SANDBOX_LINE}`);
+
+export async function draftEscalation(caseId: string, toLevel: number): Promise<{ outboundId: string }> {
+  const { c, body } = await readCase(caseId);
+  const key = `escalation:${c.id}:${toLevel}`;
+  const have = await existing(key);
+  if (have) return { outboundId: have };
+  const t = await thread(c.id);
+  const note = escalationByRules({ publicId: c.public_id, sentAt: c.sent_at!, headline: c.title, nudges: c.nudges_sent });
+  const { id } = await createOutbound({
+    waterBody: c.water_body, intent: { kind: 'escalation', river: c.water_body, level: toLevel }, subject: `[Rivermouth ${c.public_id}] No full answer yet: ${clip(c.title, 90)}`,
+    body: `${note}\n\nCase page: ${caseUrl(c.public_id)}\n\n${signature(body)}\n\n---- The report as first sent ----\n\n${t.body}`,
+    caseId: c.id, engine: 'rules', escalationLevel: toLevel, requiresApproval: true, idempotencyKey: key,
+  });
+  await draftCreated(c.id, 'escalation', `Escalation to level ${toLevel}`);
+  return { outboundId: id };
+}

@@ -1,0 +1,106 @@
+/** Checks on every text before it becomes a message, whoever wrote it: the model, the rules or both. Pure. */
+import { redactPublic } from '../lib/mail-safety.ts';
+import type { Findings } from '../lib/schemas.ts';
+import { LINK } from './words.ts';
+
+export const NOT_ASSERTING = 'For context only. We are not asserting a source.';
+
+const BLAME = /\b(caused by|responsible for|(?:is|was|are|were|be) (?:the )?(?:likely |probable |probably )?(?:source|cause)s? of|source of the|discharged by|released by|dumped by|to blame|at fault|violat\w+ by|polluted by|traced to|(?:coming|came|comes) from)\b/gi;
+/** A company the model named itself is not in our list, so ordinary words for one count as well. */
+const SOME_COMPANY = /\b(?:facility|facilities|factory|refinery|treatment plant|power plant|the plant|the company|permit holder|the operator|steel mill|landfill)\b|\b[A-Z][\w&.-]+(?:\s[A-Z][\w&.-]+)*\s(?:Inc|LLC|Corp|Corporation|Company|Co|Ltd|Industries|WWTP)\b\.?/g;
+const NEAR = 120;
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+function positions(text: string, re: RegExp): [number, number][] {
+  return [...text.matchAll(re)].map((m) => [m.index, m.index + m[0].length]);
+}
+/** Where any of these names appears. Two-letter leftovers and the like are ignored. */
+export function named(text: string, names: string[]): [number, number][] {
+  const real = names.map((n) => n.trim()).filter((n) => n.length >= 4);
+  return real.length ? positions(text, new RegExp(real.map(escape).join('|'), 'gi')) : [];
+}
+
+/** True when words of blame stand within 120 characters of a facility. */
+export function blames(text: string, facilityNames: string[]): boolean {
+  const who = [...named(text, facilityNames), ...positions(text, SOME_COMPANY)];
+  return positions(text, BLAME).some(([a, b]) => who.some(([c, d]) => a - d <= NEAR && c - b <= NEAR));
+}
+
+const UNIT = String.raw`\s?(?:FNU|mg\/L|°C|°F|ft³\/s|cfs|cubic feet|µS\/cm|uS\/cm|mm|inches|in\)|ft\b|feet|km\b|miles)`;
+const MEASURED = new RegExp(String.raw`(?<![\w.])(-?\d[\d,]*(?:\.\d+)?)(?=${UNIT})|\bpH (?:of |was |is |at )?(\d+(?:\.\d+)?)`, 'g');
+const ANY_NUMBER = /-?\d[\d,]*(?:\.\d+)?/g;
+const value = (s: string) => Number(s.replaceAll(',', ''));
+/** Measurements in the text that appear nowhere in the material it was written from (rounding is fine). */
+export function inventedNumbers(text: string, material: string): string[] {
+  const known = [...material.matchAll(ANY_NUMBER)].map((m) => value(m[0]));
+  return [...text.matchAll(MEASURED)].map((m) => m[1] ?? m[2]).filter((said) => {
+    const decimals = said.split('.')[1]?.length ?? 0;
+    return !known.some((k) => Math.abs(k - value(said)) <= 0.5 * 10 ** -decimals + 1e-9 || Math.abs(Math.abs(k) - Math.abs(value(said))) < 1e-9);
+  });
+}
+
+export interface TextCheck {
+  kind: 'reply' | 'complaint' | 'nudge';
+  /** exactly the links the text may contain */
+  links: Set<string>;
+  facilityNames: string[];
+  /** what it was written from: measurements must come from here */
+  material: string;
+  caseId: string | null;
+  maxLength: number;
+}
+
+/** Every reason this text may not be used. Empty when it may. */
+export function textProblems(text: string, c: TextCheck): string[] {
+  const out: string[] = [];
+  if (!text.trim()) out.push('it is empty');
+  if (text.length > c.maxLength) out.push(`it is longer than ${c.maxLength} characters`);
+  if (text.includes('@')) out.push('it contains an @');
+  else if (redactPublic(text) !== text) out.push('it contains a phone number');
+  if ((text.match(LINK) ?? []).some((u) => !c.links.has(u.replace(/[.,;:]+$/, '')))) out.push('it contains a link that no source returned');
+  if ((text.match(/\b[A-Z]{3}-\d{4}-\d{4}\b/g) ?? []).some((id) => id !== c.caseId)) out.push('it names a case that is not this one');
+
+  // A complaint may name a facility only under its public-record heading, after the sentence that says it proves nothing.
+  const start = c.kind === 'complaint' ? text.indexOf(NOT_ASSERTING) : -1;
+  const end = start < 0 ? -1 : start + (text.slice(start).search(/\n\s*\n/) + 1 || text.length);
+  if (named(text, c.facilityNames).some(([a, b]) => start < 0 || a < start || b > end)) out.push('it names a facility outside the public record section');
+  if (blames(text, c.facilityNames)) out.push('it blames a facility');
+  if (/(?<!\b(?:whether|cannot|can't|not|if|isn't)\b[^.]{0,60})\bsafe (?:to|for|enough)\b/i.test(text)) out.push('it says something is safe');
+  const invented = inventedNumbers(text, c.material);
+  if (invented.length) out.push(`it contains measurements that are not in the findings: ${invented.slice(0, 3).join(', ')}`);
+  return out;
+}
+
+export interface Cleaned { findings: Findings; dropped: string[] }
+/**
+ * Findings after the checks no prompt can guarantee. `sources` maps each link a tool returned in this
+ * run to what it returned. Statements that cite anything else, blame someone or carry a measurement
+ * their source did not give are dropped.
+ */
+export function checkFindings(f: Findings, sources: Map<string, string>, facilityNames: string[], emergency: boolean): Cleaned {
+  const dropped: string[] = [];
+  const keep = (s: { statement: string; source_url: string }): boolean => {
+    const why = !sources.has(s.source_url) ? 'no tool returned its link'
+      : blames(s.statement, facilityNames) ? 'it blames a facility'
+        : inventedNumbers(s.statement, sources.get(s.source_url)!).length ? 'its source does not give that measurement' : null;
+    if (why) dropped.push(why);
+    return !why;
+  };
+  const free = [f.headline, f.what_was_reported, f.photo_description ?? '', ...f.plausible_explanations.flatMap((p) => [p.explanation, p.support]), ...f.what_we_do_not_know];
+  if (free.some((t) => blames(t, facilityNames) || named(t, facilityNames).length)) throw new Error('the findings name or blame a facility outside the public record');
+  if (free.some((t) => t.includes('@') || t.search(LINK) >= 0)) throw new Error('the findings carry an address or a link outside a citation');
+  const findings: Findings = {
+    ...f,
+    what_the_sensors_show: f.what_the_sensors_show.filter(keep),
+    weather_context: f.weather_context && keep(f.weather_context) ? f.weather_context : null,
+    public_record: f.public_record.filter(keep),
+  };
+  if (emergency) findings.recommended_action = 'emergency_referral';
+  // With nothing checked there is no evidence to put in a complaint.
+  else if (!sources.size && findings.recommended_action === 'open_case') findings.recommended_action = 'reply_only';
+  return { findings, dropped };
+}
+
+/** The links a findings object cites, in order, each once. */
+export const citedLinks = (f: Findings): string[] =>
+  [...new Set([...f.what_the_sensors_show, ...(f.weather_context ? [f.weather_context] : []), ...f.public_record].map((s) => s.source_url))];

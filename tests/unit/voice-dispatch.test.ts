@@ -219,6 +219,31 @@ test('a crash after the provider accepted the message neither strands it nor sen
   assert.equal((await exportLedger(o.case.publicId)).filter((e) => e.payload!.kind === 'sent').length, 1);
 });
 
+test('a crash after the ledger entry but before the row was marked does not record the send twice', async () => {
+  const { f, mail } = fakeMail();
+  const o = await complaint();
+  await approve(o.id);
+  await dispatchNext({ mail });
+  await db.query("update outbound_messages set status = 'sending', sent_at = null, provider_message_id = null where id = $1", [o.id]);
+  assert.equal((await dispatchNext({ mail })).sent, o.id);
+  assert.equal(f.delivered.size, 1);
+  assert.equal((await exportLedger(o.case.publicId)).filter((e) => e.payload!.kind === 'sent').length, 1);
+});
+
+test('an edit that lands between the checks and the claim stops the send', async (t) => {
+  const { f, mail } = fakeMail();
+  const o = await complaint();
+  await approve(o.id);
+  const query = db.query;
+  t.after(() => { db.query = query; });
+  db.query = async (sql: string, params?: unknown[]) => {
+    if (sql.includes("set status = 'sending'")) { db.query = query; await editOutbound(o.id, { body: 'Edited at the last moment, AI agent.' }); }
+    return query(sql, params) as never;
+  };
+  assert.equal((await dispatchNext({ mail })).reason, 'the message changed while it was being checked');
+  assert.deepEqual([f.calls, (await row(o.id)).status], [0, 'awaiting_approval']);
+});
+
 test('a permanent refusal is shown to the guardian and does not block the queue', async () => {
   const { f, mail } = fakeMail();
   const [a, b] = [await reply(await newInbound()), await reply(await newInbound())];

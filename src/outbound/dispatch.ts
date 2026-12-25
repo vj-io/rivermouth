@@ -176,7 +176,7 @@ async function refusal(r: OutRow): Promise<{ status: 'failed' | 'awaiting_approv
   try {
     assertRecipientsAllowed(r.to_addresses, await intentOf(db, r), await getMailRegistry());
   } catch { return { status: 'failed', reason: 'the registry does not allow this recipient' }; }
-  if (r.intent === 'nudge' && ['responded', 'resolved', 'closed'].includes(r.case_status ?? '')) return { status: 'cancelled', reason: 'the case has been answered' };
+  if ((r.intent === 'nudge' || r.intent === 'escalation') && ['responded', 'resolved', 'closed'].includes(r.case_status ?? '')) return { status: 'cancelled', reason: 'the case has been answered' };
   const needsPerson = ALWAYS_APPROVED_BY_A_PERSON.has(r.intent) || r.requires_approval || (r.intent === 'nudge' && !r.auto_nudge);
   if (needsPerson && !(r.approved_by && r.approved_at)) return { status: 'awaiting_approval', reason: 'no guardian has approved it' };
   if (isAutomatic(r)) {
