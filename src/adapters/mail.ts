@@ -1,7 +1,12 @@
 /** The mail provider as the rest of the app sees it. Owner: voice. */
+import { db } from '../db/index.ts';
+import { loadRegistryFile } from '../lib/registry-file.ts';
+import { setSandboxInbox } from '../lib/registry.ts';
+
 export interface InboundMail {
   id: string; inboxId: string; threadId: string | null;
   channel: 'email' | 'agent';
+  /** agent channel: the sender the provider vouches for. Email: the From header, which anyone can write. */
   from: string; subject: string;
   /** quoted history already removed where the provider can */
   text: string;
@@ -29,8 +34,43 @@ export interface MailAdapter {
   fetchAttachment(messageId: string, attachmentId: string): Promise<{ bytes: Uint8Array; contentType: string }>;
   /** Called only from src/outbound/dispatch.ts and src/scheduler/sandbox.ts. A static test enforces it. */
   send(inboxId: string, msg: OutboundMail, idempotencyKey: string): Promise<{ id: string }>;
+  /** Stays in the thread when it can. Only ever reaches msg.to, whatever Reply-To the other side set. */
   reply(inboxId: string, inReplyTo: string, msg: OutboundMail, idempotencyKey: string): Promise<{ id: string }>;
 }
-export async function getMail(): Promise<MailAdapter> { throw new Error('not built yet'); }
+
+/** What a failed send means: try the same message again later, or stop and tell a person. */
+export class MailError extends Error {
+  retryable: boolean;
+  retryAfterSeconds: number | null;
+  constructor(message: string, retryable: boolean, retryAfterSeconds: number | null = null) {
+    super(message);
+    this.retryable = retryable;
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+/** Largest attachment the app will read. */
+export const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
+
+let adapter: Promise<MailAdapter> | undefined;
+export function getMail(): Promise<MailAdapter> {
+  return (adapter ??= process.env.AGENTBOXD_API_KEY
+    ? import('./agentboxd.ts').then((m) => m.agentboxdMail())
+    : import('./local-mail.ts').then((m) => m.localMail));
+}
+
 /** Creates or finds every inbox and stores the addresses. Idempotent. */
-export async function provisionInboxes(): Promise<{ slug: string; address: string }[]> { throw new Error('not built yet'); }
+export async function provisionInboxes(): Promise<{ slug: string; address: string }[]> {
+  const mail = await getMail();
+  const { rivers, sandboxRegulator } = loadRegistryFile();
+  const out: { slug: string; address: string }[] = [];
+  for (const b of rivers) {
+    const inbox = await mail.ensureInbox(`rivermouth-${b.slug}`, b.inboxUsername, `${b.name} (AI agent, Rivermouth)`);
+    await db.query('update water_bodies set inbox_id = $2, inbox_address = $3 where slug = $1', [b.slug, inbox.id, inbox.address.toLowerCase()]);
+    out.push({ slug: b.slug, address: inbox.address });
+  }
+  const inbox = await mail.ensureInbox(`rivermouth-${sandboxRegulator.slug}`, sandboxRegulator.inboxUsername, sandboxRegulator.name);
+  await setSandboxInbox({ id: inbox.id, address: inbox.address.toLowerCase() });
+  out.push({ slug: sandboxRegulator.slug, address: inbox.address });
+  return out;
+}
