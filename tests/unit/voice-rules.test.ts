@@ -147,6 +147,24 @@ test('a color rain does not make deserves a case; a brown river, or a red bridge
   }
 });
 
+test('a question about the color is answered with the cloudiness and what usually causes it', async () => {
+  const tools = fixtureTools()();
+  const { data } = await tools.get_current_conditions() as { data: { measures: object[] }[] };
+  data[0].measures.push({ param: '63680', name: 'Turbidity', unit: 'FNU', state: 'normal', reason: '', latest: { t: '2026-12-25T05:15:00Z', v: 414 }, usual: 122 });
+  const ask = async (body: string) => {
+    const { triage, findings } = await investigate({ subject: 's', body }, { ...tools, get_current_conditions: async () => ({ source_url: GAUGE, data }) });
+    assert.equal(triage.category, 'question', body);
+    return replyByRules({ bodyName: 'the Cuyahoga River', hasGauge: true, subject: 's', triage, findings, caseId: null, drafted: false });
+  };
+  const brown = await ask('Is the river higher than usual today, and why is it so brown?');
+  assert.match(brown, /turbidity, a measure of cloudiness, was 414 FNU \(about 122 over the past week\)/);
+  assert.match(brown, /flow was 918/);
+  assert.match(brown, /Brown water is most often soil washed in by rain/);
+  const high = await ask('How high is the river today?');
+  assert.match(high, /the water level read 4\.16 ft/);
+  assert.doesNotMatch(high, /Brown water|turbidity/);
+});
+
 test('no source answered: no case, no made-up readings, and the reply says so', async () => {
   const { triage, findings, box } = await investigate(mails.report_outfall_foam, noTools());
   assert.deepEqual([box.sources.size, findings.recommended_action, findings.what_the_sensors_show, findings.weather_context], [0, 'reply_only', [], null]);

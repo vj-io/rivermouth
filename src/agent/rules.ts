@@ -26,6 +26,8 @@ const COLOUR = String.raw`(?:brown|green|orange|red|reddish|milky|white|black|gr
 const WATER = String.raw`(?:water|river|creek|lake|stream|surface)`;
 /** Colors that rain and soil do not give a river. */
 const STAIN = String.raw`(?:orange|red|reddish|milky|purple|turquoise)`;
+/** Words for water that carries soil. The reading that answers them is turbidity. */
+const MUDDY = /\b(?:brown|muddy|murky|cloudy|turbid)\b/i;
 const FUEL = String.raw`(?:chemicals?|fuel|gas|gasoline|diesel|petrol|solvent|paint|chlorine|bleach|ammonia|detergent|soapy?|rotten eggs?)`;
 const SMELL = String.raw`(?:smell\w*|smelt|odou?rs?|stink\w*|stench|reek\w*|fumes)`;
 const SIGNS: Sign[] = [
@@ -290,7 +292,7 @@ export async function findingsByRules(e: Enquiry, box: Toolbox): Promise<Finding
   const permits = body.site && report && strong ? await box.read(dischargersShape, 'get_upstream_dischargers', { limit: 25 }) : null;
   const names = [...box.facilityNames];
 
-  const wanted = [...new Set([...signs.flatMap((s) => s.params), ...(report ? ['00060'] : ['00060', '00010', '00065', '63680', '00300'])])];
+  const wanted = [...new Set([...signs.flatMap((s) => s.params), ...(report ? ['00060'] : [...(MUDDY.test(triage.question ?? '') ? ['63680'] : []), '00060', '00010', '00065', '63680', '00300'])])];
   const usable = (main?.measures ?? []).filter(live);
   const rank = (m: Measure) => (standsOut(m) ? -1 : wanted.indexOf(m.param));
   const chosen = usable.filter((m) => standsOut(m) || wanted.includes(m.param)).sort((a, b) => rank(a) - rank(b)).slice(0, 4);
@@ -474,15 +476,17 @@ export function replyByRules(i: ReplyInput): string {
     parts.push(`${i.hasGauge ? 'I tried the river gauge and the rain record, and neither gave me anything to go on' : `There is no gauge of its own for ${bodyName} in this project`}, so I cannot compare your letter with any readings. I have kept it for a human guardian to read.`);
   }
 
+  const wash = f.weather_context && washedIn(f);
+  const brown = report ? signs.some((s) => s.id === 'colour') && MUDDY.test(t.observations.map((o) => o.what).join(' ')) : MUDDY.test(t.question ?? '');
+  const why = `Brown water is most often soil washed in by rain${wash ? ', and there has been enough rain or flow for that' : f.weather_context ? ', though the record shows little rain just now' : ''}.`;
   if (report) {
     const advice = signs.map((s) => ADVICE[s.id]).find(Boolean);
-    const wash = f.weather_context && washedIn(f);
-    const brown = signs.some((s) => s.id === 'colour') && /\b(?:brown|muddy|murky|cloudy)\b/i.test(t.observations.map((o) => o.what).join(' '));
-    const weather = brown ? `Brown water is most often soil washed in by rain${wash ? ', and there has been enough rain or flow for that' : f.weather_context ? ', though the record shows little rain just now' : ''}.`
+    const weather = brown ? why
       : wash && !advice ? 'There has been enough rain or high water lately to stir things up on its own.' : null;
     const gaps = i.hasGauge ? f.what_we_do_not_know.filter((u) => /gauge/.test(u)) : [];
     parts.push([advice, weather, ...gaps].filter(Boolean).join(' '));
   } else if (t.language === 'en') {
+    if (brown) parts.push(why);
     parts.push(/\b(?:swim|wade|paddl\w+|cano\w+|kayak\w*|safe|drink|eat|dog|kids|children)\b/i.test(`${t.question} ${i.subject}`)
       ? 'I can tell you what the gauge reads, but not whether to go in or out on the water. These sensors do not measure bacteria or toxins, and conditions change by the hour. Check your health department\'s advisories and the forecast on the day.'
       : 'These readings come straight from the public gauge and can be revised later.');
