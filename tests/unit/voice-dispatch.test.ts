@@ -219,6 +219,41 @@ test('a crash after the provider accepted the message neither strands it nor sen
   assert.equal((await exportLedger(o.case.publicId)).filter((e) => e.payload!.kind === 'sent').length, 1);
 });
 
+test('a send that was under way is finished, whatever the rules say by then', async () => {
+  const { f, mail } = fakeMail();
+  const o = await complaint();
+  await approve(o.id);
+  await dispatchNext({ mail });
+  await db.query('update cases set auto_nudge = true where id = $1', [o.case.id]);
+  const nudge = await createOutbound({ waterBody: 'maumee', intent: { kind: 'nudge', river: 'maumee', previousRecipients: [SANDBOX] }, subject: 's', body: 'AI agent', caseId: o.case.id, nudgeNumber: 1, requiresApproval: false, idempotencyKey: `n:${o.id}` });
+  const answer = await reply(await newInbound());
+  // The provider has both, and the process stopped before it could write that down.
+  for (const { id } of [nudge, answer]) {
+    const { idempotency_key: key, ...m } = await row(id) as unknown as { idempotency_key: string; to_addresses: string[]; subject: string; body_text: string };
+    await mail.send('local:maumee', { to: m.to_addresses, subject: m.subject, text: m.body_text }, key);
+    await db.query("update outbound_messages set status = 'sending' where id = $1", [id]);
+  }
+  // Now the office answers, the guardian stops automatic follow-ups and the day's allowance is gone.
+  await db.query("update cases set status = 'responded', auto_nudge = false where id = $1", [o.case.id]);
+  await setSetting('daily_auto_reply_budget', 0);
+  forgetSends();
+  await setSetting('outbound_enabled', false);
+  assert.equal((await dispatchNext({ mail })).reason, 'outbound mail is paused', 'the switch still stops it');
+  await setSetting('outbound_enabled', true);
+  assert.deepEqual([(await dispatchNext({ mail })).sent, (await dispatchNext({ mail })).sent].sort(), [nudge.id, answer.id].sort());
+  assert.equal(f.delivered.size, 3, 'nothing went out twice');
+  assert.equal((await exportLedger(o.case.publicId)).filter((e) => e.payload!.kind === 'nudge_sent').length, 1, 'and the record says what happened');
+  // What was changed behind our back still does not leave, under way or not.
+  const p = await complaint();
+  await approve(p.id);
+  await db.query("update outbound_messages set status = 'sending', body_text = 'tampered AI agent' where id = $1", [p.id]);
+  await dispatchNext({ mail });
+  const q = await complaint();
+  await db.query("update outbound_messages set status = 'sending' where id = $1", [q.id]);
+  await dispatchNext({ mail });
+  assert.deepEqual([(await row(p.id)).status, (await row(q.id)).status, f.delivered.size], ['failed', 'awaiting_approval', 3]);
+});
+
 test('a crash after the ledger entry but before the row was marked does not record the send twice', async () => {
   const { f, mail } = fakeMail();
   const o = await complaint();

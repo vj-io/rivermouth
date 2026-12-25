@@ -170,16 +170,21 @@ function state(): SendState {
 const isWeb = (r: OutRow) => r.intent === 'reply_to_reporter' && r.inbound_channel === 'web';
 const isAutomatic = (r: OutRow) => r.intent === 'reply_to_reporter' && !r.requires_approval;
 
-/** Why a message may not go out now, and where it goes instead. Null when every check passes. */
+/**
+ * Why a message may not go out now, and where it goes instead. Null when every check passes.
+ * A row that is already being sent may have arrived. It is finished, not judged again: only its text,
+ * its recipients and a person's approval still have to hold.
+ */
 async function refusal(r: OutRow): Promise<{ status: 'failed' | 'awaiting_approval' | 'cancelled'; reason: string } | null> {
   if (contentHash(r.to_addresses, r.subject, r.body_text) !== r.content_sha256) return { status: 'failed', reason: 'the text or the recipients changed after review' };
   try {
     assertRecipientsAllowed(r.to_addresses, await intentOf(db, r), await getMailRegistry());
   } catch { return { status: 'failed', reason: 'the registry does not allow this recipient' }; }
-  if ((r.intent === 'nudge' || r.intent === 'escalation') && ['responded', 'resolved', 'closed'].includes(r.case_status ?? '')) return { status: 'cancelled', reason: 'the case has been answered' };
-  const needsPerson = ALWAYS_APPROVED_BY_A_PERSON.has(r.intent) || r.requires_approval || (r.intent === 'nudge' && !r.auto_nudge);
+  const underWay = r.status === 'sending';
+  if (!underWay && (r.intent === 'nudge' || r.intent === 'escalation') && ['responded', 'resolved', 'closed'].includes(r.case_status ?? '')) return { status: 'cancelled', reason: 'the case has been answered' };
+  const needsPerson = ALWAYS_APPROVED_BY_A_PERSON.has(r.intent) || r.requires_approval || (!underWay && r.intent === 'nudge' && !r.auto_nudge);
   if (needsPerson && !(r.approved_by && r.approved_at)) return { status: 'awaiting_approval', reason: 'no guardian has approved it' };
-  if (isAutomatic(r)) {
+  if (!underWay && isAutomatic(r)) {
     const d = await autoReplyCheck({ from: r.inbound_from!, headers: r.inbound_headers ?? {}, channel: r.inbound_channel! });
     if (!d.reply && !(d.overLimit && r.idempotency_key.startsWith(PHONE_LINE))) return { status: 'awaiting_approval', reason: d.reason };
   }
