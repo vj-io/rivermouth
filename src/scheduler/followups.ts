@@ -10,14 +10,13 @@ import { now } from '../lib/clock.ts';
 import { nextAction, type CaseStatus, type InboundKind } from '../lib/followup.ts';
 import { appendEvent } from '../lib/ledger.ts';
 import { loadRegistryFile } from '../lib/registry-file.ts';
-import { discardOutbound } from '../outbound/dispatch.ts';
 
 interface CaseRow {
   id: string; public_id: string; water_body: string; status: CaseStatus; sent_at: string | null; last_out: string | null;
   last_inbound_at: string | null; last_inbound_kind: InboundKind | null; auto_nudge: boolean; stale_flagged: boolean;
   nudges_done: number; level_done: number;
 }
-const real = { draftNudge, draftEscalation, discardOutbound };
+const real = { draftNudge, draftEscalation };
 
 /** Returns how many cases moved. */
 export async function runFollowups(deps = real): Promise<number> {
@@ -36,12 +35,20 @@ export async function runFollowups(deps = real): Promise<number> {
   }
 
   // Asking again after an answer, or on a finished case, would be wrong: take those letters back.
-  const pointless = await db.query<{ id: string; status: string }>(
-    `select o.id, c.status from outbound_messages o join cases c on c.id = o.case_id
+  const pointless = await db.query<{ id: string; case_id: string; intent: 'nudge' | 'escalation' | 'complaint'; status: string }>(
+    `select o.id, o.case_id, o.intent, c.status from outbound_messages o join cases c on c.id = o.case_id
      where o.status in ('draft', 'awaiting_approval', 'approved')
        and ((o.intent in ('nudge', 'escalation') and c.status in ('responded', 'resolved', 'closed')) or (o.intent = 'complaint' and c.status in ('resolved', 'closed')))`);
   for (const o of pointless) {
-    try { await deps.discardOutbound(o.id, 'system', o.status === 'responded' ? 'an answer arrived' : `the case is ${o.status}`); } catch (e) { errors.push(`withdrawing ${o.id}: ${e instanceof Error ? e.message : e}`); }
+    const why = o.status === 'responded' ? 'an answer arrived' : `the case is ${o.status}`;
+    // Not discardOutbound(): that records a guardian's decision, and no guardian made this one.
+    await appendEvent({
+      caseId: o.case_id, kind: 'discarded', actor: 'system', data: { intent: o.intent },
+      summary: `${{ nudge: 'A follow-up', escalation: 'An escalation', complaint: 'A complaint' }[o.intent]} that had not been sent was withdrawn: ${why}.`,
+    }, async (t) => {
+      const taken = await t.query("update outbound_messages set status = 'cancelled', error = $2 where id = $1 and status in ('draft', 'awaiting_approval', 'approved') returning id", [o.id, `withdrawn: ${why}`]);
+      if (!taken.length) throw new Error('it was sent or discarded in the meantime');
+    }).catch((e) => { errors.push(`withdrawing ${o.id}: ${e instanceof Error ? e.message : e}`); });
   }
   if (errors.length) throw new Error(errors.join('; '));
   return moved;

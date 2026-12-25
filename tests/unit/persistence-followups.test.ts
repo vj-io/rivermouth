@@ -9,7 +9,7 @@ const { exportLedger } = await import('../../src/lib/ledger.ts');
 const { runFollowups } = await import('../../src/scheduler/followups.ts');
 const fake = await import('./persistence-fakes.ts');
 
-const deps = { draftNudge: fake.draftNudge, draftEscalation: fake.draftEscalation, discardOutbound: fake.discardOutbound };
+const deps = { draftNudge: fake.draftNudge, draftEscalation: fake.draftEscalation };
 const setDay = (d: number) => setSetting('demo_clock_offset_seconds', Math.round(d * 86400));
 const approveAll = () => db.query("update outbound_messages set status = 'approved' where status = 'awaiting_approval'");
 /** One pass of the scheduler's follow-up part, with a guardian who approves at once. */
@@ -114,17 +114,20 @@ test('a real answer goes to the guardian and withdraws a waiting reminder', asyn
   await runFollowups(deps);
   assert.equal((await db.query<{ status: string }>('select status from cases'))[0].status, 'responded');
   assert.deepEqual((await letters()).map((l) => l.status), ['cancelled']);
+  // The guardian did not decide this, so the ledger must not say so.
+  const l = await exportLedger(c.public_id);
+  assert.deepEqual(l.map((e) => [e.payload!.kind, e.payload!.actor]), [['discarded', 'system']]);
+  assert.match(l[0].payload!.summary, /an answer arrived/);
 });
 
 test('resolved and closed cases stay quiet, and letters waiting on them are withdrawn', async () => {
   for (const status of ['resolved', 'closed']) {
-    const c = await fake.sentCase('cuyahoga', { auto_nudge: true, status });
-    await fake.draftNudge(c.id, 1, 2, false);
+    await fake.draftNudge((await fake.sentCase('cuyahoga', { auto_nudge: true, status })).id, 1, 2, false);
   }
   await setDay(40);
   for (let i = 0; i < 3; i++) await pass();
   assert.deepEqual((await letters()).map((l) => l.status), ['cancelled', 'cancelled']);
-  assert.equal((await db.query('select 1 from case_events')).length, 0);
+  assert.deepEqual((await db.query<{ kind: string }>('select kind from case_events')).map((e) => e.kind), ['discarded', 'discarded']);
 });
 
 test('one broken case does not hold up the others, and the failure names the case', async () => {

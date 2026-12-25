@@ -30,10 +30,6 @@ export async function draftEscalation(caseId: string, toLevel: number) {
   const o = await createOutbound({ waterBody: c.water_body, caseId, intent: { kind: 'escalation', river: c.water_body, level: toLevel }, subject: `[Rivermouth ${c.public_id}] t`, body: `escalation ${toLevel}`, escalationLevel: toLevel, requiresApproval: true, idempotencyKey: `escalation:${caseId}:${toLevel}` });
   return { outboundId: o.id };
 }
-export async function discardOutbound(id: string, _by: string, _reason: string): Promise<void> {
-  const r = await db.query("update outbound_messages set status = 'cancelled' where id = $1 and status in ('draft','awaiting_approval','approved') returning id", [id]);
-  if (!r.length) throw new Error('this message can no longer be discarded');
-}
 /** Sends the oldest approved message and moves its case on, as dispatch() is specified to. */
 export async function dispatchNext(): Promise<{ sent: string | null }> {
   const at = (await now()).toISOString();
