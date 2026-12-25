@@ -32,11 +32,15 @@
   --radius-press: 6px;
 }
 
+/* On shoal-2 and land-2 only ink and river reach 4.5:1. Do not set any other text colour there. */
+
 @layer base {
   html { background: var(--color-deep); color: var(--color-ink); font-family: var(--font-land); font-size: 100%; }
   body { font-size: var(--text-17); line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-weight: 600; font-stretch: 110%; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
-  a { color: var(--color-river); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a { color: var(--color-river); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  summary { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 2px; border-radius: 2px; }
   ::selection { background: var(--color-shoal-2); }
 }
@@ -44,7 +48,45 @@
 /* Water is lettered in italic, as on a chart. */
 @utility water { font-family: var(--font-water); font-style: italic; font-optical-sizing: auto; }
 @utility narrow { font-stretch: 88%; }
+@utility page { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+@utility measure { max-width: 68ch; }
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1.1rem;
+  border-radius: var(--radius-press); border: 1.5px solid var(--color-river); background: var(--color-river); color: #fff;
+  font-weight: 600; text-decoration: none; cursor: pointer;
+  &:hover { background: var(--color-ink); border-color: var(--color-ink); text-decoration: none; }
+  &:disabled { background: transparent; color: var(--color-ink-soft); border-color: var(--color-ink-soft); cursor: not-allowed; }
+}
+@utility btn-quiet {
+  background: transparent; color: var(--color-river);
+  &:hover { background: var(--color-river); color: #fff; border-color: var(--color-river); }
+}
+@utility field {
+  width: 100%; background: #fff; color: var(--color-ink); border: 1px solid var(--color-ink-soft); border-radius: var(--radius-press); padding: 0.6rem 0.75rem; font: inherit;
+}
+
+/* The black and white minute scale that frames a chart. */
+@utility neatline {
+  height: 7px; border-block: 1px solid var(--color-ink);
+  background: repeating-linear-gradient(90deg, var(--color-ink) 0 28px, #fff 28px 56px);
+}
+
+/* The hero's one moment: a single mask draws line, shoals and soundings together. */
+.river-draw { stroke-dasharray: 1; animation: river-draw 1.6s cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes river-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.river-late { animation: river-late 0.3s 1.5s both; }
+@keyframes river-late { from { opacity: 0; } }
+.chart-halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.sounding-on { font-weight: 700; }
+.river-range { accent-color: var(--color-river); height: 1.75rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* MapLibre's stylesheet is outside every layer, so these must be too. */
+.maplibregl-map { font: inherit; }
+.maplibregl-ctrl-attrib { font-size: 0.75rem; }
+.maplibregl-ctrl-attrib a { color: var(--color-ink); }
+.maplibregl-popup-content { border-radius: 0; box-shadow: none; border: 1.5px solid var(--color-ink); padding: 0.75rem 1.75rem 0.75rem 0.9rem; font-size: var(--text-15); line-height: 1.4; }
+.maplibregl-canvas:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: -3px; }
