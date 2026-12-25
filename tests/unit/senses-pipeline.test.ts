@@ -65,6 +65,14 @@ test('a start that moves with a revised reading is still the same event', async 
   assert.equal((await db.query('select 1 from anomalies')).length, 1);
 });
 
+test('two passes at once report each change once', async () => {
+  await db.query('delete from anomalies');
+  const open = await Promise.all([detect('live', at(676)), detect('live', at(676))]);
+  assert.deepEqual(open.flat().map((d) => d.change), ['opened']);
+  const closed = await Promise.all([detect('live', at(767)), detect('live', at(767))]);
+  assert.deepEqual(closed.flat().map((d) => d.change), ['closed']);
+});
+
 test('vitals: fresh, fault-coded, stale and dark', async () => {
   const vital = async (asOf: Date, code = '63680') => (await vitalsAt('maumee', 'live', asOf))[0].vitals.find((v) => v.code === code)!;
   assert.equal((await vital(at(767))).state, 'normal');
