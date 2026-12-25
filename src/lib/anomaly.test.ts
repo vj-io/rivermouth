@@ -187,6 +187,18 @@ test('with no flow or rain data the verdict is cautious', () => {
   assert.equal(ctx.action, 'review');
 });
 
+test('what was not measured is never called steady or dry', () => {
+  const at = 8 * 96 + 10;
+  const ev = scan(inject(series(10, 12, 2, 1, 6), at, 24, (v) => v * 8), TURB)[0];
+  const noFlow = classifyContext(ev, [], 0);
+  assert.deepEqual([noFlow.label, noFlow.action], ['unexplained', 'review'], 'a storm upstream cannot be ruled out without the flow');
+  assert.doesNotMatch(noFlow.rationale.join(' '), /steady/);
+  const noRain = classifyContext(ev, series(10, 400, 10, 8, 7), null);
+  assert.deepEqual([noRain.label, noRain.action], ['unexplained', 'investigate'], 'a steady river had no storm');
+  assert.doesNotMatch(noRain.rationale.join(' '), /no significant rain/);
+  assert.match(noRain.rationale.join(' '), /rain record was unavailable/);
+});
+
 /* ---------- sensor faults ---------- */
 
 test('flat-lined probe is suspect', () => {

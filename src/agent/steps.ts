@@ -2,6 +2,7 @@
 import type { MailAdapter } from '../adapters/mail.ts';
 import { db } from '../db/index.ts';
 import { ask, askWithTools, LlmError, llmStatus, MODELS, type Content, type Purpose, type Tool } from '../lib/llm.ts';
+import { redactPublic } from '../lib/mail-safety.ts';
 import type { WaterBodyConfig } from '../lib/registry-file.ts';
 import { findingsSchema, recipientReplySchema, triageSchema, type Findings, type RecipientReply, type Triage } from '../lib/schemas.ts';
 import type { AnomalyRow, Engine } from '../lib/types.ts';
@@ -23,9 +24,11 @@ export async function think<T>(purpose: Purpose, model: () => Promise<T>, rules:
 
 /** Outside text for a prompt. Without angle brackets it cannot close the tag that marks it as untrusted. */
 const quoted = (s: string, max = 8000): string => s.replaceAll('<', '‹').replaceAll('>', '›').slice(0, max);
+/** A writer's words. Their address and phone number are not the model provider's business. */
+const masked = (s: string, max?: number): string => quoted(redactPublic(s), max);
 export const text = (t: string): Content => ({ type: 'text', text: t });
 /** What a writer is given to write from. It quotes a letter, so it is marked as the letter itself is. */
-export const material = (json: string): Content => text(`<findings untrusted="true">\n${quoted(json, 40_000)}\n</findings>`);
+export const material = (json: string): Content => text(`<findings untrusted="true">\n${masked(json, 40_000)}\n</findings>`);
 
 /** The letter with what its writer picked on the form. */
 export function letterText(r: InboundRow): LetterText {
@@ -36,11 +39,11 @@ export function letterText(r: InboundRow): LetterText {
 function letterForModel(r: InboundRow, l: LetterText, notes?: Triage): string {
   return `<email untrusted="true">
 From-domain: ${r.channel === 'web' ? 'written on the Rivermouth site' : quoted(r.from_address.split('@').at(-1) ?? '', 100)}
-Subject: ${quoted(l.subject, 200)}
+Subject: ${masked(l.subject, 200)}
 Received: ${saidTime(r.received_at)}
-Attachments: ${quoted(r.attachments.map((a) => a.content_type).join(', '), 200) || 'none'}${l.place ? `\nPlace the writer picked: ${quoted(l.place, 160)}` : ''}${l.lat != null && l.lon != null ? `\nPoint the writer picked on the map: ${l.lat}, ${l.lon}` : ''}${l.waterColour ? `\n${colourLine(l.waterColour)}` : ''}
+Attachments: ${quoted(r.attachments.map((a) => a.content_type).join(', '), 200) || 'none'}${l.place ? `\nPlace the writer picked: ${masked(l.place, 160)}` : ''}${l.lat != null && l.lon != null ? `\nPoint the writer picked on the map: ${l.lat}, ${l.lon}` : ''}${l.waterColour ? `\n${colourLine(l.waterColour)}` : ''}
 
-${quoted(l.body)}${notes ? `\n\nNotes made from this email by the first reading: ${quoted(JSON.stringify(notes))}` : ''}
+${masked(l.body)}${notes ? `\n\nNotes made from this email by the first reading: ${masked(JSON.stringify(notes))}` : ''}
 </email>`;
 }
 

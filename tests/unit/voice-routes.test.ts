@@ -131,9 +131,16 @@ test('a request that is unsigned, forged, old, altered or unconfigured is refuse
   assert.deepEqual(await statusOf(id), []);
 });
 
+test('mail the provider is holding back is written down too, so that a person hears of it', async () => {
+  const id = await letterFor(), work: (() => Promise<void>)[] = [];
+  const e = { type: 'message.received', data: { inbox: { id: 'local:cuyahoga' }, message: { id, withheld: true } } };
+  assert.equal((await receive(hook(e), (w) => work.push(w), (m, i) => ingest(m, i, deps))).status, 204);
+  assert.deepEqual([work.length, (await statusOf(id)).length], [1, 1]);
+});
+
 test('events that are not for a river are acknowledged and dropped', async () => {
   const id = await letterFor(), run = () => assert.fail('must not run');
-  for (const e of [envelope(id, 'message.sent'), envelope(id, 'message.received', 'local:nowhere'), { type: 'message.received', data: {} }, { type: 'message.received', data: { inbox: { id: 'local:cuyahoga' }, message: { id, withheld: true } } }, []]) {
+  for (const e of [envelope(id, 'message.sent'), envelope(id, 'message.received', 'local:nowhere'), { type: 'message.received', data: {} }, []]) {
     assert.equal((await receive(hook(e), run)).status, 204);
   }
   assert.equal((await receive(hook('{'), run)).status, 400);

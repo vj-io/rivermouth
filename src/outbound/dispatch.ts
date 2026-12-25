@@ -218,13 +218,17 @@ export async function dispatchNext(deps: { mail?: MailAdapter } = {}): Promise<{
   // A row left in 'sending' by a crash comes first. It goes out again under the same idempotency key.
   const [r] = await db.query<OutRow>(
     `${SELECT} where o.status in ('approved', 'sending') and not (o.id = any($1::uuid[]))
-       and ($2 or (o.intent = 'reply_to_reporter' and i.channel = 'web')) order by o.status desc, o.created_at limit 1`, [[...s.inFlight], mailMayGo]);
+       and ($2 or (o.intent = 'reply_to_reporter' and i.channel = 'web'))
+       -- Mail that nobody has read yet may be the office's answer, and then this would be a needless reminder.
+       and not (o.status = 'approved' and o.intent in ('nudge', 'escalation') and exists (
+         select 1 from inbound_messages p where p.water_body = o.water_body and p.channel <> 'web' and p.status in ('received', 'triaged', 'investigated')))
+     order by o.status desc, o.created_at limit 1`, [[...s.inFlight], mailMayGo]);
   if (!r) return { sent: null, reason: mailMayGo ? 'nothing to send' : 'waiting before the next send' };
 
   const no = await refusal(r);
   if (no) {
     await db.query(
-      `update outbound_messages set status = $2, error = $3, requires_approval = requires_approval or $2 = 'awaiting_approval', approved_by = null, approved_at = null,
+      `update outbound_messages set status = $2, error = $3, requires_approval = requires_approval or $2 <> 'cancelled', approved_by = null, approved_at = null,
          maybe_sent = maybe_sent or status = 'sending'
        where id = $1 and status = $4`, [r.id, no.status, no.reason, r.status]);
     if (no.status === 'failed') await deskAlert('send_failed', r.water_body, `A ${LABEL[r.intent]} was stopped: ${no.reason}.`, { table: 'outbound_messages', id: r.id });
@@ -254,7 +258,8 @@ export async function dispatchNext(deps: { mail?: MailAdapter } = {}): Promise<{
     const refused = e instanceof MailError && !e.retryable;
     const [row] = await db.query<{ maybe_sent: boolean }>('update outbound_messages set maybe_sent = maybe_sent or $2 where id = $1 returning maybe_sent', [r.id, !refused]);
     if (refused || tries >= MAX_TRIES) {
-      await db.query("update outbound_messages set status = 'failed', error = $2 where id = $1 and status = 'sending'", [r.id, reason]);
+      // From here only a person can send it again, automatic answers included. That also puts it on the desk.
+      await db.query("update outbound_messages set status = 'failed', error = $2, requires_approval = true where id = $1 and status = 'sending'", [r.id, reason]);
       await deskAlert('send_failed', r.water_body, `A ${LABEL[r.intent]} could not be sent: ${reason}.${row.maybe_sent ? ' It may have arrived all the same.' : ''}`, { table: 'outbound_messages', id: r.id });
     } else {
       // It may or may not have gone out. The row stays in 'sending' and the same key is used again.

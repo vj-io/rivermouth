@@ -120,7 +120,7 @@ export function checkFindings(f: Findings, sources: Map<string, string>, facilit
   const free = [f.headline, f.what_was_reported, f.photo_description ?? '', ...f.plausible_explanations.flatMap((p) => [p.explanation, p.support]), ...f.what_we_do_not_know];
   if (free.some((t) => blames(t, facilityNames) || named(t, facilityNames).length)) throw new Error('the findings name or blame a facility outside the public record');
   if (free.some((t) => t.includes('@') || t.search(LINK) >= 0)) throw new Error('the findings carry an address or a link outside a citation');
-  // The cited statements go on the public ledger, so what the prompt asks to leave out is also taken out here.
+  // The guardian and the complaint writer read these, so what the prompt asks to leave out is also taken out here.
   const cite = (s: Cited): Cited => ({ statement: clean(s.statement), source_url: s.source_url });
   const findings: Findings = {
     ...f,

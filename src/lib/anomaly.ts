@@ -379,8 +379,10 @@ export function classifyContext(
   if (ev.code === '00400' && wet) {
     return result('storm_associated', 'review', 'pH shifts during runoff are common but not always benign');
   }
-  if (dischargeRatio === null && precipMm24h === null) {
-    return result('unexplained', 'review', 'no flow or rain data to rule weather in or out');
+  if (dischargeRatio === null) {
+    return result('unexplained', 'review', precipMm24h === null ? 'no flow or rain data to rule weather in or out' : 'little rain fell nearby, but without a flow record a storm upstream cannot be ruled out');
   }
-  return result('unexplained', 'investigate', 'flow was steady and there was no significant rain: weather does not explain this');
+  return result('unexplained', 'investigate', precipMm24h === null
+    ? 'flow was steady, so a storm does not explain this; the rain record was unavailable'
+    : 'flow was steady and there was no significant rain: weather does not explain this');
 }

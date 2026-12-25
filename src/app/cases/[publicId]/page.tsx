@@ -51,7 +51,7 @@ export default async function CasePage({ params }: Props) {
           <dt>Opened</dt><dd>{day(c.openedAt)}, {c.trigger === 'citizen_report' ? 'after a letter' : c.trigger === 'sensor_anomaly' ? 'after an unusual reading' : 'after an alert from another water'}</dd>
           {c.place && <><dt>Place</dt><dd>{c.place}</dd></>}
           <dt>Asked again</dt><dd>{c.nudges === 0 ? 'not yet' : count(c.nudges, 'time')}{c.escalation > 0 && `, and taken ${count(c.escalation, 'office')} up`}</dd>
-          <dt>Drafted by</dt><dd>{c.engine === 'model' ? 'an AI model' : 'fixed rules, without a model'}</dd>
+          <dt>Looked into by</dt><dd>{c.engine === 'model' ? 'an AI model' : 'fixed rules, without a model'}</dd>
         </dl>
       </div>
 
@@ -64,6 +64,7 @@ export default async function CasePage({ params }: Props) {
       {c.findings && (
         <section aria-labelledby="findings" className="mt-20">
           <h2 id="findings" className="text-40">What the agent found</h2>
+          <p className="mb-5 mt-2 measure">Code puts these sentences together from the sources they link to. Anything an AI model writes about a case is published only after a guardian approves it.</p>
           <Findings f={c.findings} />
         </section>
       )}

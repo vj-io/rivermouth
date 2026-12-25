@@ -39,7 +39,7 @@ export const CONTEXT: Record<ContextLabel, { word: string; state: VitalState; me
   storm_explained: { word: 'Explained by a storm', state: 'normal', meaning: 'The river was high or it had rained. Noted, and nothing more.' },
   storm_associated: { word: 'Linked to the weather', state: 'watch', meaning: 'Wet weather can do this, but so can a sewer overflow after rain. Worth a look.' },
   possible_road_salt: { word: 'Possibly road salt', state: 'watch', meaning: 'A winter rise in dissolved salts with melt or rain. Worth a look.' },
-  unexplained: { word: 'Unexplained', state: 'unexplained', meaning: 'The flow was steady and there was no real rain. The agent investigates.' },
+  unexplained: { word: 'Unexplained', state: 'unexplained', meaning: 'Nothing in the flow or the rain on record explains it.' },
 };
 export const HEALTHY_EVENT = { word: 'Unusual, but healthy', state: 'normal' as VitalState, meaning: 'A change for this river, within what water life needs. Noted, and nothing more.' };
 

@@ -32,6 +32,7 @@ To stop guessing about the first two, we made the same edits to a clean copy of 
 ## What we learned from the live site
 
 - **Everyone looked like one visitor.** Two proxies stand between a visitor and the app, Cloudflare and Deployxa's own. Our limits on sign-in tries and lookups believed the last address in `X-Forwarded-For`, which here is Deployxa's internal proxy. One stranger with five wrong passcodes could have kept the guardian out for a quarter of an hour. The limiter now reads the header named in `CLIENT_ADDRESS_HEADER` (here `cf-connecting-ip`, which Cloudflare always overwrites).
+- **The old version does not leave at once.** Four minutes after a new version went live, a test letter was still answered in the old way. The previous container was still running and, sharing the database, still held the lease that lets one process at a time send mail. Minutes later the lease had a new owner, and the next letter was answered by the new version. We now wait and send a fresh letter before we call a release checked.
 - **Half a CPU is little.** The river page read about 8,000 sensor values for every view and took up to four seconds. Pages now share one reading from memory and renew it in the background.
 
 ## Settings on the server

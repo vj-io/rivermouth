@@ -96,6 +96,13 @@ export function nextAction(c: CaseTimeline, now: Date, policy: FollowupPolicy = 
     return { kind: 'guardian_review', reason: `the recipient sent a ${c.lastInboundKind} reply` };
   }
 
+  const daysSinceSent = (nowMs - sentMs) / DAY;
+
+  // The ledger badge is a fact about elapsed time; it does not wait on anything else.
+  if (!c.staleFlagged && daysSinceSent >= policy.staleFlagDays) {
+    return { kind: 'flag_stale', reason: `no substantive answer in ${policy.staleFlagDays} days` };
+  }
+
   // A human acknowledgment or referral buys quiet time. A machine auto-ack does not.
   if (heardSinceLastOutbound && (c.lastInboundKind === 'acknowledgment' || c.lastInboundKind === 'referral')) {
     const quietUntil = (lastInMs as number) + policy.ackGraceDays * DAY;
@@ -106,13 +113,6 @@ export function nextAction(c: CaseTimeline, now: Date, policy: FollowupPolicy = 
         nextCheckAt: new Date(quietUntil).toISOString(),
       };
     }
-  }
-
-  const daysSinceSent = (nowMs - sentMs) / DAY;
-
-  // The ledger badge is a fact about elapsed time; it does not wait on anything else.
-  if (!c.staleFlagged && daysSinceSent >= policy.staleFlagDays) {
-    return { kind: 'flag_stale', reason: `no substantive answer in ${policy.staleFlagDays} days` };
   }
 
   // Never send two outbound messages on the same case within a day.

@@ -83,7 +83,12 @@ before(async () => {
   await provisionInboxes();
   await db.query("insert into facilities (npdes_id, water_body, name) values ('OH0000000', 'cuyahoga', $1)", [FACILITY]);
 });
-beforeEach(async () => { await db.query('delete from llm_usage'); await setSetting('daily_llm_budget_usd', 5); });
+beforeEach(async () => {
+  await db.query('delete from llm_usage');
+  await setSetting('daily_llm_budget_usd', 5);
+  // Every test has the day's whole allowance of letters.
+  await db.query("update inbound_messages set accepted_at = accepted_at - interval '2 days' where accepted_at is not null");
+});
 after(async () => { useLlmClient(null); await closeDb(); });
 
 test('a letter read and answered by the model, with every request in the shape the API accepts', async () => {
@@ -126,7 +131,7 @@ test('a made-up source, a made-up reading and an accusation do not survive', asy
   assert.doesNotMatch(JSON.stringify([r.findings, out]), /evil\.example|900 FNU|Example Point/);
 });
 
-test('what a model wrote without a source stays off the public record, and only cited statements reach it', async () => {
+test('what a model wrote stays off the public record, and the desk keeps all of it', async () => {
   const secret = /John|Smith|Station Road|motor oil|jet black|scrapyard|eight fifteen|Harvard/;
   // A point the model worked out from the writer's words is the writer's words too.
   play({ triage: () => says({ ...TRIAGE, location: { ...TRIAGE.location, lat: 41.2631, lon: -81.5592 } }), findings: () => says({ ...FINDINGS,
@@ -140,12 +145,37 @@ test('what a model wrote without a source stays off the public record, and only 
   assert.doesNotMatch(record, secret);
   assert.doesNotMatch(record, /sour smell/);
   assert.deepEqual([c.title, c.location], ['Foam reported on the Cuyahoga River', null]);
-  assert.deepEqual(c.findings.what_the_sensors_show, FINDINGS.what_the_sensors_show, 'the cited statement stays, the two that repeat the letter go');
+  assert.ok(c.findings.what_the_sensors_show.length > 0 && c.findings.weather_context);
   assert.match(JSON.stringify(c.findings.what_we_do_not_know), /No water sample was taken/, 'the rules\' own words');
   // The desk still has all of it.
   assert.match(r.findings.headline, /John Smith/);
   assert.equal(r.triage.location.lat, 41.2631);
   assert.ok(complaint);
+});
+
+test('a link cannot vouch for a sentence: what a model says a source shows is for the guardian, and the public reads what code wrote from the data', async () => {
+  // Both statements cite a page the lookup did return, and neither is what that page says.
+  const claims = ['The river is safe for swimming today.', 'Alice reported brown water; flow at Independence was 918 ft³/s.'];
+  play({ findings: () => says({ ...FINDINGS, what_the_sensors_show: claims.map((statement) => ({ statement, source_url: GAUGE })), weather_context: { statement: 'A dry week kept the river clean.', source_url: RAIN } }) });
+  const { r } = await arrive({ subject: 'Brown water', body: 'Alice saw brown water pouring from a pipe near Station Road Bridge at 8:15 am today.' });
+  assert.equal(r.engine, 'model');
+  const [c] = await rows('select title, summary, findings from cases where id = $1', [r.case_id]);
+  const record = JSON.stringify([c, await rows('select summary, data from case_events where case_id = $1', [r.case_id])]);
+  assert.doesNotMatch(record, /safe for swimming|Alice|dry week/);
+  // Every statement on the case is the one the fixed rules make from the same data.
+  play({ findings: () => says('not findings') });
+  const same = await arrive({ subject: 'Brown water', body: 'Brown water pouring from a pipe near Station Road Bridge at 8:15 am today.' });
+  assert.equal(same.r.engine, 'rules');
+  for (const k of ['what_the_sensors_show', 'weather_context', 'public_record']) assert.deepEqual(c.findings[k], same.r.findings[k], k);
+  assert.ok(c.findings.what_the_sensors_show.length >= 2);
+});
+
+test('an address or a phone number inside a letter does not go to the model provider', async () => {
+  play();
+  const { r } = await arrive({ subject: 'Foam, call 216-555-0142', body: `${mails.report_outfall_foam.body}\n\nAlice <alice.smith@home.example>, +1 (216) 555-0143` });
+  assert.deepEqual([r.engine, asked.length > 4], ['model', true]);
+  assert.doesNotMatch(JSON.stringify(asked), /alice\.smith|home\.example|555/);
+  assert.match(r.body_text, /alice\.smith@home\.example/, 'the guardian\'s own copy keeps it');
 });
 
 test('an uncited reading, a listed name or part of one is refused before it can reach a draft', async () => {

@@ -6,6 +6,7 @@ import { closeDb, db, json } from '../../src/db/index.ts';
 import { exportLedger } from '../../src/lib/ledger.ts';
 import { setSetting } from '../../src/lib/settings.ts';
 import { budgetState } from '../../src/outbound/budget.ts';
+import { readDesk } from '../../src/server/read.ts';
 import { approveOutbound, contentHash, createOutbound, discardOutbound, dispatchNext, editOutbound, OutboundError } from '../../src/outbound/dispatch.ts';
 
 process.env.PGLITE_DIR = 'memory://';
@@ -112,6 +113,11 @@ test('text changed behind the guardian\'s back never leaves', async () => {
   await dispatchNext({ mail });
   assert.deepEqual([f.calls, (await row(o.id)).status], [0, 'failed']);
   assert.equal((await db.query("select 1 from desk_alerts where kind = 'send_failed' and ref_id = $1", [o.id])).length, 1);
+  const answer = await reply(await newInbound());
+  await db.query("update outbound_messages set body_text = 'tampered AI agent' where id = $1", [answer.id]);
+  await dispatchNext({ mail });
+  assert.equal(f.calls, 0);
+  assert.equal((await readDesk()).drafts.find((d) => d.id === answer.id)?.status, 'failed', 'an automatic answer that was stopped is on the desk too');
 });
 
 test('a recipient the registry does not name never leaves, even with a matching hash and an approval', async () => {
@@ -324,6 +330,32 @@ test('a permanent refusal is shown to the guardian and does not block the queue'
   await dispatchNext({ mail });
   f.fail = null;
   assert.deepEqual([(await row(a.id)).status, (await dispatchNext({ mail })).sent], ['failed', b.id]);
+  // Nobody would ever hear of it otherwise: the letter is marked answered. A guardian can send it again.
+  assert.equal((await readDesk()).drafts.find((d) => d.id === a.id)?.status, 'failed');
+  await approve(a.id);
+  assert.equal((await dispatchNext({ mail })).sent, a.id);
+});
+
+test('a follow-up waits while mail to the same river has not been read yet', async () => {
+  const { f, mail } = fakeMail();
+  const o = await complaint();
+  await approve(o.id);
+  await dispatchNext({ mail });
+  await db.query('update cases set auto_nudge = true where id = $1', [o.case.id]);
+  const n1 = await createOutbound({ waterBody: 'maumee', intent: { kind: 'nudge', river: 'maumee', previousRecipients: [SANDBOX] }, subject: 's', body: 'AI agent', caseId: o.case.id, nudgeNumber: 1, requiresApproval: false, idempotencyKey: 'n-wait' });
+  await db.query("update inbound_messages set status = 'answered'");
+  const { id } = await newInbound(SANDBOX, 'agent');
+  for (const status of ['received', 'triaged', 'investigated']) {
+    await db.query('update inbound_messages set status = $2 where id = $1', [id, status]);
+    assert.equal((await dispatchNext({ mail })).sent, null, status);
+  }
+  const writer = await reply(await newInbound());
+  assert.equal((await dispatchNext({ mail })).sent, writer.id, 'answers to people do not wait for it');
+  await db.query("update inbound_messages set water_body = 'cuyahoga' where id = $1", [id]);
+  await db.query("update inbound_messages set status = 'answered' where water_body = 'maumee'");
+  await newInbound(undefined, 'web');
+  assert.equal((await dispatchNext({ mail })).sent, n1.id, 'another river\'s mail and letters from the site hold nothing up');
+  assert.equal(f.calls, 3);
 });
 
 test('a follow-up goes only where an approved complaint went, and only while the case waits', async () => {

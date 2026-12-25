@@ -141,9 +141,7 @@ async function work(id: string, deps: Deps): Promise<void> {
       json(mail.attachments.map((a) => ({ id: a.id, filename: a.filename, content_type: a.contentType, size: a.size }))).replaceAll('\\u0000', ''),
       mail.receivedAt, mail.channel === 'agent' ? mail.agentVerified : null, mail.channel === 'email' && mail.senderProven === true]);
   const row = await load(id);
-  if (mail.withheld) return hold(row, 'withheld', 'The mail provider is holding a message back for screening.');
-
-  const doubt = await doubtful(mail, from);
+  const doubt: [code: string, summary: string] | null = mail.withheld ? ['withheld', 'The mail provider is holding a message back for screening.'] : await doubtful(mail, from);
   if (doubt) {
     // An answer could reach someone who never wrote, so a person hears of it and nobody else.
     if (triageByRules(letterText(row)).emergency) await urgent(row);
@@ -275,7 +273,7 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
     await appendOnce({ caseId: earlier.id, kind: 'note', actor: 'reporter', summary: 'The person who reported this wrote again with more details.', data: { message: r.id } });
   } else if (report && deservesCase(findings, triage) && !triage.injection_suspected) {
     const written = letterText(r);
-    // The uncited half of the public version is always the fixed rules' own text, so they look as well.
+    // The public version is always the fixed rules' own text, so they look as well.
     const rules = found === 'rules' ? findings
       : await findingsByRules({ body, triage, letter: written, asOf, photos: 0 }, new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), async () => {}));
     const c = await openCase({

@@ -429,6 +429,13 @@ test('a message the provider withholds is held, then read when it is released', 
   assert.equal((await rows('select status from inbound_messages where provider_message_id = $1', [id]))[0].status, 'answered');
 });
 
+test('danger in a message the provider withholds reaches the desk at once, and nobody is written to', async () => {
+  const { r, out } = await arrive(mails.emergency_fish_kill, { withheld: true });
+  assert.deepEqual([r.status, r.error, out.length, await alerts(r.id)], ['held', 'withheld', 0, ['emergency', 'held']]);
+  const calm = await arrive(mails.report_vague, { withheld: true });
+  assert.deepEqual(await alerts(calm.r.id), ['held']);
+});
+
 test('a letter that fails is retried by the sweep, three times at most, and then shown to a person', async () => {
   let broken = true;
   const mail = { ...localMail, fetchMessage: async (x: string) => { if (broken) throw new Error('provider down'); return localMail.fetchMessage(x); } };

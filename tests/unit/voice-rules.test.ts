@@ -133,6 +133,20 @@ test('what a live run got wrong stays fixed', async () => {
   assert.equal(text.match(/no gauge/g)?.length, 1);
 });
 
+test('a color rain does not make deserves a case; a brown river, or a red bridge, does not', async () => {
+  for (const body of ['The water below the Harvard Avenue bridge is bright orange, about 9 am today.', 'Orange water below the Harvard Avenue bridge this morning.', 'At 8 am the creek had turned milky by the Rockside Road bridge.', 'There is purple water at Fraser Park, 8 am.']) {
+    const { triage, findings } = await investigate({ subject: 's', body });
+    assert.deepEqual([triage.category, findings.recommended_action, findings.headline.startsWith('Strangely colored water')], ['pollution_report', 'open_case', true], body);
+    const text = replyByRules({ bodyName: 'the Cuyahoga River', hasGauge: true, subject: 's', triage, findings, caseId: null, drafted: false });
+    assert.match(text, /Iron/);
+    assert.doesNotMatch(text, /Brown water|on its own/);
+  }
+  for (const body of ['The water by the red bridge at Fraser Park is brown, 8 am.', 'The river is muddy near the orange barrels sign at Fraser Park, 8 am.', 'The river water is brown at Fraser Park, 8 am, not orange.']) {
+    const { findings } = await investigate({ subject: 's', body });
+    assert.doesNotMatch(findings.headline, /Strangely/, body);
+  }
+});
+
 test('no source answered: no case, no made-up readings, and the reply says so', async () => {
   const { triage, findings, box } = await investigate(mails.report_outfall_foam, noTools());
   assert.deepEqual([box.sources.size, findings.recommended_action, findings.what_the_sensors_show, findings.weather_context], [0, 'reply_only', [], null]);

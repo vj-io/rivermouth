@@ -92,6 +92,8 @@ test('robots, lists, loops and floods do not', () => {
   no({ from: 'no-reply@agency.example' });
   no({ from: 'MAILER-DAEMON@mx.example' });
   no({ from: 'notifications+abc@service.example' });
+  for (const robot of ['alerts@utility.example', 'alert@gauge.example', 'newsletter@paper.example', 'automated@city.example']) no({ from: robot });
+  for (const person of ['alerta@example.org', 'newsome@example.org', 'automat@example.org']) assert.equal(shouldAutoReply({ ...ok, from: person }).reply, true, person);
   no({ from: 'garbage' });
   no({ headers: { 'auto-submitted': 'auto-replied' } });
   no({ headers: { precedence: 'bulk' } });

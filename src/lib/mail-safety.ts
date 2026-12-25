@@ -132,7 +132,7 @@ export interface AutoReplyInput {
 
 export interface AutoReplyDecision { reply: boolean; reason: string }
 
-const ROBOT_LOCALPART = /^(no-?reply|do-?not-?reply|mailer-daemon|postmaster|bounces?|notifications?)([+.-].*)?$/i;
+const ROBOT_LOCALPART = /^(no-?reply|do-?not-?reply|mailer-daemon|postmaster|bounces?|notifications?|alerts?|newsletters?|automated)([+.-].*)?$/i;
 
 export function shouldAutoReply(i: AutoReplyInput): AutoReplyDecision {
   let from: string;

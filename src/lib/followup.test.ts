@@ -93,6 +93,14 @@ test('day 30 without an answer flags the public ledger exactly once', () => {
   assert.equal(nextAction({ ...c, staleFlagged: true }, day(31)).kind, 'none');
 });
 
+test('a late acknowledgment holds the letters back, but not the day-30 mark on the ledger', () => {
+  const c = { ...base, status: 'acknowledged' as const, nudgesSent: 2, lastOutboundAt: at(7), lastInboundAt: at(28), lastInboundKind: 'acknowledgment' as const };
+  assert.equal(nextAction(c, day(29.5)).kind, 'none');
+  assert.equal(nextAction(c, day(30)).kind, 'flag_stale');
+  assert.equal(nextAction({ ...c, staleFlagged: true }, day(31)).kind, 'none', 'still held');
+  assert.equal(nextAction({ ...c, lastInboundKind: 'substantive' }, day(30)).kind, 'guardian_review', 'an answer is an answer');
+});
+
 test('full unanswered timeline: nudge, nudge, escalate, escalate, flag', () => {
   let c: CaseTimeline = { ...base, autoNudge: true };
   const log: string[] = [];

@@ -11,8 +11,8 @@ const id = z.string().min(1).max(200);
 const eventSchema = z.object({ type: z.string(), data: z.unknown() });
 // The two payload styles a webhook can be registered with: ids only, or the whole message.
 const dataSchema = z.union([
-  z.object({ message_id: id, inbox_id: id }).transform((d) => ({ message: d.message_id, inbox: d.inbox_id, withheld: false })),
-  z.object({ message: z.object({ id, withheld: z.unknown().optional() }), inbox: z.object({ id }) }).transform((d) => ({ message: d.message.id, inbox: d.inbox.id, withheld: !!d.message.withheld })),
+  z.object({ message_id: id, inbox_id: id }).transform((d) => ({ message: d.message_id, inbox: d.inbox_id })),
+  z.object({ message: z.object({ id }), inbox: z.object({ id }) }).transform((d) => ({ message: d.message.id, inbox: d.inbox.id })),
 ]);
 
 /** `later` runs work after the response has gone out: the provider gives up on a slow answer and sends again. */
@@ -33,8 +33,7 @@ export async function receive(request: Request, later: (work: () => Promise<void
     logStep('webhook_unreadable', { type: event.data.type });
     return new Response(null, { status: 204 });
   }
-  const { message, inbox, withheld } = data.data;
-  if (withheld) return new Response(null, { status: 204 });
+  const { message, inbox } = data.data;
   // Stored before the answer: once the provider hears 204 it will not send this again.
   if (await noteArrival(message, inbox)) later(() => run(message, inbox).catch((e) => logStep('ingest_failed', { error: safeError(e) })));
   return new Response(null, { status: 204 });

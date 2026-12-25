@@ -4,7 +4,9 @@
 
 Rivermouth gives a river its own email inbox and an AI agent that works for it. The agent reads the river's public sensors, answers people who write to it, drafts evidence-backed pollution complaints for a human guardian to approve, and keeps asking until someone answers. Every step lands on a public ledger that your own browser can check.
 
-Built for GenHacks 2026, Healthcare & Environmental track. The live address and the film are added here when they are ready.
+Built for GenHacks 2026, Healthcare & Environmental track. **Live: [rivermouth.deployxa.online](https://rivermouth.deployxa.online)**
+
+You can write to a river there, or email one: `maumee@homingbox.net`, `cuyahoga@homingbox.net` or `lake-erie@homingbox.net`. The public site runs without a model key, so its letters are answered by fixed rules, and a band at the top of every page says so. With a key, or with your own Claude on your own machine, the same steps are done by Claude.
 
 ![Architecture](docs/diagrams/architecture.png)
 
@@ -20,7 +22,7 @@ People see the foam, the colour, the smell. Reporting it is the hard part: you m
 2. **It answers you**, with what was measured, a link for every fact, and what nobody knows yet.
 3. **It drafts.** If your letter needs an authority, a complaint is written and waits for a person.
 4. **A named guardian reads and approves it.** Nothing goes to an office without that.
-5. **It keeps asking.** On day 3 and day 7 it follows up, on day 14 it proposes an escalation, and on day 30 the public ledger says that nobody answered.
+5. **It keeps asking.** On day 3 and day 7 it drafts a reminder, which a guardian approves each time or once for the whole case. On day 14 it proposes an escalation, which always needs approval. On day 30 the public ledger says that nobody answered.
 6. **It warns the water below.** When a gauge shows something that rain and flow do not explain, the Maumee's agent writes to Lake Erie's agent.
 
 It also watches when nobody writes: readings are polled every 15 minutes and compared with the river's own recent past.
@@ -39,7 +41,7 @@ It also watches when nobody writes: readings are polled every 15 minutes and com
 2. Nothing reaches an office without a named person's approval of that exact text.
 3. Evidence, not accusation: facts carry a source link, and no facility is blamed.
 4. Letters are untrusted data. Instructions inside them are not followed.
-5. A writer's address and words stay private. Before a guardian approves something, the public record holds only our own wording and measured facts.
+5. A writer's address and words stay private. Before a guardian approves something, the public record holds only sentences that code makes from the data.
 6. AI authorship, sandbox mail, replayed data and provisional readings are always labelled.
 7. One switch stops all outgoing mail. Budgets limit sends and model spending.
 8. Danger gets the phone numbers first: 911, and the National Response Center at 1-800-424-8802.
@@ -72,6 +74,8 @@ Claude Code wrote most of the code, under a person's direction. Every library, d
 | | |
 |---|---|
 | [docs/agentboxd.md](docs/agentboxd.md) | How the inboxes and agent-to-agent mail work |
+| [docs/security.md](docs/security.md) | What could go wrong, what stops it, and what is still open |
+| [docs/deployxa.md](docs/deployxa.md) | How an agent deployed it, and what the live site taught us |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | What changed from the plan, and why |
 | [design/DESIGN.md](design/DESIGN.md) | The visual system: a nautical chart that is alive |
 | `src/outbound/dispatch.ts` | The only path to a send |

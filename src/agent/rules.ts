@@ -13,7 +13,7 @@ import { called, clip, gaugePlace, LINK, list, num, rainAmount, saidDate, saidTi
 /* ---- reading a letter ------------------------------------------------------------------------ */
 
 interface Sign {
-  id: 'fish' | 'spill' | 'sheen' | 'discharge' | 'sewage' | 'chemical' | 'dumping' | 'foam' | 'algae' | 'colour' | 'smell' | 'litter' | 'odd';
+  id: 'fish' | 'spill' | 'sheen' | 'discharge' | 'sewage' | 'chemical' | 'dumping' | 'foam' | 'algae' | 'stain' | 'colour' | 'smell' | 'litter' | 'odd';
   re: RegExp;
   /** starts a headline, and "the ..." continues a thank-you */
   title: string; said: string;
@@ -24,6 +24,8 @@ interface Sign {
 }
 const COLOUR = String.raw`(?:brown|green|orange|red|reddish|milky|white|black|gr[ea]y|murky|cloudy|muddy|yellow|purple|turquoise|discolou?red)`;
 const WATER = String.raw`(?:water|river|creek|lake|stream|surface)`;
+/** Colors that rain and soil do not give a river. */
+const STAIN = String.raw`(?:orange|red|reddish|milky|purple|turquoise)`;
 const FUEL = String.raw`(?:chemicals?|fuel|gas|gasoline|diesel|petrol|solvent|paint|chlorine|bleach|ammonia|detergent|soapy?|rotten eggs?)`;
 const SMELL = String.raw`(?:smell\w*|smelt|odou?rs?|stink\w*|stench|reek\w*|fumes)`;
 const SIGNS: Sign[] = [
@@ -36,6 +38,7 @@ const SIGNS: Sign[] = [
   { id: 'dumping', re: /\b(?:dump(?:ed|ing)|barrels?|drums)\b/i, title: 'Dumped waste', said: 'the dumped waste', strong: true, params: ['00095', '00060'] },
   { id: 'foam', re: /\b(?:foam|foamy|froth|frothy|suds)\b/i, title: 'Foam', said: 'the foam', params: ['00060', '63680', '00095'] },
   { id: 'algae', re: /\b(?:algae|algal|scum|pea soup|(?:green|like|spilled) paint)\b/i, title: 'Algae or scum', said: 'the algae', params: ['00300', '00010', '00400'] },
+  { id: 'stain', re: new RegExp(String.raw`\b${WATER}\b[^.?!]{0,60}\b(?:is|was|are|were|looks?|looked|turned|turning|ran|runs|running|went)(?: (?:a|very|quite|bright|dark|deep|light|pale|all|completely|strangely)){0,3} ${STAIN}\b(?! (?:flag|sign|light|bridge|boat|barrel|cone|buoy))|\b${STAIN}(?: \w+)? ${WATER}\b`, 'i'), title: 'Strangely colored water', said: 'the color of the water', strong: true, params: ['00095', '00400', '63680', '00060'] },
   { id: 'colour', re: new RegExp(String.raw`\b${WATER}\b[^.?!]{0,40}\b${COLOUR}\b|\b${COLOUR}\b[^.?!]{0,20}\b${WATER}\b`, 'i'), title: 'Discolored water', said: 'the color of the water', params: ['63680', '00060', '00065'] },
   { id: 'smell', re: new RegExp(String.raw`\b${SMELL}\b`, 'i'), title: 'An unusual smell', said: 'the smell', params: ['00300', '00010', '00060'] },
   { id: 'litter', re: /\b(?:trash|litter|garbage|debris|tires|plastic)\b/i, title: 'Litter', said: 'the litter', params: ['00060', '00065'] },
@@ -192,7 +195,7 @@ export function triageByRules(l: LetterText): Triage {
 const signsIn = (text: string): Sign[] => SIGNS.filter((s) => sees(text, s.re)).sort((a, b) => text.search(a.re) - text.search(b.re))
   // The general sign adds nothing next to the specific one.
   .filter((s, _i, all) => !(s.id === 'smell' && all.some((x) => x.id === 'chemical' || x.id === 'sewage')) && !(s.id === 'odd' && all.length > 1)
-    && !(s.id === 'colour' && all.some((x) => x.id === 'discharge')));
+    && !(s.id === 'colour' && all.some((x) => x.id === 'discharge' || x.id === 'stain')));
 
 /** "at the bridge" stays; "Station Road" becomes "near Station Road"; and nothing is "reported by" a park. */
 const placed = (d: string): string => (/^by\b/i.test(d) ? `near${d.slice(2)}` : /^(?:near|at|by|below|above|under|beneath|behind|off|along|beside|opposite|next to|downstream|upstream|just past|in|on)\b/i.test(d) ? d[0].toLowerCase() + d.slice(1) : `near ${d}`);
@@ -234,8 +237,9 @@ function explain(signs: Sign[], rain: Rain | null, flowUp: boolean, unexplained:
   if (has('foam')) out.push({ explanation: 'Natural foam: churning water whips up dissolved plant matter', kind: 'natural', support: 'Common on rivers, most of all after rain and below rough water' });
   if (has('sheen')) out.push({ explanation: 'A natural film made by iron bacteria, which breaks into flakes when poked', kind: 'natural', support: 'It looks much like fuel; fuel flows back together instead' });
   if (has('fish')) out.push({ explanation: 'Low oxygen or a sudden change in temperature', kind: 'natural', support: 'Both can kill fish without any pollution' });
+  if (has('stain')) out.push({ explanation: 'Iron seeping out of the ground, or a bloom of algae', kind: 'natural', support: 'Both can color water without anyone releasing anything' });
   if (has('algae')) out.push({ explanation: 'A bloom of algae fed by warmth and nutrients', kind: 'natural', support: 'Matches what was described; no sample was taken' });
-  if (has('discharge', 'chemical', 'sewage', 'sheen', 'dumping', 'litter')) out.push({ explanation: 'Something other than river water reaching the river at that spot', kind: 'human_activity', support: 'It fits what the writer described; nothing measured confirms or rules it out' });
+  if (has('discharge', 'chemical', 'sewage', 'sheen', 'dumping', 'litter', 'stain')) out.push({ explanation: 'Something other than river water reaching the river at that spot', kind: 'human_activity', support: 'It fits what the writer described; nothing measured confirms or rules it out' });
   if (unexplained) out.push({ explanation: 'A change in the water that the public data does not account for', kind: 'human_activity', support: clip(unexplained.reason, 200) });
   if (!out.length) out.push({ explanation: 'Ordinary change in the river from day to day', kind: 'natural', support: 'Nothing in the data points to a particular cause' });
   return out.slice(0, 4);
@@ -341,19 +345,19 @@ const titleOf = (signs: Sign[]): string =>
   list(signs.slice(0, 2).map((s, i) => (i ? s.title[0].toLowerCase() + s.title.slice(1) : s.title))) || 'Something unusual in the water';
 
 /**
- * What a case may show before a guardian has approved anything: our own wording, readings, and cited
- * statements that passed their checks. The writer's words, and whatever a model wrote without a source,
- * stay on the letter's own row. `rules` are the fixed rules' findings on the same matter.
+ * What a case may show before a guardian has approved anything: the fixed rules' findings on the same
+ * matter, in wording made by code from what the sources returned. A link cannot prove that a model read
+ * its page correctly, so whatever a model wrote, and the writer's own words, stay on the letter's row
+ * for the guardian. Of the model's work only how sure it is and what it recommends come along.
  */
 export function publicFindings(f: Findings, rules: Findings, letter: { body: WaterBodyConfig; triage: Triage } | null): Findings {
   // The letter only picks signs from our list. None of its words come along.
   const what = letter && titleOf(signsIn(letter.triage.observations.map((o) => o.what).join(' '))).replace(/ (?:on|in) the water/g, '');
   return {
+    ...rules,
     headline: what ? `${what} reported on ${called(letter.body)}` : rules.headline,
     what_was_reported: what ? `A member of the public wrote about ${what[0].toLowerCase()}${what.slice(1)}.` : rules.what_was_reported,
     photo_description: null,
-    what_the_sensors_show: f.what_the_sensors_show, weather_context: f.weather_context, public_record: f.public_record,
-    plausible_explanations: rules.plausible_explanations, what_we_do_not_know: rules.what_we_do_not_know,
     confidence: f.confidence, recommended_action: f.recommended_action,
   };
 }
@@ -387,7 +391,7 @@ export async function anomalyFindingsByRules(a: AnomalyRow, body: WaterBodyConfi
     weather_context: rain ? rainStatement(rain) : null,
     public_record: [],
     plausible_explanations: a.sensor_suspect ? [{ explanation: 'A fault in the sensor', kind: 'sensor', support: 'The readings fail the checks for a working sensor' }]
-      : a.context_label === 'unexplained' ? [{ explanation: 'A change in the water that rain and flow do not account for', kind: 'human_activity', support: 'Neither the rain record nor the flow at the gauge fits the change' }, { explanation: 'A fault in the sensor', kind: 'sensor', support: 'Possible with any single sensor, though this one passes its checks' }]
+      : a.context_label === 'unexplained' ? [{ explanation: 'A change in the water that rain and flow do not account for', kind: 'human_activity', support: rain ? 'Neither the rain record nor the flow at the gauge fits the change' : 'The flow at the gauge does not fit the change, and the rain record was unavailable' }, { explanation: 'A fault in the sensor', kind: 'sensor', support: 'Possible with any single sensor, though this one passes its checks' }]
         : [{ explanation: a.context_label === 'possible_road_salt' ? 'Road salt washing into the river' : 'Ordinary storm runoff', kind: 'weather', support: 'It fits the rain record or the flow at the gauge' }],
     confidence: open ? 'high' : 'low',
     recommended_action: open ? 'open_case' : 'reply_only',
@@ -411,6 +415,7 @@ const ADVICE: Partial<Record<Sign['id'], string>> = {
   sheen: 'A sheen can be fuel, or a natural film made by iron bacteria. Poke it with a stick: the natural kind breaks into flakes, and fuel flows back together.',
   fish: 'Fish can die from low oxygen or a sudden change in temperature as well as from pollution, so the number and the kinds of fish are useful to know.',
   algae: 'Some blooms make people and pets ill, and nobody can tell which by looking. Keep children and dogs out of water that looks like paint or pea soup.',
+  stain: 'Iron seeping out of the ground can turn water orange, and some blooms of algae turn it red or milky. Rain alone rarely does either, so this deserves a closer look.',
   sewage: 'Heavy rain can make older sewers overflow. Stay out of the water there, and wash your hands if you touched it.',
   chemical: 'Please do not go closer to find out what it is.',
 };
