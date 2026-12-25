@@ -7,7 +7,7 @@ export const NOT_ASSERTING = 'For context only. We are not asserting a source.';
 
 const BLAME = /\b(caused by|responsible for|(?:is|was|are|were|be) (?:the )?(?:likely |probable |probably )?(?:source|cause)s? of|source of the|discharged by|released by|dumped by|to blame|at fault|violat\w+ by|polluted by|traced to|(?:coming|came|comes) from)\b/gi;
 /** A company the model named itself is not in our list, so ordinary words for one count as well. */
-const SOME_COMPANY = /\b(?:facility|facilities|factory|refinery|treatment plant|power plant|the plant|the company|permit holder|the operator|steel mill|landfill)\b|\b[A-Z][\w&.-]+(?:\s[A-Z][\w&.-]+)*\s(?:Inc|LLC|Corp|Corporation|Company|Co|Ltd|Industries|WWTP)\b\.?/g;
+const SOME_COMPANY = /\b(?:facility|facilities|factory|refinery|treatment plant|power plant|the plant|the company|permit holder|the operator|steel mill|landfill)\b|\b[A-Z][\w&.-]{1,40}(?:\s[A-Z][\w&.-]{1,40}){0,5}\s(?:Inc|LLC|Corp|Corporation|Company|Co|Ltd|Industries|WWTP)\b\.?/g;
 const NEAR = 120;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
@@ -53,7 +53,7 @@ function fromLetter(statement: string, letter: string, known: string): boolean {
 }
 
 const UNIT = String.raw`\s?(?:FNU|mg\/L|°C|°F|ft³\/s|cfs|cubic feet|µS\/cm|uS\/cm|mm|inches|in\)|ft\b|feet|km\b|miles)`;
-const MEASURED = new RegExp(String.raw`(?<![\w.])(-?\d[\d,]*(?:\.\d+)?)(?=${UNIT})|\bpH (?:of |was |is |at )?(\d+(?:\.\d+)?)`, 'g');
+const MEASURED = new RegExp(String.raw`(?<![\w.]|\d,)(-?\d[\d,]*(?:\.\d+)?)(?=${UNIT})|\bpH (?:of |was |is |at )?(\d+(?:\.\d+)?)`, 'g');
 const ANY_NUMBER = /-?\d[\d,]*(?:\.\d+)?/g;
 const value = (s: string) => Number(s.replaceAll(',', ''));
 /** Measurements in the text that appear nowhere in the material it was written from (rounding is fine). */

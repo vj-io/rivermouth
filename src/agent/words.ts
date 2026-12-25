@@ -31,7 +31,8 @@ export function clip(s: string, max: number): string {
 export const gaugePlace = (name: string): string => name.match(/\b(?:at|near) (.+?)(?: [A-Z]{2})?$/)?.[1] ?? name;
 
 const TLD = 'com|org|net|gov|edu|io|info|co|us|example|app|dev|ly|me|xyz|ru|cn|biz|link|site|online|click|top|test|invalid';
-export const LINK = new RegExp(String.raw`(?:https?:\/\/|www\.)[^\s<>"')\]]+|\b(?:[a-z0-9-]+\.)+(?:${TLD})\b(?:\/[^\s<>"')\]]*)?`, 'gi');
+// Every repeat has a limit, so that no letter can keep the pattern busy.
+export const LINK = new RegExp(String.raw`(?:https?:\/\/|www\.)[^\s<>"')\]]+|\b(?:[a-z0-9-]{1,63}\.){1,8}(?:${TLD})\b(?:\/[^\s<>"')\]]*)?`, 'gi');
 const HOUSE = /\b\d{1,5}[A-Za-z]?\s+(?=(?:[A-Z][\w'’.]*\s+){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Ln|Lane|Dr|Drive|Ct|Court|Blvd|Way|Pl|Place)\b)/g;
 /** Someone else's words, safe to repeat in public: no links, addresses, phone numbers or house numbers. */
 export function tidy(s: string): string {

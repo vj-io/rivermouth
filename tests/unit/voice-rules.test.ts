@@ -6,7 +6,7 @@ import { blames, checkFindings, inventedNumbers, NOT_ASSERTING, textProblems, ty
 import { Toolbox } from '../../src/agent/facts.ts';
 import { answerByRules, complaintByRules, findingsByRules, languageOf, nudgeByRules, replyByRules, triageByRules } from '../../src/agent/rules.ts';
 import { tidy } from '../../src/agent/words.ts';
-import { redactPublic } from '../../src/lib/mail-safety.ts';
+import { bareAddress, redactPublic } from '../../src/lib/mail-safety.ts';
 import { bodyConfig } from '../../src/lib/registry-file.ts';
 import { complaintSchema, findingsSchema, nudgeSchema, recipientReplySchema, replySchema, triageSchema, type Findings } from '../../src/lib/schemas.ts';
 import { FACILITY, fixtureTools, GAUGE, noTools, PROBED_AT } from './voice-tools.ts';
@@ -182,6 +182,21 @@ test('phones and addresses are masked however they are written, and the evidence
   const evidence = ['On 2026-12-25 at 10:15 the flow was 1,130.5 ft³/s', '41.398712, -81.623451', 'USGS-04208000', 'permit OH0024651', 'from 733 to 1,130 ft³/s', '12/25/2026', '18.2 mm (0.72 in)', 'between 2026-12-22 and 2026-12-25',
     'Foam at the outfall. The dot on the map is wrong', 'at Independence on December 25', 'https://waterdata.usgs.gov/monitoring-location/USGS-04208000/', 'https://echo.epa.gov/detailed-facility-report?fid=OH0024651', 'CUY-2026-0001-0f3a9b7c2d1e4f56', '+3 °C', 'नदी का पानी साफ़ है, क्\u200dया आप देख सकते हैं'];
   for (const s of evidence) assert.equal(redactPublic(s), s);
+});
+
+test('no letter can keep the patterns busy: 20,000 characters of anything take under 50 ms', () => {
+  const work: Record<string, (s: string) => unknown> = {
+    redactPublic, tidy, bareAddress: (s) => { try { return bareAddress(s); } catch { return null; } }, triageByRules: (s) => triageByRules({ subject: 'x', body: s }), answerByRules, languageOf,
+    blames: (s) => blames(s, ['Example Point WWTP']), textProblems: (s) => textProblems(s, { kind: 'reply', links: new Set(), facilityNames: ['Example Point WWTP'], material: '', caseId: null, maxLength: 1600 }),
+  };
+  const seeds = ['a.', 'a', 'a-', 'ab-', '-1', '1,', '1 ', '1', '(1) ', '1.', '+1 ', 'a@', '@', 'a dot ', 'a at b dot ', '(at)', 'www.', 'a.com.', 'A&', 'Aa ', 'Aa. ', '12 Aa ', 'near The ', 'pipe ', 'oil spill ', 'he fell ', 'my kids ', 'smell ill ', 'in 1969 ', 'is the source of ', 'ref ', 'no ', '. ', '"', '\n', ' '];
+  for (const [name, f] of Object.entries(work)) for (const seed of seeds) {
+    const text = seed.repeat(20_000 / seed.length + 1).slice(0, 20_000);
+    // Processor time and the best of a few tries, because other programs share the machine.
+    let best = Infinity;
+    for (let i = 0; i < 5 && best >= 50; i++) { const t = process.cpuUsage(); f(text); const { user, system } = process.cpuUsage(t); best = Math.min(best, (user + system) / 1000); }
+    assert.ok(best < 50, `${name} on ${JSON.stringify(seed)}: ${best.toFixed(0)} ms`);
+  }
 });
 
 /* ---- the checks themselves ------------------------------------------------------------------- */
