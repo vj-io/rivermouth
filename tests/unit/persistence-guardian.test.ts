@@ -168,7 +168,8 @@ test('approval passes on the hash the guardian saw and their name, and says why 
     (e: Error & { status?: number }) => e.status === 409 && /the text changed/.test(e.message) && !e.message.includes('jane.doe'));
   for (const contentHash of ['', 'xyz', 'a'.repeat(63)]) assert.equal((await send('POST outbound/[id]/approve', { contentHash }, { id: o.id })).status, 400);
   delete process.env.GUARDIAN_NAME;
-  assert.equal((await send('POST outbound/[id]/approve', { contentHash: 'a'.repeat(64) }, { id: o.id })).status, 409, 'approval needs a named guardian');
+  const unnamed = await send('POST outbound/[id]/approve', { contentHash: 'a'.repeat(64) }, { id: o.id });
+  assert.deepEqual([unnamed.status, (await unnamed.json()).error], [409, 'guardian_unnamed'], 'approval needs a named guardian');
   process.env.GUARDIAN_NAME = 'Test Guardian';
 });
 
@@ -199,7 +200,8 @@ test('login: locked without a long passcode, refused when wrong, and a session w
   assert.match(out.headers.get('set-cookie')!, /Max-Age=0/);
 });
 
-test('login: five tries per client and thirty overall, even with the right passcode', async () => {
+test('login: five tries per client and thirty overall, even with the right passcode', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 900_000 }); // a window of its own that cannot end half-way
   process.env.GUARDIAN_PASSCODE = passcode;
   const tryFrom = async (ip: string, p = 'wrong passcode') => (await send('POST login', { passcode: p }, { cookie: null, ip })).status;
   for (let i = 0; i < 5; i++) assert.equal(await tryFrom('203.0.113.77'), 401);

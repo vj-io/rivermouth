@@ -1,4 +1,4 @@
-import { test, after } from 'node:test';
+import { test, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 process.env.PGLITE_DIR = 'memory://';
@@ -6,6 +6,8 @@ delete process.env.DATABASE_URL;
 const { closeDb, db } = await import('../../src/db/index.ts');
 const { limit } = await import('../../src/lib/rate-limit.ts');
 after(closeDb);
+// Windows start on the clock's quarter hours. A run that crossed one would see its counts begin again.
+mock.timers.enable({ apis: ['Date'], now: Date.now() });
 
 const from = (xff?: string) => new Request('http://x/', { headers: xff ? { 'x-forwarded-for': xff } : {} });
 const status = async (r: Promise<Response | null>) => (await r)?.status ?? 200;

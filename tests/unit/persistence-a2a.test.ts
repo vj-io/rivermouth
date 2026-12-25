@@ -173,6 +173,6 @@ test('the watch is only ever extended, by our own distances and not the numbers 
   assert.ok(Date.parse(first!) < Date.now() + 24 * HOUR);
   await handleAgentMessage('lake-erie', mail({ data: { ...p, started_at: new Date(Date.now() - 10 * HOUR).toISOString() } }));
   assert.equal(await lake(), first);
-  await handleAgentMessage('lake-erie', mail({ data: { ...p, type: 'all_clear' } }));
-  assert.equal(await lake(), first, 'what already passed the gauge is still on its way');
+  await handleAgentMessage('lake-erie', mail({ data: { ...p, type: 'all_clear', started_at: new Date().toISOString() } }));
+  assert.equal(await lake(), first, 'an all-clear neither ends the watch, as what passed the gauge is still on its way, nor extends it');
 });

@@ -61,6 +61,8 @@ test('nothing is done twice: known mail, provisioned inboxes, sensors read a min
   calls = [];
   await tick();
   assert.deepEqual(calls.filter((c) => /^(provision|ingest|poll|detect)/.test(c)), []);
+  await makeTicker(deps())();
+  assert.ok(!calls.includes('poll'), 'nor after a restart, when only the database remembers');
   await setSetting('last_sensor_poll_at', new Date(Date.now() - 16 * 60_000).toISOString());
   await makeTicker(deps())();
   assert.ok(calls.includes('poll'));
@@ -152,6 +154,22 @@ test('an investigation that fails is tried three times, a minute apart, then han
   for (let i = 0; i < 4; i++) { await db.query("update event_tasks set tried_at = tried_at - interval '2 minutes'"); await makeTicker(d)(); }
   assert.equal(tries, 3);
   assert.equal((await db.query("select 1 from desk_alerts where kind = 'failed'")).length, 1);
+});
+
+test('an all-clear never overtakes a warning that is still to be sent', async () => {
+  const id = await anomaly(randomUUID());
+  let given = [found(id, 'review'), found(id, 'review', 'closed')];
+  let down = true;
+  const tick = makeTicker(deps({
+    detect: async () => { const g = given; given = []; return g; },
+    sendDownstreamAlert: async (_id, type) => { calls.push(`try ${type}`); if (down) throw new Error('down'); },
+  }));
+  await tick(); await tick();
+  assert.deepEqual(calls.filter((c) => c.startsWith('try')), ['try upstream_anomaly']);
+  down = false;
+  await db.query("update event_tasks set tried_at = tried_at - interval '2 minutes'");
+  await tick();
+  assert.deepEqual(calls.filter((c) => c.startsWith('try')), ['try upstream_anomaly', 'try upstream_anomaly', 'try all_clear']);
 });
 
 test('an event found just before a crash is still acted on after the restart', async () => {
