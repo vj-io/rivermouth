@@ -45,7 +45,7 @@ export function LetterThread({ token, first, now }: { token: string; first: Lett
 
   // A letter that has only just gone in arrives here already read, so its steps appear in turn.
   const fresh = v.progress.length > 0 && Date.parse(first.receivedAt) > opened - 60_000;
-  const turn = (i: number) => (fresh ? { className: 'river-late', style: { animationDelay: `${0.25 + i * 0.22}s` } } : {});
+  const turn = (i: number, came: boolean) => (fresh && came ? { className: 'river-late', style: { animationDelay: `${0.25 + i * 0.22}s` } } : {});
   const [title, text] = headline(v);
   return (
     <>
@@ -64,7 +64,7 @@ export function LetterThread({ token, first, now }: { token: string; first: Lett
             <h2 id="steps" className="mb-4 text-21">What the agent did</h2>
             <ol className="border-l-3 border-river" aria-live="polite">
               {v.progress.map((p, i) => (
-                <li key={`${p.at}${i}`} className="relative pb-5 pl-6"><div {...turn(i)}>
+                <li key={`${p.at}${i}`} className="relative pb-5 pl-6"><div {...turn(i, i < first.progress.length)}>
                   <span aria-hidden="true" className="absolute -left-[0.6rem] top-1 size-4 rounded-full border-3 border-river bg-white" />
                   <p className="font-semibold">{p.step}</p>
                   {p.detail && <p className="text-15">{p.detail}</p>}
@@ -76,9 +76,9 @@ export function LetterThread({ token, first, now }: { token: string; first: Lett
           </section>
         </div>
         {v.reply ? (
-          <section aria-labelledby="reply">
+          <section aria-labelledby="reply" {...turn(first.progress.length, first.reply !== null)}>
             <h2 id="reply" className="mb-3 text-21">The answer, <Time t={v.reply.sentAt} /></h2>
-            <div {...turn(v.progress.length)}><LetterSheet river letter={{ from: `${v.to.name}, by its AI agent`, to: 'You', subject: v.reply.subject, body: v.reply.body }} note={`${wroteIt(v.reply.engine)}. Readings are provisional USGS data.`} /></div>
+            <LetterSheet river letter={{ from: `${v.to.name}, by its AI agent`, to: 'You', subject: v.reply.subject, body: v.reply.body }} note={`${wroteIt(v.reply.engine)}. Readings are provisional USGS data.`} />
             {v.caseId && <p className="mt-6 text-21 leading-snug">Your letter opened a case. <Link href={`/cases/${v.caseId}`}>Follow {v.caseId}</Link> to see whether anyone answers.</p>}
           </section>
         ) : (

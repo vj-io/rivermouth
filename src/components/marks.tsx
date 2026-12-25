@@ -26,9 +26,12 @@ function standing(v: Vital): { state: VitalState; word?: string } {
 export function Standing({ vitals }: { vitals: Vital[] }) {
   if (vitals.length === 1) return <State {...standing(vitals[0])} />;
   const all = vitals.map((v) => ({ v, ...standing(v) }));
-  const top = ORDER.map((s) => all.find((x) => x.state === s)).find(Boolean);
+  // Of the measures outside their range, those above it are named first.
+  const top = ORDER.map((s) => all.find((x) => x.state === s && x.word !== 'Below usual') ?? all.find((x) => x.state === s)).find(Boolean);
   if (!top) return <State state="unavailable" />;
-  return <State state={top.state} word={top.state === 'normal' || !top.word ? undefined : `${plainName(top.v.code, top.v.name)} ${top.word.toLowerCase()}`} />;
+  if (top.state === 'normal' || !top.word) return <State state={top.state} />;
+  const names = [...new Set(all.filter((x) => x.word === top.word).map((x) => plainName(x.v.code, x.v.name)))];
+  return <State state={top.state} word={`${names[0]}${names.slice(1).map((n) => ` and ${n === 'pH' ? n : n.toLowerCase()}`).join('')} ${top.word.toLowerCase()}`} />;
 }
 
 export const CONTEXT: Record<ContextLabel, { word: string; state: VitalState; meaning: string }> = {
