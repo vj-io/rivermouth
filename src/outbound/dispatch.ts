@@ -31,7 +31,7 @@ interface OutRow {
   id: string; case_id: string | null; water_body: string; intent: OutboundIntent; to_addresses: string[]; subject: string; body_text: string;
   in_reply_to: string | null; inbound_id: string | null; nudge_number: number | null; escalation_level: number | null;
   a2a_type: 'message' | 'task' | 'event' | null; a2a_data: unknown; status: OutboundStatus; content_sha256: string;
-  requires_approval: boolean; approved_by: string | null; approved_at: string | null; idempotency_key: string;
+  requires_approval: boolean; approved_by: string | null; approved_at: string | null; idempotency_key: string; maybe_sent: boolean; revision: number;
   inbound_from: string | null; inbound_channel: string | null; inbound_headers: Record<string, string> | null;
   auto_nudge: boolean | null; case_status: string | null;
 }
@@ -136,11 +136,15 @@ export async function editOutbound(id: string, change: { subject?: string; body?
   const subject = cleanSubject(change.subject ?? r.subject), body = await cleanBody(change.body ?? r.body_text, r.water_body);
   if (!subject || !body) throw new OutboundError('invalid', 'a message needs a subject and a body');
   const hash = contentHash(r.to_addresses, subject, body);
+  // The provider drops a second text under a key it has seen. New words after a try that may have arrived need a new key.
+  const second = r.maybe_sent && hash !== r.content_sha256;
   const [saved] = await db.query(
     `update outbound_messages set subject = $2, body_text = $3, content_sha256 = $4, status = 'awaiting_approval', requires_approval = true,
-       approved_by = null, approved_at = null, error = null
-     where id = $1 and status = any($5) and subject = $6 and body_text = $7 returning id`, [id, subject, body, hash, DRAFT_STATES, r.subject, r.body_text]);
+       approved_by = null, approved_at = null, error = null, revision = revision + $8, maybe_sent = maybe_sent and $8 = 0
+     where id = $1 and status = any($5) and subject = $6 and body_text = $7 and maybe_sent = $9 returning id`,
+    [id, subject, body, hash, DRAFT_STATES, r.subject, r.body_text, second ? 1 : 0, r.maybe_sent]);
   if (!saved) throw new OutboundError('changed', 'the message changed while it was being edited');
+  if (second) await deskAlert('send_failed', r.water_body, `The first version of the ${LABEL[r.intent]} may have arrived. If you approve the new one, the recipient may get both.`, { table: 'outbound_messages', id });
   if (r.case_id) await appendEvent({ caseId: r.case_id, kind: 'edited', actor: 'guardian', summary: `A guardian edited the ${LABEL[r.intent]}. It needs approval again.` });
   return { contentHash: hash };
 }
@@ -209,7 +213,8 @@ export async function dispatchNext(deps: { mail?: MailAdapter } = {}): Promise<{
   const no = await refusal(r);
   if (no) {
     await db.query(
-      `update outbound_messages set status = $2, error = $3, requires_approval = requires_approval or $2 = 'awaiting_approval', approved_by = null, approved_at = null
+      `update outbound_messages set status = $2, error = $3, requires_approval = requires_approval or $2 = 'awaiting_approval', approved_by = null, approved_at = null,
+         maybe_sent = maybe_sent or status = 'sending'
        where id = $1 and status = $4`, [r.id, no.status, no.reason, r.status]);
     if (no.status === 'failed') await deskAlert('send_failed', r.water_body, `A ${LABEL[r.intent]} was stopped: ${no.reason}.`, { table: 'outbound_messages', id: r.id });
     logStep('dispatch_refused', { outbound: r.id, reason: no.reason });
@@ -219,8 +224,9 @@ export async function dispatchNext(deps: { mail?: MailAdapter } = {}): Promise<{
   if (s.inFlight.has(r.id)) return { sent: null, reason: 'already being sent' };
   s.inFlight.add(r.id);
   try {
-    // The claim fails if anyone edited, discarded or claimed the row since it was checked.
-    const [claimed] = await db.query("update outbound_messages set status = 'sending' where id = $1 and status = $2 and content_sha256 = $3 returning id", [r.id, r.status, r.content_sha256]);
+    // The claim fails if anyone edited, discarded or claimed the row since it was checked. One that was
+    // already being sent had a try that nobody heard back from.
+    const [claimed] = await db.query("update outbound_messages set status = 'sending', maybe_sent = maybe_sent or status = 'sending' where id = $1 and status = $2 and content_sha256 = $3 returning id", [r.id, r.status, r.content_sha256]);
     if (!claimed) return { sent: null, reason: 'the message changed while it was being checked' };
     const delivery = isWeb(r) ? 'web' : mail.kind;
     const providerId = isWeb(r) ? null : await deliver(mail, r);
@@ -233,9 +239,12 @@ export async function dispatchNext(deps: { mail?: MailAdapter } = {}): Promise<{
     s.tries.set(r.id, tries);
     const reason = safeError(e);
     logStep('dispatch_failed', { outbound: r.id, tries, error: reason });
-    if ((e instanceof MailError && !e.retryable) || tries >= MAX_TRIES) {
+    // Only a plain refusal proves that this try did not arrive.
+    const refused = e instanceof MailError && !e.retryable;
+    const [row] = await db.query<{ maybe_sent: boolean }>('update outbound_messages set maybe_sent = maybe_sent or $2 where id = $1 returning maybe_sent', [r.id, !refused]);
+    if (refused || tries >= MAX_TRIES) {
       await db.query("update outbound_messages set status = 'failed', error = $2 where id = $1 and status = 'sending'", [r.id, reason]);
-      await deskAlert('send_failed', r.water_body, `A ${LABEL[r.intent]} could not be sent: ${reason}.`, { table: 'outbound_messages', id: r.id });
+      await deskAlert('send_failed', r.water_body, `A ${LABEL[r.intent]} could not be sent: ${reason}.${row.maybe_sent ? ' It may have arrived all the same.' : ''}`, { table: 'outbound_messages', id: r.id });
     } else {
       // It may or may not have gone out. The row stays in 'sending' and the same key is used again.
       s.quietUntil = Date.now() + ((e instanceof MailError && e.retryAfterSeconds) || 60) * 1000;
@@ -251,7 +260,8 @@ async function deliver(mail: MailAdapter, r: OutRow): Promise<string> {
     to: r.to_addresses, subject: r.subject, text: r.body_text,
     ...(r.a2a_type ? { type: r.a2a_type, data: r.a2a_data } : {}),
   };
-  const sent = r.in_reply_to ? await mail.reply(inboxId, r.in_reply_to, msg, r.idempotency_key) : await mail.send(inboxId, msg, r.idempotency_key);
+  const key = r.revision ? `${r.idempotency_key}#${r.revision}` : r.idempotency_key;
+  const sent = r.in_reply_to ? await mail.reply(inboxId, r.in_reply_to, msg, key) : await mail.send(inboxId, msg, key);
   return sent.id;
 }
 

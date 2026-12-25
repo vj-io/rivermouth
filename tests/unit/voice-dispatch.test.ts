@@ -30,6 +30,8 @@ function fakeMail(kind: MailAdapter['kind'] = 'local') {
 }
 const forgetSends = () => { delete (globalThis as { __rivermouthSends?: unknown }).__rivermouthSends; };
 
+const forgetTheWait = () => { const s = (globalThis as { __rivermouthSends?: { quietUntil: number } }).__rivermouthSends; if (s) s.quietUntil = 0; };
+
 async function newCase(auto = false) {
   const [c] = await db.query<{ id: string }>("insert into cases (public_id, water_body, title, trigger, status, auto_nudge) values ($1,'maumee','t','citizen_report','awaiting_approval',$2) returning id", [`MAU-2026-${String(++n).padStart(4, '0')}`, auto]);
   return { id: c.id, publicId: `MAU-2026-${String(n).padStart(4, '0')}` };
@@ -263,6 +265,42 @@ test('a crash after the ledger entry but before the row was marked does not reco
   assert.equal((await dispatchNext({ mail })).sent, o.id);
   assert.equal(f.delivered.size, 1);
   assert.equal((await exportLedger(o.case.publicId)).filter((e) => e.payload!.kind === 'sent').length, 1);
+});
+
+test('an edit after a try that may have arrived is a new message, and the desk is told', async () => {
+  const { f, mail } = fakeMail();
+  const o = await complaint();
+  await approve(o.id);
+  f.failAfter = () => new MailError('mail provider: 503 unavailable', true);
+  for (let k = 0; k < 5; k++) { forgetTheWait(); await dispatchNext({ mail }); }
+  f.failAfter = null;
+  assert.deepEqual([(await row(o.id)).status, f.delivered.size], ['failed', 1], 'it arrived, and we were never told');
+  const alert = async () => (await db.query<{ summary: string }>("select summary from desk_alerts where kind = 'send_failed' and ref_id = $1", [o.id]))[0]?.summary;
+  assert.match(await alert(), /may have arrived/);
+
+  await editOutbound(o.id, { body: 'Better words, by an AI agent.' });
+  assert.match(await alert(), /first version of the complaint may have arrived/);
+  await approve(o.id);
+  forgetSends();
+  assert.equal((await dispatchNext({ mail })).sent, o.id);
+  // Under the old key the provider would have answered with the first message and dropped this one.
+  assert.deepEqual([...f.delivered.values()].map((m) => /Better words/.test(m.text)), [false, true]);
+
+  // Approved again without a change, or refused outright, it keeps its key: the first is not sent twice.
+  for (const how of ['failAfter', 'fail'] as const) {
+    const p = await complaint();
+    await approve(p.id);
+    const before = f.delivered.size;
+    f[how] = () => (how === 'fail' ? new MailError('mail provider: 422 invalid', false) : new MailError('mail provider: 503 unavailable', true));
+    for (let k = 0; k < 5; k++) { forgetTheWait(); await dispatchNext({ mail }); }
+    f[how] = null;
+    assert.equal((await row(p.id)).status, 'failed');
+    await editOutbound(p.id, {});
+    await approve(p.id);
+    forgetSends();
+    assert.equal((await dispatchNext({ mail })).sent, p.id);
+    assert.equal(f.delivered.size - before, 1, how);
+  }
 });
 
 test('an edit that lands between the checks and the claim stops the send', async (t) => {
