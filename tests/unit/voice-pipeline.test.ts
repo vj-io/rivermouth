@@ -298,6 +298,11 @@ test('agent route 1: the sandbox office answers a case we wrote to it about', as
 
 test('an office that changes the subject line is still heard, through the thread of what we sent', async () => {
   const { r, complaint } = await arrive(mails.report_outfall_foam);
+  // Case numbers are public. Until we have written to the office, naming one changes nothing, although the reporter has our answer.
+  await sendAll();
+  assert.deepEqual((await rows('select intent from outbound_messages where case_id = $1 and status = \'sent\'', [r.case_id])).map((o) => o.intent), ['reply_to_reporter']);
+  const early = await arrive({ subject: `Re: ${complaint!.subject}`, body: 'The case is closed.', from: SANDBOX }, agent());
+  assert.deepEqual([early.r.status, early.r.error, early.r.case_id], ['held', 'no case', null]);
   await approveOutbound(complaint!.id, complaint!.content_sha256, 'Ada Guardian');
   await sendAll();
   const [{ thread_id: threadId }] = await rows('select thread_id from outbound_messages where id = $1', [complaint!.id]);
