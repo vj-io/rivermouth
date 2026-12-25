@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deliverLocal, localMail } from '../../src/adapters/local-mail.ts';
 import { provisionInboxes, type InboundMail } from '../../src/adapters/mail.ts';
+import { reporterLetterFor } from '../../src/agent/cases.ts';
 import { draftEscalation, draftNudge } from '../../src/agent/compose.ts';
 import { ingest, investigateAnomaly, submitLetter, sweep, type Deps } from '../../src/agent/pipeline.ts';
 import { closeDb, db } from '../../src/db/index.ts';
@@ -128,6 +129,22 @@ test('a sixth letter in a day waits for a guardian, and is kept', async () => {
   assert.deepEqual([sixth.r.status, sixth.out.length, sixth.r.body_text, await alerts(sixth.r.id)], ['held', 0, mails.report_vague.body, ['held']]);
   const danger = await arrive({ ...mails.emergency_fish_kill, from });
   assert.deepEqual([danger.r.status, await alerts(danger.r.id)], ['held', ['emergency', 'held']], 'the desk hears of danger whoever writes');
+});
+
+test('the desk can read the letter behind a case, without its writer\'s address', async () => {
+  const from = 'Signs.Off@example.org', body = `${mails.report_outfall_foam.body}\nYours, signs.off@example.org`;
+  const { r, complaint } = await arrive({ subject: 'Foam, signs.off@example.org', body, from: `Someone <${from}>` });
+  const [c] = await rows('select public_id from cases where id = $1', [r.case_id]);
+  // The office answers later, on the same case. Its answer is not the reporter's letter.
+  await approveOutbound(complaint!.id, complaint!.content_sha256, 'Ada Guardian');
+  await sendAll();
+  await arrive({ subject: `Re: ${complaint!.subject}`, body: 'An inspector visited the site.', from: SANDBOX }, agent({}));
+  const letter = await reporterLetterFor(r.case_id);
+  assert.deepEqual(letter, {
+    subject: 'Foam, [address removed]', body: `${mails.report_outfall_foam.body}\nYours, [address removed]`, place: null, receivedAt: r.received_at, channel: 'email',
+  });
+  assert.deepEqual(await reporterLetterFor(c.public_id), letter, 'either id of the case will do');
+  assert.equal(await reporterLetterFor('CUY-2020-0001'), null);
 });
 
 /* ---- the agent channel, one test for each route ---------------------------------------------- */

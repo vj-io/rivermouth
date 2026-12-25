@@ -57,3 +57,17 @@ export async function openCase(c: NewCase): Promise<{ id: string; publicId: stri
   await appendOnce({ caseId: made.id, kind: 'evidence_added', actor: 'agent', data: { findings: c.findings }, summary: c.findings.headline });
   return made;
 }
+
+/** The letter that opened a case, for the guardian's eyes only: never a page, a ledger entry or a log. Takes either id of the case. */
+export async function reporterLetterFor(caseId: string): Promise<{ subject: string; body: string; place: string | null; receivedAt: string; channel: string } | null> {
+  const [r] = await db.query<{ from_address: string; subject: string | null; body_text: string | null; place: string | null; received_at: string; channel: string }>(
+    // An office's answer is filed under the case as well, so only a case that a letter opened has one, and it is the first.
+    `select i.from_address, i.subject, i.body_text, i.received_at, i.channel, case when i.channel = 'web' then i.headers->>'place' end as place
+     from cases c join inbound_messages i on i.case_id = c.id
+     where (c.id::text = $1 or c.public_id = $1) and c.trigger = 'citizen_report' order by i.created_at limit 1`, [caseId]);
+  if (!r) return null;
+  // People sign with their address. The guardian has no use for it: the reply goes out without anyone typing it.
+  const own = new RegExp(r.from_address.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`), 'gi');
+  const words = (s: string | null) => (s ?? '').replace(own, '[address removed]');
+  return { subject: words(r.subject), body: words(r.body_text), place: r.place, receivedAt: r.received_at, channel: r.channel };
+}
