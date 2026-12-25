@@ -126,6 +126,8 @@ test('a sixth letter in a day waits for a guardian, and is kept', async () => {
   for (let i = 0; i < 5; i++) { assert.equal((await arrive({ ...mails.report_vague, from })).r.status, 'answered', `letter ${i + 1}`); await sendAll(); }
   const sixth = await arrive({ ...mails.report_vague, from });
   assert.deepEqual([sixth.r.status, sixth.out.length, sixth.r.body_text, await alerts(sixth.r.id)], ['held', 0, mails.report_vague.body, ['held']]);
+  const danger = await arrive({ ...mails.emergency_fish_kill, from });
+  assert.deepEqual([danger.r.status, await alerts(danger.r.id)], ['held', ['emergency', 'held']], 'the desk hears of danger whoever writes');
 });
 
 /* ---- the agent channel, one test for each route ---------------------------------------------- */
@@ -158,7 +160,7 @@ test('agent route 1: the sandbox office answers a case we wrote to it about', as
   assert.equal(got.length, 3);
   assert.equal((got[0].payload!.data as Row).reference_number, 'SBX-2026-0001');
   assert.equal((got[1].payload!.data as Row).letter.sandbox, true);
-  assert.doesNotMatch(JSON.stringify(got), /pat@|agency\.example|555-0134/);
+  assert.doesNotMatch(JSON.stringify(got), /@|agency\.example|555-0134/);
 });
 
 test('agent route 1 needs a verified sender, and the From header does not count', async () => {
@@ -289,6 +291,27 @@ test('an unexplained anomaly opens one case with a draft; a storm does not', asy
   assert.deepEqual(c, { trigger: 'sensor_anomaly', status: 'awaiting_approval', reporter_hash: null });
   assert.equal((await rows("select 1 from outbound_messages where case_id = $1 and intent = 'complaint'", [caseId])).length, 1);
   assert.equal((await investigateAnomaly(await add('storm_explained'), deps)).caseId, null);
+});
+
+test('a case made from a replay says so in every place it can be read', async () => {
+  const [{ id }] = await rows(
+    `insert into anomalies (water_body, site, param, direction, started_at, peak_at, peak_value, peak_z, baseline_median, baseline_scale, context_label, source)
+     values ('cuyahoga', 'USGS-04208000', '00060', 'high', '2024-06-03T04:00:00Z', '2024-06-03T09:00:00Z', 4000, 9, 860, 40, 'unexplained', 'replay') returning id`);
+  const { caseId } = await investigateAnomaly(id, deps);
+  const [c] = await rows('select public_id, title from cases where id = $1', [caseId]);
+  const [o] = await rows("select * from outbound_messages where case_id = $1 and intent = 'complaint'", [caseId]);
+  assert.match(c.title, /^Replay of archived data: /);
+  assert.match(o.subject, /^\[Rivermouth CUY-\d{4}-\d{4}\] \[REPLAY\] Request to investigate: (?!Replay)/);
+  assert.match(o.body_text, /^REPLAY OF ARCHIVED DATA\.[\s\S]*on June 3, 2024/, 'with the year, so it does not read as news');
+  const entries = (await exportLedger(c.public_id)).map((e) => e.payload!);
+  assert.ok(entries.slice(0, 2).every((e) => /^Replay of archived data/.test(e.summary)));
+  await approveOutbound(o.id, o.content_sha256, 'Ada Guardian');
+  await sendAll();
+  const nudge = await draftNudge(caseId!, 1, 2, true), escalation = await draftEscalation(caseId!, 1);
+  for (const x of [nudge, escalation]) {
+    const [m] = await rows('select subject, body_text from outbound_messages where id = $1', [x.outboundId]);
+    assert.ok(/\[REPLAY\]/.test(m.subject) && m.body_text.startsWith('REPLAY OF ARCHIVED DATA.'));
+  }
 });
 
 test('follow-ups go to the same office in the same thread; an escalation always waits', async () => {

@@ -27,7 +27,7 @@ const coarse = (v: number | null): number | null => (v == null ? null : Math.rou
 
 export interface NewCase {
   slug: string; findings: Findings; engine: Engine;
-  from: { inboundId: string; address: string; triage: Triage } | { anomalyId: string };
+  from: { inboundId: string; address: string; triage: Triage } | { anomalyId: string; replayed: boolean };
 }
 /** One case per letter or anomaly, whatever is retried. Numbers follow on without gaps or repeats. */
 export async function openCase(c: NewCase): Promise<{ id: string; publicId: string }> {
@@ -51,9 +51,9 @@ export async function openCase(c: NewCase): Promise<{ id: string; publicId: stri
     await t.query(`update ${table} set case_id = $2 where id = $1`, [ref, row.id]);
     return { id: row.id, publicId };
   });
-  const trigger = citizen ? 'citizen_report' : 'sensor_anomaly';
+  const trigger = citizen ? 'citizen_report' : 'sensor_anomaly', replayed = 'replayed' in c.from && c.from.replayed;
   await appendOnce({ caseId: made.id, kind: 'opened', actor: 'agent', data: { trigger },
-    summary: citizen ? 'Opened after a letter from a member of the public.' : 'Opened after the gauge recorded something the rain and the flow do not account for.' });
+    summary: citizen ? 'Opened after a letter from a member of the public.' : `${replayed ? 'Replay of archived data. ' : ''}Opened after the gauge recorded something the rain and the flow do not account for.` });
   await appendOnce({ caseId: made.id, kind: 'evidence_added', actor: 'agent', data: { findings: c.findings }, summary: c.findings.headline });
   return made;
 }

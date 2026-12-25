@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ingest, noteArrival } from '../../../../agent/pipeline.ts';
 import { verifyMailroomSignature } from '../../../../lib/mail-safety.ts';
 import { logStep, safeError } from '../../../../outbound/desk.ts';
-import { readBody } from '../../read-body.ts';
+import { readBody } from '../../letters/read-body.ts';
 
 // Each message can be announced up to three times. `released` is the one that follows a hold.
 const ARRIVALS = ['message.received', 'message.enriched', 'message.released'];

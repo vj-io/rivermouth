@@ -18,8 +18,9 @@ import { appendOnce, openCase } from './cases.ts';
 import { citedLinks } from './checks.ts';
 import { composeReply, draftComplaint } from './compose.ts';
 import { Toolbox } from './facts.ts';
-import { investigateEvent, investigateLetter, readAnswer, triageLetter } from './steps.ts';
-import { called, publicBase, tidy } from './words.ts';
+import { triageByRules } from './rules.ts';
+import { investigateEvent, investigateLetter, letterText, readAnswer, triageLetter } from './steps.ts';
+import { called, clip, publicBase, tidy } from './words.ts';
 
 /** What the pipeline reaches out to. Tests hand in their own. */
 export interface Deps { mail?: MailAdapter; tools?: typeof sensorTools; onAgentMessage?: typeof handleAgentMessage }
@@ -157,6 +158,8 @@ async function work(id: string, deps: Deps): Promise<void> {
 /** The bare address, or a marker that no reply can be sent to. */
 function addressOf(from: string): string { try { return bareAddress(from); } catch { return 'unknown sender'; } }
 
+const urgent = (r: InboundRow) => deskAlert('emergency', r.water_body, 'A letter describes something urgent. Read it now.', { table: 'inbound_messages', id: r.id });
+
 /* ---- letters from people ---------------------------------------------------------------------- */
 
 const READ_AS: Record<Triage['category'], string> = {
@@ -171,7 +174,10 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
 
   // Robots are not answered. People past the daily limit wait for a guardian, with nothing lost.
   const may = await autoReplyCheck({ from: r.from_address, headers: r.channel === 'web' ? {} : r.headers, channel: r.channel });
-  if (may.overLimit) return hold(r, 'limit', `A letter waits for a guardian: ${may.reason}.`);
+  if (may.overLimit) {
+    if (triageByRules(letterText(r)).emergency) await urgent(r);
+    return hold(r, 'limit', `A letter waits for a guardian: ${may.reason}.`);
+  }
   if (!may.reply) return finish(r.id, 'ignored', null, may.reason);
 
   let triage = r.triage, triageEngine = r.engine ?? 'rules';
@@ -181,11 +187,12 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
     await step(r.id, 'Read the letter', triage.emergency ? 'It describes something urgent. The human guardians have been alerted.' : READ_AS[triage.category]);
   }
   if (triage.injection_suspected) await deskAlert('injection', r.water_body, 'A letter tried to give the agent orders. None were followed.', { table: 'inbound_messages', id: r.id });
-  if (triage.emergency) await deskAlert('emergency', r.water_body, 'A letter describes something urgent. Read it now.', { table: 'inbound_messages', id: r.id });
+  if (triage.emergency) await urgent(r);
 
+  let emergency = triage.emergency;
   const answer = async (findings: Findings | null, found: Engine, publicId: string | null, drafted: boolean) => {
     const text = await composeReply({
-      slug: r.water_body, bodyName: called(body), hasGauge: !!body.site, triage, findings, caseId: publicId, drafted, subject: r.subject ?? '', channel: r.channel,
+      slug: r.water_body, bodyName: called(body), hasGauge: !!body.site, triage: { ...triage, emergency }, findings, caseId: publicId, drafted, subject: r.subject ?? '', channel: r.channel,
     });
     await createOutbound({
       waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, subject: text.subject, body: text.body, inboundId: r.id,
@@ -215,6 +222,12 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
     const box = new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), (what, detail) => step(r.id, what, detail));
     ({ value: findings, engine: found } = await investigateLetter({ row: r, body, triage, asOf, box, mail: deps.mail ?? await getMail() }));
     await db.query("update inbound_messages set findings = $2::jsonb, engine = $3, status = 'investigated' where id = $1", [r.id, json(findings), found]);
+  }
+
+  // The investigation can see a danger the first reading missed. The phone line and the alert follow from either.
+  if (findings.recommended_action === 'emergency_referral' && !triage.emergency) {
+    emergency = true;
+    await urgent(r);
   }
 
   const report = triage.category === 'pollution_report';
@@ -269,6 +282,9 @@ function toolsFor(deps: Deps, ctx: Parameters<typeof sensorTools>[0]): SensorToo
 
 /* ---- answers from the office we wrote to ------------------------------------------------------- */
 
+/** The public ledger carries no @ at all, not even in a masked address. */
+const noAddress = (s: string): string => redactPublic(s).replaceAll('@', ' at ');
+
 async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
   const publicId = r.subject?.match(/\b[A-Z]{3}-\d{4}-\d{4}\b/)?.[0] ?? null;
   const [c] = await db.query<{ id: string }>(
@@ -291,7 +307,7 @@ async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
   await appendOnce({
     caseId: c.id, kind: 'reply_received', actor: 'recipient', summary: a.summary,
     data: {
-      letter: { from: sandboxRegulator.name, to: bodyConfig(r.water_body)!.name, subject: redactPublic(r.subject ?? ''), body: redactPublic(clean(mail.text)), sandbox: true },
+      letter: { from: sandboxRegulator.name, to: bodyConfig(r.water_body)!.name, subject: noAddress(r.subject ?? ''), body: noAddress(clean(mail.text)), sandbox: true },
       kind: a.kind, reference_number: a.reference_number, message: r.id,
     },
   });
@@ -316,8 +332,14 @@ export async function investigateAnomaly(anomalyId: string, deps: Deps = {}): Pr
     const asOf = a.source === 'replay' ? new Date(replay?.cursor ?? a.peak_at) : realNow();
     const box = new Toolbox(toolsFor(deps, { slug: a.water_body, source: a.source, asOf }), async () => {});
     const { value: findings, engine } = await investigateEvent({ anomaly: a, body, asOf, box });
-    if (findings.recommended_action !== 'open_case') return { caseId: null };
-    id = (await openCase({ slug: a.water_body, findings, engine, from: { anomalyId } })).id;
+    if (findings.recommended_action === 'reply_only') return { caseId: null };
+    const replayed = a.source === 'replay';
+    if (replayed) {
+      // Said by code, so that no writer can leave it out.
+      findings.headline = clip(`Replay of archived data: ${findings.headline}`, 140);
+      findings.what_was_reported = clip(`This is a replay of archived USGS data, not something happening now. ${findings.what_was_reported}`, 400);
+    }
+    id = (await openCase({ slug: a.water_body, findings, engine, from: { anomalyId, replayed } })).id;
   }
   await complain(id, body);
   return { caseId: id };

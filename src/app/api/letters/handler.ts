@@ -5,7 +5,7 @@ import { db } from '../../../db/index.ts';
 import { bodyConfig } from '../../../lib/registry-file.ts';
 import type { LetterView } from '../../../lib/types.ts';
 import { logStep, safeError } from '../../../outbound/desk.ts';
-import { readBody } from '../read-body.ts';
+import { readBody } from './read-body.ts';
 
 const letterSchema = z.object({
   to: z.string().refine((s) => !!bodyConfig(s), 'no such water body'),

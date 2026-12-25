@@ -16,6 +16,7 @@ import { closeDb, db } from '../../src/db/index.ts';
 import { costUsd, useLlmClient } from '../../src/lib/llm.ts';
 import type { Triage } from '../../src/lib/schemas.ts';
 import { setSetting } from '../../src/lib/settings.ts';
+import { approveOutbound, dispatchNext } from '../../src/outbound/dispatch.ts';
 import { FACILITY, fixtureTools, GAUGE, PERMITS, RAIN } from './voice-tools.ts';
 
 process.env.PGLITE_DIR = 'memory://';
@@ -181,6 +182,30 @@ test('refusals, cut-off answers, wrong shapes and provider errors all end in an 
     const { r, reply, complaint } = await arrive();
     assert.deepEqual([times('triage'), r.status, r.engine, reply?.engine, complaint?.engine], [tries, 'answered', 'rules', 'rules', 'rules'], name);
   }
+});
+
+test('danger that only the investigation notices still puts the phone first and alerts the desk', async () => {
+  play({ findings: () => says({ ...FINDINGS, recommended_action: 'emergency_referral' }) });
+  const { r, reply } = await arrive();
+  assert.equal(r.triage.emergency, false, 'the first reading missed it');
+  assert.match(reply!.body_text, /^If you are looking at an active spill.*911/);
+  assert.equal((await rows("select 1 from desk_alerts where kind = 'emergency' and ref_id = $1", [r.id])).length, 1);
+});
+
+test('an office\'s answer read by the model: public words cleaned, and no address on the ledger', async () => {
+  play();
+  const { r, complaint } = await arrive();
+  await approveOutbound(complaint!.id, complaint!.content_sha256, 'Ada Guardian');
+  for (let i = 0; i < 60 && await dispatchNext(); i++) await db.query("update outbound_messages set sent_at = sent_at - interval '2 minutes' where sent_at is not null");
+  play({ answer: () => says({ kind: 'substantive', summary: 'An inspector took a sample. Ask pat@agency.example.', reference_number: 'SBX-7', promised_by: null, referred_to: 'Write to boss@agency.example', requests: [] }) });
+  const id = await deliverLocal({ to: 'cuyahoga@inbox.invalid', from: 'regulator-sandbox@inbox.invalid', subject: `Re: ${complaint!.subject}`, text: 'Ref SBX-7: we sampled the outfall.' });
+  await ingest(id, 'local:cuyahoga', { tools: fixtureTools(), mail: { ...localMail, fetchMessage: async (x) => ({ ...await localMail.fetchMessage(x), channel: 'agent', agentVerified: true }) } });
+  assert.deepEqual(asked.map((a) => [a.kind, a.params.model]), [['answer', 'claude-haiku-5-5']]);
+  assert.deepEqual(await rows('select status, last_inbound_kind from cases where id = $1', [r.case_id]), [{ status: 'responded', last_inbound_kind: 'substantive' }]);
+  const [e] = await rows("select summary, data from case_events where case_id = $1 and kind = 'reply_received'", [r.case_id]);
+  assert.equal(e.data.reference_number, 'SBX-7');
+  assert.doesNotMatch(JSON.stringify(e), /@/);
+  assert.equal((await rows('select 1 from outbound_messages where to_addresses::text ilike $1', ['%agency.example%'])).length, 0, 'an office cannot name a new recipient');
 });
 
 test('eight lookups at most, whatever the model wants', async () => {

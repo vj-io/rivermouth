@@ -5,8 +5,11 @@ import { redactPublic } from '../lib/mail-safety.ts';
 const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric' });
 const dayYear = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' });
-/** "10:15 AM EST on December 25" */
-export const saidTime = (t: string | Date): string => `${clock.format(new Date(t)).replace(/\s/g, ' ')} on ${day.format(new Date(t))}`;
+/** "10:15 AM EST on December 25", and with the year when it is not this one: archived data must not read as news. */
+export const saidTime = (t: string | Date): string => {
+  const at = new Date(t), old = at.getUTCFullYear() !== new Date().getUTCFullYear();
+  return `${clock.format(at).replace(/\s/g, ' ')} on ${(old ? dayYear : day).format(at)}`;
+};
 export const saidDate = (t: string | Date): string => dayYear.format(new Date(t));
 
 export const num = (v: number): string => v.toLocaleString('en-US', { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 });

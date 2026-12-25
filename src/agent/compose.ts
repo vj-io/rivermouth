@@ -17,6 +17,8 @@ import { called, caseUrl, clip, saidTime, sourceLabel, tidy } from './words.ts';
 const guardian = (): string | null => process.env.GUARDIAN_NAME?.trim() || null;
 const SANDBOX_LINE = 'This is a demonstration project: complaints go to a sandbox inbox that we own, not to a real agency.';
 
+const REPLAY_LINE = 'REPLAY OF ARCHIVED DATA. This letter was made for a demonstration from USGS readings recorded on the dates below. Nothing in it is happening now.';
+
 /* ---- the reply to the person who wrote -------------------------------------------------------- */
 
 /** Names no reply may contain, and no complaint outside its public-record section. */
@@ -70,10 +72,13 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
 interface CaseFile {
   id: string; public_id: string; water_body: string; title: string; trigger: string; status: string; findings: Findings;
   opened_at: string; sent_at: string | null; nudges_sent: number; received_at: string | null;
+  /** made from a replay of archived data */
+  replayed: boolean;
 }
 async function readCase(caseId: string): Promise<{ c: CaseFile; body: WaterBodyConfig }> {
   const [c] = await db.query<CaseFile>(
-    `select c.*, (select min(received_at) from inbound_messages i where i.case_id = c.id) as received_at from cases c where c.id = $1`, [caseId]);
+    `select c.*, (select min(received_at) from inbound_messages i where i.case_id = c.id) as received_at,
+       exists (select 1 from anomalies a where a.id = c.anomaly_id and a.source = 'replay') as replayed from cases c where c.id = $1`, [caseId]);
   if (!c) throw new Error('no such case');
   return { c, body: (await getBody(c.water_body))! };
 }
@@ -124,6 +129,7 @@ export async function draftComplaint(caseId: string): Promise<{ outboundId: stri
     const [seal] = await db.query<{ hash: string }>('select hash from case_events where case_id = $1 order by seq desc limit 1', [c.id]);
     const links = citedLinks(c.findings);
     const full = [
+      c.replayed ? REPLAY_LINE : null,
       text.body,
       links.length ? `Sources\n${links.map((u, n) => `${n + 1}. ${sourceLabel(u)}: ${u}`).join('\n')}` : null,
       `Case page: ${caseUrl(c.public_id)}`,
@@ -131,7 +137,7 @@ export async function draftComplaint(caseId: string): Promise<{ outboundId: stri
       seal ? `Ledger seal: ${c.public_id}-${seal.hash.slice(0, 16)}` : null,
     ].filter(Boolean).join('\n\n');
     outboundId = (await createOutbound({
-      waterBody: c.water_body, intent: { kind: 'complaint', river: c.water_body }, subject: `[Rivermouth ${c.public_id}] Request to investigate: ${text.headline}`, body: full,
+      waterBody: c.water_body, intent: { kind: 'complaint', river: c.water_body }, subject: `[Rivermouth ${c.public_id}] ${c.replayed ? '[REPLAY] ' : ''}Request to investigate: ${text.headline.replace(/^Replay of archived data: /, '')}`, body: full,
       caseId: c.id, engine, requiresApproval: true, idempotencyKey: key,
     })).id;
   }
@@ -159,7 +165,7 @@ export async function draftNudge(caseId: string, number: number, total: number, 
   const text = nudgeByRules({ publicId: c.public_id, sentAt: c.sent_at!, headline: c.title, number, total });
   const { id } = await createOutbound({
     waterBody: c.water_body, intent: { kind: 'nudge', river: c.water_body, previousRecipients: t.to }, subject: `Re: ${t.subject.replace(/^(?:re:\s*)+/i, '')}`,
-    body: `${text}\n\nCase page: ${caseUrl(c.public_id)}\n\n${followUpFooter(body, requiresApproval)}`,
+    body: `${c.replayed ? `${REPLAY_LINE}\n\n` : ''}${text}\n\nCase page: ${caseUrl(c.public_id)}\n\n${followUpFooter(body, requiresApproval)}`,
     caseId: c.id, inReplyTo: t.replyTo ?? undefined, engine: 'rules', nudgeNumber: number, requiresApproval, idempotencyKey: key,
   });
   if (requiresApproval) await draftCreated(c.id, 'nudge', `Follow-up ${number}`);
@@ -177,8 +183,8 @@ export async function draftEscalation(caseId: string, toLevel: number): Promise<
   const t = await thread(c.id);
   const note = escalationByRules({ publicId: c.public_id, sentAt: c.sent_at!, headline: c.title, nudges: c.nudges_sent });
   const { id } = await createOutbound({
-    waterBody: c.water_body, intent: { kind: 'escalation', river: c.water_body, level: toLevel }, subject: `[Rivermouth ${c.public_id}] No full answer yet: ${clip(c.title, 90)}`,
-    body: `${note}\n\nCase page: ${caseUrl(c.public_id)}\n\n${signature(body)}\n\n---- The report as first sent ----\n\n${t.body}`,
+    waterBody: c.water_body, intent: { kind: 'escalation', river: c.water_body, level: toLevel }, subject: `[Rivermouth ${c.public_id}] ${c.replayed ? '[REPLAY] ' : ''}No full answer yet: ${clip(c.title, 90)}`,
+    body: `${c.replayed ? `${REPLAY_LINE}\n\n` : ''}${note}\n\nCase page: ${caseUrl(c.public_id)}\n\n${signature(body)}\n\n---- The report as first sent ----\n\n${t.body}`,
     caseId: c.id, engine: 'rules', escalationLevel: toLevel, requiresApproval: true, idempotencyKey: key,
   });
   await draftCreated(c.id, 'escalation', `Escalation to level ${toLevel}`);

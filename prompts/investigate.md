@@ -26,7 +26,7 @@ Choosing `recommended_action`:
 
 Set `confidence` to how strongly the facts support regulator attention: `high` needs an unexplained sensor anomaly or strong direct evidence; a lone unverifiable sighting is `low` or `medium`.
 
-Keep every string short and concrete. Numbers with units and times with a timezone.
+Keep every string short and concrete. Numbers with units and times with a timezone. Copy numbers and units exactly as the tools give them; never convert one.
 
 Facility names may appear only in `public_record`. Links may appear only in `source_url`. Leave out names of people, addresses and phone numbers. Write in English, whatever language the letter is in. `photo_description` is null when there is no photo.
 
