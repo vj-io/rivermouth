@@ -17,6 +17,25 @@ export const FLATLINE_COUNT: Record<string, number> = {
 };
 
 /**
+ * Values that are healthy for water life whatever is usual at a gauge: an event whose furthest
+ * reading stays inside is only logged. Turbidity and conductance have no such range.
+ *
+ * pH 6.5 to 9.0: US EPA national recommended aquatic life criteria (freshwater),
+ * https://www.epa.gov/wqc/national-recommended-water-quality-criteria-aquatic-life-criteria-table
+ * and Ohio's for warmwater habitat, in the rule below.
+ *
+ * Dissolved oxygen 6 mg/L and up: Ohio OAC 3745-1-35, table 35-1,
+ * https://dam.assets.ohio.gov/image/upload/epa.ohio.gov/Portals/35/rules/01-35.pdf
+ * Warmwater habitat: minimum 4.0, 24-hour average 5.0. Exceptional warmwater habitat: 5.0 and 6.0.
+ * 6 is the strictest of those four, so the gate errs towards warning.
+ */
+export const HEALTHY: Record<string, { min: number; max: number; still: string }> = {
+  '00300': { min: 6, max: Infinity, still: 'still at least 6 mg/L, a healthy level of oxygen for fish' },
+  '00400': { min: 6.5, max: 9, still: 'still inside the pH range of 6.5 to 9.0 that protects fish and other water life' },
+};
+export const isHealthy = (param: string, v: number): boolean => !!HEALTHY[param] && v >= HEALTHY[param].min && v <= HEALTHY[param].max;
+
+/**
  * USGS qualifier codes that mean the value cannot be trusted. A year of the archive carried only
  * URBAN and FORCEINTERPOLATION, both kept (DECISIONS 5). Apart from DISCONTINUED, seen on an old
  * row, this list of fault words is unverified: none appeared in the archive that was read.
