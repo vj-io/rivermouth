@@ -53,7 +53,7 @@ npm ci
 npm run dev
 ```
 
-With no keys, Rivermouth uses an embedded database, a local mailbox and fixed rules instead of a model, and says so at the top of every page. The gauge readings are live either way. `.env.example` lists what each key adds.
+With no keys, Rivermouth uses an embedded database, a local mailbox and fixed rules instead of a model, and says so at the top of every page. The gauge readings are live either way. `.env.example` lists what each key adds. If you have Claude Code but no API key, `scripts/claude-bridge.mjs` lets the local app ask your own Claude.
 
 ```bash
 npm run check              # types and unit tests
