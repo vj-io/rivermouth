@@ -64,6 +64,16 @@ test('a complaint gets one labelled receipt, from the sandbox to the river that 
   assert.doesNotMatch(sent[0].msg.text, /\{\{/);
 });
 
+test('a pause pressed between two replies stops the second, which goes out once mail is on again', async () => {
+  for (let i = 0; i < 2; i++) await letter(await fake.sentCase('maumee'), 'complaint');
+  const pausing = { ...adapter, reply: async (...a: Parameters<MailAdapter['reply']>) => { const r = await adapter.reply(...a); await setSetting('outbound_enabled', false); return r; } } as MailAdapter;
+  assert.equal(await runSandboxRegulator(async () => pausing), 1);
+  assert.equal(sent.length, 1);
+  await setSetting('outbound_enabled', true);
+  assert.equal(await run(), 1);
+  assert.equal(new Set(sent.map((x) => x.to)).size, 2);
+});
+
 test('it waits its delay in real time, whatever the demo clock says', async () => {
   await letter(await fake.sentCase('maumee'), 'complaint', 0, 5);
   await setSetting('demo_clock_offset_seconds', 30 * 86400);

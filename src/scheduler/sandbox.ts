@@ -65,6 +65,8 @@ export async function runSandboxRegulator(mail = getMail): Promise<number> {
          (select coalesce(max(reference), 0) + 1 from sandbox_replies)))
        on conflict (message_id) do update set message_id = excluded.message_id returning reference`, [id, letter.id, letter.case_id]);
     if (answer) {
+      // Read again each time: someone may have pressed pause since the last reply.
+      if (!(await getSettings()).outbound_enabled) return sent;
       const date = (await now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       await adapter.reply(sandbox.id, id, {
         to: [river.inboxAddress!],
