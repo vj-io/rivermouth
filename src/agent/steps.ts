@@ -63,7 +63,7 @@ export function checkTriage(t: Triage, rules: Triage, l: LetterText): Triage {
   let category = t.category;
   // Orders with no report in them get no answer. Danger is never filed away unanswered. Only the subject line makes a letter an office's answer.
   if (injection && rules.category === 'abusive_or_spam') category = 'abusive_or_spam';
-  else if (emergency && !injection && !['pollution_report', 'question'].includes(category)) category = 'pollution_report';
+  else if (emergency && !injection && !['pollution_report', 'question'].includes(category)) category = rules.category === 'pollution_report' ? 'pollution_report' : 'question';
   else if (category === 'recipient_reply' || rules.category === 'recipient_reply') category = rules.category;
   return {
     category, emergency, injection_suspected: injection,

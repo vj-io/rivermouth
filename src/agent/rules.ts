@@ -65,7 +65,52 @@ function sees(text: string, re: RegExp): boolean {
 const CLOCK = String.raw`\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?)(?![a-z])|\d{1,2}:\d{2}|noon|midnight`;
 const PART = String.raw`(?:early |late )?(?:morning|afternoon|evening|night)`;
 const WHEN = new RegExp(String.raw`\b(?:right now|just now|at the moment|as I write|tonight|last night|(?:this|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s${PART}(?:,?\s(?:at|around|about)\s(?:${CLOCK}))?|(?:an?|\d+|a few|a couple of|two|three) (?:hours?|minutes?) ago|(?:(?:at|around|about|before|after|since)\s)?(?:${CLOCK})(?:\s(?:today|yesterday|this morning|this afternoon|this evening))?|at (?:dawn|dusk|sunrise|sunset))`, 'i');
-const OLD = /\b(?:yesterday|last (?:week|month|year|summer|spring|fall|winter)|(?:\d+|a few|two|three|several) (?:days|weeks|months|years) ago|a (?:week|month|year) ago)\b/i;
+
+/* ---- danger: looked for first, in every letter, whatever else it is about ---- */
+
+const ONE = String.raw`(?:someone|somebody|he|she|(?:an?|the|my|our|his|her|their|another)\s{1,3}(?:\w{1,20}\s{1,3}){0,2}(?:man|woman|boy|girl|child|kid|person|guy|lady|swimmer|paddler|kayaker|boater|son|daughter|friend|husband|wife|brother|sister|mother|father|mom|dad|baby|toddler|teen(?:ager)?|dog))`;
+const WHO = String.raw`(?:${ONE}|(?:my |our |the |two |three |some )?(?:kids|children|people|men|women|boys|girls)|they)`;
+const WET = String.raw`(?:river|water|creek|lake|stream|ice|current|rapids)`;
+const OIL = String.raw`(?:oil|fuel|diesel|gas(?:oline)?|petrol|chemicals?|solvents?|acid|sewage)`;
+const DANGER = [
+  // "Drowning in the river", but not "drowning in paperwork".
+  /\bdrown(?:ing|ed)\b(?! (?:in|under|out) (?!the (?:river|water|creek|lake|current)\b))/i,
+  /\b(?:unconscious(?! bias)|unresponsive|(?:not|stopped|isn['’]t) breathing|can(?:no|['’])t breathe|cardiac arrest)\b/i,
+  new RegExp(String.raw`\b${WHO}\b[^.?!]{0,40}\b(?:collapsed|passed out|fainted)\b`, 'i'),
+  new RegExp(String.raw`\b${WHO}\b[^.?!]{0,30}\bswept (?:away|down\w*|off|under|into|over)\b|\bswept (?:\w{1,20} ){0,4}${WHO}\b|\bswept (?:him|her|them)\b`, 'i'),
+  /\bjumped (?:off|from) (?:the|a) (?:\w{1,20} ){0,2}bridge\b/i,
+  // A burning river is something people here like to tell about 1969.
+  /\bexplo(?:sion\b(?! of)|ded\b|ding\b)|(?<!\briver (?:was |once |that was )?)\bon fire\b|(?<!\briver (?:that |once |famously |has )?)\bcaught fire\b|\bin flames\b|\b(?:an?|big|huge|large) fire\b(?! (?:station|department|dept|hall|pit|truck|engine|hydrant|ring|road|fighter|house))/i,
+  new RegExp(String.raw`\b(?:big|large|huge|massive|major|giant|enormous|active|spreading|growing)\b[^.?!]{0,30}\b${OIL}\b[^.?!]{0,20}\b(?:spill\w*|leak\w*|slick)\b|\b${OIL}\b[^.?!]{0,20}\b(?:spill\w*|leak\w*|slick|sheen|film)\b[^.?!]{0,60}\b(?:spreading|growing|getting (?:bigger|worse)|for miles)\b`, 'i'),
+];
+/** People also go into the water because they like it. */
+const IN_WATER = new RegExp(String.raw`\b${WHO}\b[^.?!]{0,30}\b(?:(?:fell|fallen|falling|slipped|dragged|pulled|knocked|trapped|stuck|stranded)\b[^.?!]{0,20}\b(?:in|into|through|under|by)|went (?:in|through|under))\b[^.?!]{0,15}\b${WET}\b|\b${ONE}(?:['’]s| is)?(?: still)? in the ${WET}\b`, 'i');
+const FUN = /\b(?:swim\w*|swam|wad(?:e|ed|ing)|fish(?:ing|ed)|kayak\w*|paddl\w+|cano\w+|play(?:ing|ed)?|surf\w*|float(?:ing|ed)?|cool off)\b/i;
+const HELP = /\b(?:help|still|can(?:no|['’])t|nobody can|missing|trapped|stuck|under)\b/i;
+const FUMES = new RegExp(String.raw`\b(?:fumes?|smell\w*|odou?rs?|vapou?rs?|stench|gas(?:es)?|spill\w*|${OIL})\b`, 'i');
+const ILL = /\b(?:throw(?:ing|s)? up|threw up|vomit\w*|(?:sick|ill|faint)\b(?! (?:of|to see|and tired))|dizzy|nause\w+|headaches?|(?:hard|trouble|struggling) (?:to breathe|breathing)|(?:eyes|throats?|skin|lungs) (?:are |is |were )?burn\w*|burn(?:ing|s|ed)? (?:my|his|her|our|their) (?:eyes|throats?|skin|nose|lungs))/i;
+const MANY = /\b(?:dozens|hundreds|thousands|many|lots|everywhere|\d{2,})\b/i;
+const STRONG_SMELL = new RegExp(String.raw`\b(?:strong|overpowering|intense|choking)\b[^.?!]{0,25}\b${FUEL}\b`, 'i');
+
+const YEAR = /\b(?:in|of|since|from|the|year|summer|spring|fall|winter) (1[6-9]\d\d|20\d\d)\b(?![ -](?:gal|ft|feet|foot|lb|pound|people|barrel|liter|litre))/gi;
+const LONG_AGO = /\b(?:last|that) (?:year|summer|spring|fall|winter|month)\b|\b(?:months?|years|decades|a year) ago\b|\bas a (?:kid|child)\b|\bwhen I was\b|\bback in the\b|\bused to\b/i;
+const LATELY = /\b(?:yesterday|last week|(?:\d+|a few|two|three|several) (?:days|weeks) ago|a week ago|the other day)\b/i;
+const ONGOING = /\b(?:still|right now|just now|at the moment|currently|as I write|since|spreading|growing|ongoing|getting (?:bigger|worse))\b/i;
+
+/** Someone or something is in danger now. Better one alert too many than one too few, but not for a fire station. */
+function danger(text: string, reports: string[]): boolean {
+  const going = ONGOING.test(text), year = new Date().getFullYear();
+  // "Still", "since" and "spreading" outweigh "yesterday". Nothing outweighs 1969.
+  const present = (s: string) => ![...s.matchAll(YEAR)].some((m) => Number(m[1]) < year) && !LONG_AGO.test(s) && (going || !LATELY.test(s));
+  const sign = (s: string, id: Sign['id']) => sees(s, SIGNS.find((k) => k.id === id)!.re);
+  const all = sentences(text);
+  return all.some((s, i) => {
+    if (!present(s)) return false;
+    // "The smell is awful. My wife feels dizzy."
+    const two = `${s} ${all[i + 1] ?? ''}`;
+    return DANGER.some((re) => sees(s, re)) || (sees(s, IN_WATER) && (!FUN.test(s) || HELP.test(s))) || (FUMES.test(two) && sees(two, ILL));
+  }) || reports.some((s) => present(s) && ((sign(s, 'fish') && MANY.test(text)) || STRONG_SMELL.test(s) || sign(s, 'spill')));
+}
 
 const LANDMARK = /\b(?:bridge|park|trailhead|trail|boat launch|boat ramp|ramp|dam|marina|pier|dock|landing|metropark|outfall|island|lock|mouth|falls|towpath|harbou?r|beach|mill|campground|overlook|road|street|avenue)\b/i;
 const PLACE = /\b(near|at|by|below|above|under|beneath|behind|off|along|beside|opposite|next to|downstream of|upstream of|just past|in)\s+((?:[^\s,.;:!?()]+\s*){1,8})/g;
@@ -115,7 +160,7 @@ export function triageByRules(l: LetterText): Triage {
   const when = all.match(WHEN)?.[0] ?? null;
   const place = l.place?.trim() || findPlace(l.body) || findPlace(l.subject);
   const located = !!place || (l.lat != null && l.lon != null);
-  const old = OLD.test(all);
+  const emergency = danger(all, reports);
 
   let category: Triage['category'];
   if (/\[Rivermouth [A-Z]{3}-\d{4}-\d{4}\]/.test(l.subject)) category = 'recipient_reply';
@@ -128,12 +173,8 @@ export function triageByRules(l: LetterText): Triage {
   // Someone who only says hello to the river still gets an answer.
   else category = /\b(?:hi|hello|hey|dear|good (?:morning|evening)|river|lake|water|creek|fish)\b/i.test(all) ? 'appreciation' : 'out_of_scope';
 
-  const text = reports.join(' ');
-  const danger = /\b(?:drowning|unconscious|collapsed|can(?:'|no)t breathe|swept away|burn(?:ing|ed) (?:my|his|her|their) (?:eyes|skin|throat)|explosion|on fire)\b/i.test(all);
-  const many = /\b(?:dozens|hundreds|thousands|many|lots|everywhere|\d{2,})\b/i.test(all);
-  const strongSmell = new RegExp(String.raw`\b(?:strong|overpowering|intense|choking)\b[^.?!]{0,25}\b${FUEL}\b`, 'i').test(text);
-  const seen = (id: Sign['id']) => sees(text, SIGNS.find((k) => k.id === id)!.re);
-  const emergency = category === 'pollution_report' && (danger || (!old && ((seen('fish') && many) || strongSmell || seen('spill'))));
+  // Someone in danger gets an answer, whatever their letter looks like otherwise.
+  if (emergency && (category === 'appreciation' || category === 'out_of_scope' || (category === 'abusive_or_spam' && !injection))) category = 'question';
 
   return {
     category, emergency, injection_suspected: injection, language,
@@ -403,6 +444,8 @@ export function replyByRules(i: ReplyInput): string {
     parts.push(`Thank you for writing to ${bodyName}. Right now I am working from fixed rules that only understand English, so I could not read your letter properly. I have kept it for a human guardian to read. Meanwhile, this is what the sensors show.`);
   } else if (report) {
     parts.push(`Thank you for writing about ${list(signs.slice(0, 2).map((s) => s.said)) || 'what you saw'}${place}. ${t.emergency ? 'I have flagged your letter for our human guardians.' : 'It helps to have someone looking.'}`);
+  } else if (t.emergency) {
+    parts.push(`Thank you for writing to ${bodyName}. I have flagged your letter for our human guardians, but a phone call brings help faster than any letter.`);
   } else {
     parts.push(/\bwho are you|are you (?:a |an )?(?:real|bot|robot|ai|human|person)|what are you\b/i.test(t.question ?? '')
       ? `Thank you for asking. I am the AI agent for ${bodyName}: I read its public sensors, answer letters, and draft requests for investigation that a human guardian must approve.`

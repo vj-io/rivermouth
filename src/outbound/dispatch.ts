@@ -8,7 +8,7 @@ import { assertRecipientsAllowed, redactPublic, resolveRecipients, type SendInte
 import { getBody, getMailRegistry } from '../lib/registry.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { Engine, OutboundIntent, OutboundStatus } from '../lib/types.ts';
-import { autoReplyCheck } from './budget.ts';
+import { autoReplyCheck, PHONE_LINE } from './budget.ts';
 import { deskAlert, logStep, safeError } from './desk.ts';
 
 export interface CreateOutbound {
@@ -181,7 +181,7 @@ async function refusal(r: OutRow): Promise<{ status: 'failed' | 'awaiting_approv
   if (needsPerson && !(r.approved_by && r.approved_at)) return { status: 'awaiting_approval', reason: 'no guardian has approved it' };
   if (isAutomatic(r)) {
     const d = await autoReplyCheck({ from: r.inbound_from!, headers: r.inbound_headers ?? {}, channel: r.inbound_channel! });
-    if (!d.reply) return { status: 'awaiting_approval', reason: d.reason };
+    if (!d.reply && !(d.overLimit && r.idempotency_key.startsWith(PHONE_LINE))) return { status: 'awaiting_approval', reason: d.reason };
   }
   return null;
 }

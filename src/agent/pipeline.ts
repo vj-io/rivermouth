@@ -9,14 +9,14 @@ import { getBodies, getSandboxInbox } from '../lib/registry.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { Findings, Triage } from '../lib/schemas.ts';
 import type { AnomalyRow, Engine, InboundStatus, LetterCreated, LetterInput } from '../lib/types.ts';
-import { autoReplyCheck } from '../outbound/budget.ts';
+import { autoReplyCheck, PHONE_LINE } from '../outbound/budget.ts';
 import { deskAlert, logStep, safeError } from '../outbound/desk.ts';
 import { createOutbound } from '../outbound/dispatch.ts';
 import { sensorTools, type SensorTools } from '../sensing/tools.ts';
 import { handleAgentMessage } from './a2a.ts';
 import { appendOnce, openCase } from './cases.ts';
 import { citedLinks } from './checks.ts';
-import { composeReply, draftComplaint } from './compose.ts';
+import { composeReply, draftComplaint, phoneLine } from './compose.ts';
 import { Toolbox } from './facts.ts';
 import { anomalyFindingsByRules, answerLine, findingsByRules, publicFindings, triageByRules } from './rules.ts';
 import { investigateEvent, investigateLetter, letterText, readAnswer, triageLetter } from './steps.ts';
@@ -174,11 +174,15 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
 
   // Robots are not answered. People past the daily limit wait for a guardian, with nothing lost.
   const may = await autoReplyCheck({ from: r.from_address, headers: r.channel === 'web' ? {} : r.headers, channel: r.channel });
+  if (!may.reply && !may.overLimit) return finish(r.id, 'ignored', null, may.reason);
+
+  // Danger comes before every limit, every category and every model.
+  const danger = triageByRules(letterText(r)).emergency;
+  if (danger) await urgent(r);
   if (may.overLimit) {
-    if (triageByRules(letterText(r)).emergency) await urgent(r);
+    if (danger) await sendPhoneLine(r, body);
     return hold(r, 'limit', `A letter waits for a guardian: ${may.reason}.`);
   }
-  if (!may.reply) return finish(r.id, 'ignored', null, may.reason);
 
   let triage = r.triage, triageEngine = r.engine ?? 'rules';
   if (!triage) {
@@ -190,7 +194,7 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
     await step(r.id, 'Read the letter', triage.emergency ? 'It describes something urgent. The human guardians have been alerted.' : READ_AS[triage.category]);
   }
   if (triage.injection_suspected) await deskAlert('injection', r.water_body, 'A letter tried to give the agent orders. None were followed.', { table: 'inbound_messages', id: r.id });
-  if (triage.emergency) await urgent(r);
+  if (triage.emergency && !danger) await urgent(r);
 
   let emergency = triage.emergency;
   const answer = async (findings: Findings | null, found: Engine, publicId: string | null, drafted: boolean) => {
@@ -210,9 +214,15 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   switch (triage.category) {
     case 'abusive_or_spam':
     case 'out_of_scope':
+      if (emergency) {
+        await sendPhoneLine(r, body);
+        await step(r.id, 'Sent the emergency numbers', 'A human guardian has been alerted.');
+        return finish(r.id, 'answered', 'rules');
+      }
       await step(r.id, 'Set it aside', 'No reply was written.');
       return finish(r.id, 'ignored', triageEngine);
     case 'recipient_reply':
+      if (emergency) await sendPhoneLine(r, body);
       // An office's answer counts only when it comes from the inbox we wrote to. This one did not.
       return hold(r, 'not the recipient', 'Someone wrote about a case from an address we did not write to. It changes nothing on the case.');
     case 'appreciation':
@@ -259,6 +269,16 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
     if (drafted) await step(r.id, 'Drafted a request to investigate', 'It waits for a human guardian to read it.');
   }
   return answer(findings, found, publicId, drafted);
+}
+
+/** One a day for each writer, whatever their letters are like: the key is the same for the second. */
+async function sendPhoneLine(r: InboundRow, body: WaterBodyConfig): Promise<void> {
+  const writer = createHash('sha256').update(r.from_address).digest('hex').slice(0, 32);
+  await createOutbound({
+    waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, ...phoneLine(body), inboundId: r.id,
+    inReplyTo: r.channel === 'web' ? undefined : r.provider_message_id, engine: 'rules', requiresApproval: false,
+    idempotencyKey: `${PHONE_LINE}${realNow().toISOString().slice(0, 10)}:${writer}`,
+  });
 }
 
 /** An emergency needs a record as much as anything else, and its reply still puts the phone first. No case without a place to inspect and one checked fact. */

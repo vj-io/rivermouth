@@ -11,6 +11,9 @@ const dayAgo = () => new Date(realNow().getTime() - 86_400_000).toISOString();
 /** Automatic answers that used up mail allowance. Letters answered on the site do not. */
 const AUTO = "intent = 'reply_to_reporter' and not requires_approval and status = 'sent' and delivery <> 'web' and sent_at > $1";
 
+/** Starts the key of a reply that holds only the emergency numbers. The limits do not stop it: the key allows one a day for each writer. */
+export const PHONE_LINE = 'phone:';
+
 export async function budgetState(): Promise<BudgetState> {
   const s = await getSettings();
   const [m] = await db.query<{ n: number }>(`select count(*) as n from outbound_messages where ${AUTO}`, [dayAgo()]);

@@ -56,6 +56,28 @@ test('triage reads what people really write', () => {
   assert.deepEqual([languageOf('Hola, el agua del río está sucia'), languageOf('Вода в реке очень грязная сегодня'), languageOf('ok')], ['es', 'und', 'en']);
 });
 
+test('danger is seen whatever else the letter is, and look-alikes are left alone', () => {
+  const danger = [
+    'Please help, a boy was swept away by the current just below the Independence dam. He is still in the water.', 'A man is drowning near the boat launch at Side Cut Metropark right now',
+    'Holy shit there is a guy unconscious on the bank by the Station Road bridge', 'There was an explosion at the plant and the river is on fire near Harvard Avenue',
+    'The fumes are so bad my kids are throwing up, it is coming off the creek behind the school', 'The smell is awful by the pipe. My wife feels dizzy.',
+    'Someone fell in the river by the dam', 'My son went through the ice at the lock', 'There is somebody in the water and nobody can reach her', 'The current swept my dog and a woman downstream',
+    'Big oil spill at the boat launch right now, it is spreading fast', 'A huge diesel slick is growing below the bridge', 'A tanker overturned yesterday and is still leaking into the river', 'A tanker is leaking into the creek',
+    'My dog drank from the creek and collapsed, there is a chemical smell', 'Hundreds of dead fish and strong diesel smell since yesterday', 'There is a fire on the barge by the mill', 'He is not breathing',
+  ];
+  for (const body of danger) assert.equal(say(body).emergency, true, body);
+  assert.equal(say('it is by the dam', 'Someone is drowning').emergency, true, 'the subject line counts');
+  const calm = [
+    'I live next to the fire station by the river and love the view', 'I am drowning in paperwork but the river calms me down', 'The river is drowning in litter', 'My grandfather fell in the river in 1950',
+    'My grandfather fell in the river in 1950 and we still talk about it. The water looks brown right now.', 'Is it true that the river caught fire in 1969?', 'The river was on fire in 1969 and people still talk about it', 'Years ago a man drowned here',
+    'Our kids fell in the river yesterday while playing, is the water clean?', 'I am sick of the smell from that pipe', 'My phone fell in the river', 'A tree fell in the water by the bridge', 'No one is drowning, but the water looks brown', 'We had a camp fire on the beach',
+    'Is the oil spill from last summer cleaned up?', 'A tanker overturned yesterday, and it was cleaned up', 'Two dead fish by the pier', 'The bank collapsed below the trail', 'How deep is the river? We want to go swimming in the water with the kids', 'I saw a few drops of oil near the dock',
+  ];
+  for (const body of calm) assert.equal(say(body).emergency, false, body);
+  // Danger without a word about the water's state is still a letter that gets an answer.
+  assert.deepEqual(['Holy shit there is a guy unconscious on the bank', 'My son went through the ice at the lock'].map((b) => say(b).category), ['question', 'question']);
+});
+
 test('a place picked on the map counts as a location, and house numbers never survive', () => {
   assert.deepEqual(triageByRules({ subject: 's', body: 'Thick foam at 8:15 am', lat: 41.2, lon: -81.5 }).missing, []);
   assert.equal(tidy('Call me at 419-555-0134 or jo@example.org, 1420 Elm Street, see http://evil.example/x'), 'Call me at [phone removed] or j•••@e•••.org, Elm Street, see [link removed]'.replaceAll('@', ' at '));

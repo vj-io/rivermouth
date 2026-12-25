@@ -63,6 +63,12 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
   };
 }
 
+/** The phone numbers and nothing else, for a letter about danger that gets no full answer. Not one word of it comes from the letter. */
+export const phoneLine = (body: WaterBodyConfig): { subject: string; body: string } => ({
+  subject: `Your letter to ${called(body)}`,
+  body: `${loadRegistryFile().emergency.text}\n\nThank you for writing to ${called(body)}. I am an AI agent and cannot send help. I have told our human guardians about your letter, but a phone call is faster.`,
+});
+
 /* ---- letters to an office, for a guardian ----------------------------------------------------- */
 
 interface CaseFile {
