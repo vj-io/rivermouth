@@ -173,6 +173,17 @@ test('approval passes on the hash the guardian saw and their name, and says why 
   process.env.GUARDIAN_NAME = 'Test Guardian';
 });
 
+test('an edited subject keeps the case number, because answers are matched to the case by it', async () => {
+  const [o] = await db.query<{ id: string }>("insert into outbound_messages (case_id, water_body, intent, to_addresses, subject, body_text, content_sha256, idempotency_key) values ($1,'maumee','complaint','{a@inbox.invalid}','s','b','x',$2) returning id", [caseId, `edit${n}`]);
+  const [{ public_id }] = await db.query<{ public_id: string }>('select public_id from cases where id = $1', [caseId]);
+  const saved: unknown[] = [];
+  const run = async (_id: string, c: { subject?: string; body?: string }) => { saved.push(c); return { contentHash: 'h' }; };
+  await desk.edit(o.id, { subject: 'Foam at Side Cut' }, run);
+  await desk.edit(o.id, { subject: `[Rivermouth ${public_id}] Foam` }, run);
+  await desk.edit(o.id, { body: 'only the text' }, run);
+  assert.deepEqual(saved, [{ subject: `[Rivermouth ${public_id}] Foam at Side Cut` }, { subject: `[Rivermouth ${public_id}] Foam` }, { body: 'only the text' }]);
+});
+
 test('only a replay on the list can be loaded', async () => {
   const loaded: string[] = [];
   const deps = { listReplays: async () => [{ id: 'maumee-2026-04-01', slug: 'maumee', title: '', from: '', to: '', what: '' }], loadReplay: async (id: string) => { loaded.push(id); return {} as never; }, clearReplay: async () => {} };

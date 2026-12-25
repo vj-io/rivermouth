@@ -53,6 +53,9 @@ async function orSayWhy<T>(run: () => Promise<T>): Promise<T> {
 
 export async function edit(id: string, change: { subject?: string; body?: string }, run = editOutbound) {
   await mustExist('outbound_messages', id, 'message');
+  // An office's answer is matched to its case by the number in the subject. Without it the answer is lost and the case escalates.
+  const [c] = await db.query<{ public_id: string }>('select c.public_id from outbound_messages o join cases c on c.id = o.case_id where o.id = $1', [id]);
+  if (c && change.subject && !change.subject.includes(c.public_id)) change = { ...change, subject: `[Rivermouth ${c.public_id}] ${change.subject}` };
   return orSayWhy(() => run(id, change));
 }
 export async function approve(id: string, contentHash: string, who: string, run = approveOutbound) {
