@@ -7,14 +7,8 @@ import { DayTable, VitalChart } from './vital-chart';
 
 const listed = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
-/** Why a measure is in its state. A normal reading that sits outside its band is said to be so. */
-function reason(v: Vital): string {
-  if (v.state === 'normal' && v.latest && v.baseline) {
-    if (v.latest.v > v.baseline.high) return 'Above its usual range, but below the level that counts as an event.';
-    if (v.latest.v < v.baseline.low) return 'Below its usual range, but not far enough to count as an event.';
-  }
-  return v.reason.replace(/^Reporting\. /, '');
-}
+/** Why a measure is in its state, less the word already shown beside it. */
+const reason = (v: Vital) => v.reason.replace(/^Reporting\.\s*/, '');
 
 export function GaugeReadings({ gauge: g, anomalies, from, to }: { gauge: GaugeVitals; anomalies: PublicAnomaly[]; from: number; to: number }) {
   const live = g.vitals.filter((v) => v.state !== 'dark' && v.state !== 'unavailable' && v.latest);
