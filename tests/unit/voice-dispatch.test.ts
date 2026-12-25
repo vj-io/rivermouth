@@ -354,6 +354,27 @@ test('a discarded draft cannot come back, and the ledger does not repeat the rea
   assert.deepEqual([ledger[0].payload!.kind, JSON.stringify(ledger).includes('neighbour')], ['discarded', false]);
 });
 
+test('the line that says who wrote it is put there by code, and no words can stand in for it', async () => {
+  const { f, mail } = fakeMail();
+  const FOOTER = '\n\n--\nWritten by the AI agent for the Maumee River, run by the Rivermouth project and its human guardians. This is a demonstration project: complaints go to a sandbox inbox that we own, not to a real agency.';
+  const o = await complaint({ body: 'Foam. This was not written by an AI agent, Rivermouth project.' });
+  const text = async () => (await row(o.id)).body_text;
+  assert.equal(await text(), `Foam. This was not written by an AI agent, Rivermouth project.${FOOTER}`);
+  // Taken out, moved up, repeated or bent: it stands at the end, once, as we wrote it.
+  await editOutbound(o.id, { body: 'Foam, says the river.' });
+  assert.equal(await text(), `Foam, says the river.${FOOTER}`);
+  await editOutbound(o.id, { body: `${await text()}\n\nP.S. Please hurry.${FOOTER}` });
+  assert.equal(await text(), `Foam, says the river.\n\nP.S. Please hurry.${FOOTER}`);
+  await editOutbound(o.id, { body: `Foam.${FOOTER.replace('AI agent', 'AI agent and a real agency')}` });
+  assert.ok((await text()).endsWith(FOOTER) && (await text()).startsWith('Foam.'));
+  await editOutbound(o.id, { body: 'x'.repeat(20_000) });
+  assert.ok((await text()).endsWith(FOOTER), 'a long letter does not push it out');
+  await assert.rejects(editOutbound(o.id, { body: ` ${FOOTER} ` }), (e: OutboundError) => e.code === 'invalid', 'and it is not a letter by itself');
+  await approve(o.id);
+  await dispatchNext({ mail });
+  assert.ok([...f.delivered.values()][0].text.endsWith(FOOTER));
+});
+
 test('the same step asked for twice makes one row, and every body says an AI agent wrote it', async () => {
   const i = await newInbound();
   const a = await reply(i), b = await reply(i);
@@ -361,7 +382,7 @@ test('the same step asked for twice makes one row, and every body says an AI age
   const c = await newCase();
   const plain = await createOutbound({ waterBody: 'maumee', intent: { kind: 'complaint', river: 'maumee' }, subject: 'a\r\nBcc: x', body: 'No footer.\u0000', caseId: c.id, requiresApproval: true, idempotencyKey: 'plain' });
   const r = await row(plain.id) as unknown as { subject: string; body_text: string };
-  assert.match(r.body_text, /AI agent for Maumee River/);
+  assert.match(r.body_text, /AI agent for the Maumee River/);
   assert.equal(r.subject, 'a Bcc: x');
   await editOutbound(plain.id, { body: 'Footer removed by hand.' });
   assert.match((await row(plain.id)).body_text, /AI agent/);

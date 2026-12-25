@@ -5,6 +5,8 @@ import { db, json, tx, type Db } from '../db/index.ts';
 import { now, realNow } from '../lib/clock.ts';
 import { appendEvent, type LedgerKind } from '../lib/ledger.ts';
 import { assertRecipientsAllowed, redactPublic, resolveRecipients, type SendIntent } from '../lib/mail-safety.ts';
+import { called } from '../agent/words.ts';
+import { bodyConfig } from '../lib/registry-file.ts';
 import { getBody, getMailRegistry } from '../lib/registry.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { Engine, OutboundIntent, OutboundStatus } from '../lib/types.ts';
@@ -48,10 +50,15 @@ export function contentHash(to: string[], subject: string, body: string): string
 }
 
 const cleanSubject = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
-/** Every message says who wrote it. A body that lost that line gets it back. */
-async function cleanBody(body: string, waterBody: string): Promise<string> {
-  const text = body.replaceAll('\u0000', '').trim().slice(0, 12_000);
-  return /\bAI agent\b/.test(text) ? text : `${text}\n\n--\nWritten by the AI agent for ${(await getBody(waterBody))?.name ?? waterBody}, Rivermouth project.`;
+/**
+ * The text with our own last lines under it: who wrote it, and that no agency is reached. They are always
+ * put there again, word for word, so no edit and no writer can take them out or say something like them
+ * instead. Empty when there is no other text.
+ */
+function cleanBody(body: string, waterBody: string): string {
+  const footer = `--\nWritten by the AI agent for ${called(bodyConfig(waterBody)!)}, run by the Rivermouth project and its human guardians. This is a demonstration project: complaints go to a sandbox inbox that we own, not to a real agency.`;
+  const text = body.replaceAll('\u0000', '').replace(/\r\n?/g, '\n').split(footer).map((part) => part.trim()).filter(Boolean).join('\n\n').slice(0, 12_000).trim();
+  return text && `${text}\n\n${footer}`;
 }
 
 /** What a stored message is, worked out from trusted rows and never from what a caller or a model said. */
@@ -85,7 +92,7 @@ export async function createOutbound(o: CreateOutbound): Promise<{ id: string }>
   const to = resolveRecipients(o.intent, reg);
   assertRecipientsAllowed(to, await intentOf(db, row), reg);
 
-  const subject = cleanSubject(o.subject), body = await cleanBody(o.body, o.waterBody);
+  const subject = cleanSubject(o.subject), body = cleanBody(o.body, o.waterBody);
   if (!subject || !body) throw new OutboundError('invalid', 'a message needs a subject and a body');
   let needsApproval = o.requiresApproval || ALWAYS_APPROVED_BY_A_PERSON.has(kind);
   if (kind === 'nudge') {
@@ -133,7 +140,7 @@ export async function editOutbound(id: string, change: { subject?: string; body?
   const [r] = await db.query<OutRow>('select * from outbound_messages where id = $1', [id]);
   if (!r) throw new OutboundError('not_found', 'no such message');
   if (!DRAFT_STATES.includes(r.status)) throw new OutboundError('wrong_state', `this message is already ${r.status}`);
-  const subject = cleanSubject(change.subject ?? r.subject), body = await cleanBody(change.body ?? r.body_text, r.water_body);
+  const subject = cleanSubject(change.subject ?? r.subject), body = cleanBody(change.body ?? r.body_text, r.water_body);
   if (!subject || !body) throw new OutboundError('invalid', 'a message needs a subject and a body');
   const hash = contentHash(r.to_addresses, subject, body);
   // The provider drops a second text under a key it has seen. New words after a try that may have arrived need a new key.

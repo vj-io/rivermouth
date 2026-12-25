@@ -15,8 +15,6 @@ import { facilitiesOf, text as asText, think, type Thought } from './steps.ts';
 import { called, caseUrl, clip, saidTime, sourceLabel, tidy } from './words.ts';
 
 const guardian = (): string | null => process.env.GUARDIAN_NAME?.trim() || null;
-const SANDBOX_LINE = 'This is a demonstration project: complaints go to a sandbox inbox that we own, not to a real agency.';
-
 const REPLAY_LINE = 'REPLAY OF ARCHIVED DATA. This letter was made for a demonstration from USGS readings recorded on the dates below. Nothing in it is happening now.';
 
 /* ---- the reply to the person who wrote -------------------------------------------------------- */
@@ -59,7 +57,8 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
       text,
       i.caseId ? `Case ${i.caseId}: ${caseUrl(i.caseId)}` : null,
       links.length ? `What I checked:\n${links.map((u) => `- ${sourceLabel(u)}: ${u}`).join('\n')}` : null,
-      `--\nI'm an AI agent for ${i.bodyName}, run by the Rivermouth project and its human guardians. Nothing is sent to any authority without a guardian's approval. ${SANDBOX_LINE}${i.triage.emergency || i.caseId ? ' If you want an agency to act, please report it to them as well.' : ''} Sensor readings are provisional USGS data. ${i.channel === 'web' ? 'To add details, write another letter.' : 'Reply to this email to add details.'}`,
+      // Who wrote it and where complaints go is added to every message by dispatch.
+      `Nothing is sent to any authority without a guardian's approval.${i.triage.emergency || i.caseId ? ' If you want an agency to act, please report it to them as well.' : ''} Sensor readings are provisional USGS data. ${i.channel === 'web' ? 'To add details, write another letter.' : 'Reply to this email to add details.'}`,
     ].filter(Boolean).join('\n\n'),
   };
 }
@@ -94,7 +93,7 @@ const existing = async (key: string): Promise<string | null> =>
 const signature = (body: WaterBodyConfig): string => {
   const name = guardian();
   const who = name ? `${name}, guardian for ${called(body)} with the Rivermouth project` : `a human guardian for ${called(body)} with the Rivermouth project`;
-  return `${name ? `${name}\nGuardian, ${body.name}\n\n` : ''}--\nDrafted by an AI agent and reviewed, edited and approved by ${who}. The reporter's identity is withheld by default. ${SANDBOX_LINE}`;
+  return `${name ? `${name}\nGuardian, ${body.name}\n\n` : ''}Drafted by an AI agent and reviewed, edited and approved by ${who}. The reporter's identity is withheld by default.`;
 };
 const draftCreated = (caseId: string, intent: string, what: string) => appendOnce({
   caseId, kind: 'draft_created', actor: 'agent', data: { intent }, summary: `${what} drafted. It waits for a guardian to read and approve it.`,
@@ -180,7 +179,7 @@ export async function draftNudge(caseId: string, number: number, total: number, 
 }
 /** A follow-up the guardian allowed in advance was not read one by one, so it does not claim to have been. */
 const followUpFooter = (body: WaterBodyConfig, requiresApproval: boolean): string => (requiresApproval ? signature(body)
-  : `--\nWritten and sent by the AI agent for ${called(body)}, Rivermouth project. ${guardian() ?? 'A human guardian'} approved the original report and allowed this follow-up in advance. ${SANDBOX_LINE}`);
+  : `Sent without a second reading: ${guardian() ?? 'a human guardian'} approved the original report and allowed this follow-up in advance.`);
 
 export async function draftEscalation(caseId: string, toLevel: number): Promise<{ outboundId: string }> {
   const { c, body } = await readCase(caseId);

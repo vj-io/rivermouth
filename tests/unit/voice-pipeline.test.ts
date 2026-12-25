@@ -57,14 +57,14 @@ test('a located report gets a reply, one case and one complaint that waits for a
   assert.match(c.public_id, /^CUY-\d{4}-\d{4}$/);
   assert.equal(c.status, 'awaiting_approval');
   assert.ok(!JSON.stringify(c).includes(from) && c.reporter_hash.length === 64);
-  assert.match(reply!.body_text, new RegExp(`${c.public_id}[\\s\\S]*waterdata\\.usgs\\.gov[\\s\\S]*I'm an AI agent`));
+  assert.match(reply!.body_text, new RegExp(`${c.public_id}[\\s\\S]*waterdata\\.usgs\\.gov[\\s\\S]*Written by the AI agent for the Cuyahoga River`));
   assert.ok(!complaint!.body_text.includes(from));
 
   const ledger = await exportLedger(c.public_id);
   assert.deepEqual(ledger.map((e) => e.payload?.kind), ['opened', 'evidence_added', 'draft_created']);
   assert.ok((await verifyLedger(ledger, c.public_id)).ok);
   // The seal is the ledger as it stood when the letter was written, so anyone can check it.
-  assert.ok(complaint!.body_text.endsWith(`Ledger seal: ${c.public_id}-${ledger[1].hash.slice(0, 16)}`));
+  assert.ok(complaint!.body_text.includes(`Ledger seal: ${c.public_id}-${ledger[1].hash.slice(0, 16)}\n\n--\nWritten by the AI agent`));
   assert.ok(r.progress.length >= 6 && r.progress.every((p: Row) => p.step && p.at && !/@/.test(p.detail)));
 });
 
@@ -506,7 +506,7 @@ test('follow-ups go to the same office in the same thread; an escalation always 
   const [a] = await rows('select * from outbound_messages where id = $1', [nudge.outboundId]);
   assert.deepEqual([a.status, a.to_addresses, a.in_reply_to, a.nudge_number], ['approved', [SANDBOX], sentId, 1]);
   assert.match(a.subject, /^Re: \[Rivermouth CUY-/);
-  assert.match(a.body_text, /AI agent[\s\S]*allowed this follow-up in advance/);
+  assert.match(a.body_text, /allowed this follow-up in advance[\s\S]*AI agent/);
   assert.doesNotMatch(a.body_text, /reviewed, edited and approved by/, 'nobody read this one');
   if (!(escalation instanceof Error)) {
     const [e] = await rows('select * from outbound_messages where id = $1', [escalation.outboundId]);

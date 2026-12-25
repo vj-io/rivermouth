@@ -91,7 +91,7 @@ test('a letter read and answered by the model, with every request in the shape t
   const { r, reply, complaint, from } = await arrive();
   assert.deepEqual(asked.map((a) => a.kind), ['triage', 'lookup', 'lookup', 'findings', 'complaint', 'reply']);
   assert.deepEqual([r.status, r.engine, reply!.engine, complaint!.engine, complaint!.status], ['answered', 'model', 'model', 'model', 'awaiting_approval']);
-  assert.ok(reply!.body_text.startsWith(REPLY.body) && /I'm an AI agent/.test(reply!.body_text) && reply!.body_text.includes(GAUGE));
+  assert.ok(reply!.body_text.startsWith(REPLY.body) && /Written by the AI agent for the Cuyahoga River/.test(reply!.body_text) && reply!.body_text.includes(GAUGE));
   assert.ok(complaint!.body_text.startsWith('Summary\n') && /Sources\n1\. USGS[\s\S]*Ledger seal: CUY-/.test(complaint!.body_text));
 
   for (const { kind, params: p } of asked) {
