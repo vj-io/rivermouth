@@ -89,6 +89,18 @@ test('a complaint keeps its order, says it asserts no source, and leaves out a f
   assert.match(c.body, /reported by a member of the public, not measured/i);
 });
 
+test('what a live run got wrong stays fixed', async () => {
+  // Both letters were first read against real USGS data on 25 December 2026.
+  const park = await investigate({ subject: 's', body: 'There is brown foam and a smell of detergent coming out of a storm drain by Side Cut Metropark, around 8 am today.' });
+  assert.match(park.findings.headline, /reported near Side Cut Metropark$/, 'the park reported nothing');
+  const green = await investigate({ subject: 'Green water', body: 'The water at Maumee Bay beach looks like green paint this morning.' });
+  assert.equal(green.triage.location.description, 'at Maumee Bay beach');
+  const text = replyByRules({ bodyName: 'Lake Erie', hasGauge: false, subject: 's', triage: green.triage, findings: { ...green.findings, what_the_sensors_show: [], weather_context: null }, caseId: null, drafted: false });
+  assert.match(text, /Keep children and dogs out/);
+  assert.doesNotMatch(text, /Brown water|write to me with the place/);
+  assert.equal(text.match(/no gauge/g)?.length, 1);
+});
+
 test('no source answered: no case, no made-up readings, and the reply says so', async () => {
   const { triage, findings, box } = await investigate(mails.report_outfall_foam, noTools());
   assert.deepEqual([box.sources.size, findings.recommended_action, findings.what_the_sensors_show, findings.weather_context], [0, 'reply_only', [], null]);

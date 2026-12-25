@@ -35,7 +35,7 @@ const SIGNS: Sign[] = [
   { id: 'chemical', re: new RegExp(String.raw`\b${FUEL}\b[^.?!]{0,15}\b${SMELL}\b|\b${SMELL}\b[^.?!]{0,30}\b${FUEL}\b`, 'i'), title: 'A smell of chemicals or detergent', said: 'the smell', strong: true, params: ['00095', '00300'] },
   { id: 'dumping', re: /\b(?:dump(?:ed|ing)|barrels?|drums)\b/i, title: 'Dumped waste', said: 'the dumped waste', strong: true, params: ['00095', '00060'] },
   { id: 'foam', re: /\b(?:foam|foamy|froth|frothy|suds)\b/i, title: 'Foam', said: 'the foam', params: ['00060', '63680', '00095'] },
-  { id: 'algae', re: /\b(?:algae|algal|scum|pea soup)\b/i, title: 'Algae or scum', said: 'the algae', params: ['00300', '00010', '00400'] },
+  { id: 'algae', re: /\b(?:algae|algal|scum|pea soup|(?:green|like|spilled) paint)\b/i, title: 'Algae or scum', said: 'the algae', params: ['00300', '00010', '00400'] },
   { id: 'colour', re: new RegExp(String.raw`\b${WATER}\b[^.?!]{0,40}\b${COLOUR}\b|\b${COLOUR}\b[^.?!]{0,20}\b${WATER}\b`, 'i'), title: 'Discolored water', said: 'the color of the water', params: ['63680', '00060', '00065'] },
   { id: 'smell', re: new RegExp(String.raw`\b${SMELL}\b`, 'i'), title: 'An unusual smell', said: 'the smell', params: ['00300', '00010', '00060'] },
   { id: 'litter', re: /\b(?:trash|litter|garbage|debris|tires|plastic)\b/i, title: 'Litter', said: 'the litter', params: ['00060', '00065'] },
@@ -69,7 +69,7 @@ const OLD = /\b(?:yesterday|last (?:week|month|year|summer|spring|fall|winter)|(
 
 const LANDMARK = /\b(?:bridge|park|trailhead|trail|boat launch|boat ramp|ramp|dam|marina|pier|dock|landing|metropark|outfall|island|lock|mouth|falls|towpath|harbou?r|beach|mill|campground|overlook|road|street|avenue)\b/i;
 const PLACE = /\b(near|at|by|below|above|under|beneath|behind|off|along|beside|opposite|next to|downstream of|upstream of|just past|in)\s+((?:[^\s,.;:!?()]+\s*){1,8})/g;
-const PLACE_ENDS = /\s(?:and|but|where|when|while|which|that|there|with|this|today|yesterday|tonight|last|on|around|about|for|because|is|are|was|were|has|have|I|we|it|now|right|just|from|at \d)\b.*$/i;
+const PLACE_ENDS = /\s(?:and|but|where|when|while|which|that|there|with|this|today|yesterday|tonight|last|on|around|about|for|because|is|are|was|were|has|have|had|looks?|looked|smells?|smelled|seems?|turned|goes|went|I|we|it|now|right|just|from|at \d)\b.*$/i;
 /** The writer's own words for where, when they name a place someone else could find. */
 function findPlace(text: string): string | null {
   for (const m of text.matchAll(PLACE)) {
@@ -153,8 +153,8 @@ const signsIn = (text: string): Sign[] => SIGNS.filter((s) => sees(text, s.re)).
   .filter((s, _i, all) => !(s.id === 'smell' && all.some((x) => x.id === 'chemical' || x.id === 'sewage')) && !(s.id === 'odd' && all.length > 1)
     && !(s.id === 'colour' && all.some((x) => x.id === 'discharge')));
 
-/** "near the bridge" stays; "Station Road" becomes "near Station Road". */
-const placed = (d: string): string => (/^(?:near|at|by|below|above|under|beneath|behind|off|along|beside|opposite|next to|downstream|upstream|just past|in|on)\b/i.test(d) ? d[0].toLowerCase() + d.slice(1) : `near ${d}`);
+/** "at the bridge" stays; "Station Road" becomes "near Station Road"; and nothing is "reported by" a park. */
+const placed = (d: string): string => (/^by\b/i.test(d) ? `near${d.slice(2)}` : /^(?:near|at|by|below|above|under|beneath|behind|off|along|beside|opposite|next to|downstream|upstream|just past|in|on)\b/i.test(d) ? d[0].toLowerCase() + d.slice(1) : `near ${d}`);
 
 const PHRASE: Record<string, (v: number) => string> = {
   '00060': (v) => `flow was ${num(v)} cubic feet per second (ft³/s)`,
@@ -171,7 +171,7 @@ const standsOut = (m: Measure): boolean => live(m) && (m.state === 'unexplained'
 
 function inRange(s: { min: number; max: number; last: [string, number] }): string {
   const at = s.max > s.min ? (s.last[1] - s.min) / (s.max - s.min) : 0.5;
-  return at > 0.67 ? 'in the upper part of that range' : at < 0.33 ? 'in the lower part of that range' : 'around the middle of that range';
+  return at > 0.9 ? 'near the top of that range' : at > 0.67 ? 'in the upper part of that range' : at < 0.33 ? 'in the lower part of that range' : 'around the middle of that range';
 }
 
 function readingStatement(g: GaugeFacts, m: Measure): Cited {
@@ -398,10 +398,12 @@ export function replyByRules(i: ReplyInput): string {
 
   if (report) {
     const advice = signs.map((s) => ADVICE[s.id]).find(Boolean);
-    const wash = f.plausible_explanations.find((p) => p.kind === 'weather');
-    const muddy = signs.some((s) => s.id === 'colour') ? `Brown water is most often soil washed in by rain${wash ? ', and there has been enough rain or flow for that' : ', though the record shows little rain just now'}.` : null;
-    const gaps = f.what_we_do_not_know.filter((u) => /gauge/.test(u));
-    parts.push([advice ?? muddy, ...gaps].filter(Boolean).join(' '));
+    const wash = f.weather_context && washedIn(f);
+    const brown = signs.some((s) => s.id === 'colour') && /\b(?:brown|muddy|murky|cloudy)\b/i.test(t.observations.map((o) => o.what).join(' '));
+    const weather = brown ? `Brown water is most often soil washed in by rain${wash ? ', and there has been enough rain or flow for that' : f.weather_context ? ', though the record shows little rain just now' : ''}.`
+      : wash && !advice ? 'There has been enough rain or high water lately to stir things up on its own.' : null;
+    const gaps = i.hasGauge ? f.what_we_do_not_know.filter((u) => /gauge/.test(u)) : [];
+    parts.push([advice, weather, ...gaps].filter(Boolean).join(' '));
   } else if (t.language === 'en') {
     parts.push(/\b(?:swim|wade|paddl\w+|cano\w+|kayak\w*|safe|drink|eat|dog|kids|children)\b/i.test(`${t.question} ${i.subject}`)
       ? 'I can tell you what the gauge reads, but not whether to go in or out on the water. These sensors do not measure bacteria or toxins, and conditions change by the hour. Check your health department\'s advisories and the forecast on the day.'
@@ -411,9 +413,12 @@ export function replyByRules(i: ReplyInput): string {
   if (report && i.caseId && i.drafted) parts.push(`I have opened case ${i.caseId} and drafted a request for an investigation. A human guardian reads it before anything is sent.`);
   else if (report && i.caseId) parts.push(`This is recorded under case ${i.caseId}, where a human guardian decides what happens next.`);
   if (t.missing.length) parts.push(`${i.caseId ? 'One more thing would help' : `I need ${t.missing.length > 1 ? 'two more details' : 'one more detail'} before I can take this further`}: ${list([...t.missing].sort().reverse().map((m) => (m === 'time' ? 'what time you saw it' : 'exactly where, such as a bridge, a park or a street')))}. Tell me and I will look again.`);
-  else if (report && !i.caseId && !t.emergency) parts.push('I have not opened a case for this. If you see it again, write to me with the place and the time.');
+  else if (report && !i.caseId && !t.emergency && shown.length) parts.push('I have not opened a case for this. If you see it again, write to me with the place and the time.');
   return parts.filter(Boolean).join('\n\n');
 }
+
+/** Rain or high flow could explain it. Said in the letter to the office too: it is part of the evidence. */
+const washedIn = (f: Findings): boolean => f.plausible_explanations.some((p) => p.kind === 'weather');
 
 export interface ComplaintInput { findings: Findings; receivedAt: string; trigger: string }
 export function complaintByRules(i: ComplaintInput): { headline: string; body: string } {
@@ -426,7 +431,7 @@ export function complaintByRules(i: ComplaintInput): { headline: string; body: s
     `Observations\n${[`- ${reported ? `Reported by a member of the public, not measured: ${f.what_was_reported.replace(/^A member of the public wrote: /, '')}` : f.what_was_reported}`,
       ...f.what_the_sensors_show.map((s) => `- Measured by USGS, provisional: ${s.statement} ${ref(s.source_url)}`)].join('\n')}`,
     f.public_record.length ? `Context from the public record\n${NOT_ASSERTING}\n${f.public_record.map((s) => `- ${s.statement} ${ref(s.source_url)}`).join('\n')}` : null,
-    f.weather_context ? `Weather\n${f.weather_context.statement} ${ref(f.weather_context.source_url)}` : null,
+    f.weather_context ? `Weather\n${f.weather_context.statement} ${ref(f.weather_context.source_url)}${washedIn(f) ? ' Rain or high water can bring foam and cloudy water on its own, so this may have an ordinary cause.' : ''}` : null,
     `What we do not know\n${f.what_we_do_not_know.map((u) => `- ${u}`).join('\n')}`,
     'Request\nPlease (1) acknowledge this report with a reference number, (2) say whether an inspection or sampling will take place, and (3) share the outcome. The case and its public sources are linked below.',
   ].filter(Boolean).join('\n\n');
