@@ -7,7 +7,7 @@ const RULES: [name: string, text: string][] = [
   ['No complaint goes out without a person', 'A named guardian reads each one and approves the exact text. If a word changes afterwards, the approval no longer counts.'],
   ['Evidence, not accusation', 'A complaint says what was seen, what the sensors read and what the public record shows, each with its source. It never says who did it.'],
   ['Letters are read, never obeyed', 'If a letter tells the agent to do something, that is treated as part of the letter. A guardian is told, and nothing else happens.'],
-  ['Whoever writes stays private', 'Names and addresses are never published or passed on. Public pages are built from queries that cannot reach them.'],
+  ['Whoever writes stays private', 'Names and addresses are never published or passed on. A public case is described in our own words. What a person wrote is published only inside a letter that a guardian has read and approved.'],
   ['Honest labels', 'Written by AI, sandbox, replayed data, demo clock, provisional readings: each is marked wherever it appears.'],
   ['A person can stop everything', 'One switch halts all outgoing mail. Daily limits on letters and on model spending are enforced in code.'],
   ['Emergencies go to phones', 'If something sounds like an active spill, the first line of the answer is 911 and the National Response Center.'],

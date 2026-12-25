@@ -93,7 +93,7 @@ export default async function RiverPage({ params }: Props) {
           <div className="measure space-y-4 lg:order-first">
             <p className="text-28 font-semibold leading-tight">What happens to your letter</p>
             <p>You will watch the agent read your letter, check the gauges and the weather, and write back. If it looks like something a regulator should see, it drafts a complaint for a guardian to approve.</p>
-            <p>Your letter stays private. If a case is opened, the public page describes what you reported, never who you are.</p>
+            <p>If a case is opened, its public page says in our own words what kind of thing was reported, and never who reported it. Your own words become public only if a guardian approves a complaint that quotes them.</p>
           </div>
         </div>
       </section>
