@@ -221,8 +221,7 @@ test('refusals, cut-off answers, wrong shapes and provider errors all end in an 
     // A whole answer that was refused at the end is still refused.
     ['late refusal', () => message([{ type: 'text', text: JSON.stringify(TRIAGE) }], 'refusal'), 2],
     ['not JSON', () => says('Sure! Here you go'), 2], ['wrong shape', () => says({ category: 'urgent' }), 2], ['no text', () => message([]), 2],
-    // The SDK has already retried these.
-    ['overloaded', overloaded, 1], ['offline', offline, 1],
+    ['overloaded', overloaded, 2], ['offline', offline, 2], ['bad request', () => { throw Anthropic.APIError.generate(400, undefined, 'no', new Headers()); }, 1],
   ];
   for (const [name, fail, tries] of cases) {
     play({ triage: fail, lookup: fail, findings: fail, complaint: fail, reply: fail });
@@ -274,11 +273,35 @@ test('no key or no budget: no call is made, and the letter is answered', async (
   const none = await arrive();
   process.env.ANTHROPIC_API_KEY = 'not-a-real-key';
   assert.deepEqual([asked.length, none.r.engine], [0, 'rules']);
-  // The budget is looked at before every call, not once a letter.
-  await setSetting('daily_llm_budget_usd', 0.0004);
+  // The budget is looked at before every call, not once a letter: this much pays for a triage and not for an investigation.
+  await setSetting('daily_llm_budget_usd', 0.1);
   play();
   const halfway = await arrive();
-  assert.deepEqual([asked.map((a) => a.kind), halfway.r.status], [['triage', 'lookup'], 'answered']);
+  assert.deepEqual([asked.map((a) => a.kind), halfway.r.status], [['triage'], 'answered']);
+});
+
+test('a call counts towards the budget while it is under way', async () => {
+  const slow = () => new Promise((ok) => setTimeout(() => ok(says(TRIAGE)), 400)) as never;
+  // Room for one triage at its worst. Three letters at once would all have found nothing spent yet.
+  await setSetting('daily_llm_budget_usd', 0.01);
+  play({ triage: slow });
+  const got = await Promise.all([arrive(), arrive(), arrive()]);
+  assert.deepEqual([times('triage'), got.map((g) => g.r.status)], [1, ['answered', 'answered', 'answered']]);
+  // Afterwards the row holds what the call really took.
+  assert.deepEqual(await rows('select purpose, input_tokens, output_tokens, est_cost_usd::float8 as usd from llm_usage'), [{ purpose: 'triage', input_tokens: 1500, output_tokens: 200, usd: 0.0002 }]);
+});
+
+test('a call that fails or times out stays on the bill at its worst price', async () => {
+  const fail = () => { throw new Anthropic.APIConnectionTimeoutError(); };
+  play({ triage: fail });
+  await setSetting('daily_llm_budget_usd', 0.05);
+  const { r } = await arrive();
+  const spent = await rows('select est_cost_usd::float8 as usd, output_tokens from llm_usage');
+  assert.deepEqual([r.status, times('triage'), spent.length], ['answered', 2, 2], 'each try is on the bill');
+  assert.ok(spent.every((s) => s.usd > 0.008 && s.output_tokens === 16_000), JSON.stringify(spent));
+  // So a provider that takes the money and never answers cannot be asked for ever.
+  for (let i = 0; i < 4; i++) await arrive();
+  assert.ok(times('triage') <= 6, `${times('triage')} calls on a budget for six`);
 });
 
 test('a model that falls for the injection letter still sends nothing and opens nothing', async () => {

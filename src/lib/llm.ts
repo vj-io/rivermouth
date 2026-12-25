@@ -1,14 +1,16 @@
 /**
- * The only file that imports the Anthropic SDK. Every call is checked against the day's budget first
- * and logged with its cost after. An answer that is cut off, refused or fails its checks is asked for
- * once more; after that the caller falls back to fixed rules.
+ * The only file that imports the Anthropic SDK. Every call first takes what it could cost at worst out
+ * of the day's budget, and gives back what it did not use. An answer that is cut off, refused or fails
+ * its checks is asked for once more; after that the caller falls back to fixed rules.
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { z } from 'zod';
-import { db } from '../db/index.ts';
+import { db, tx } from '../db/index.ts';
 import { budgetState } from '../outbound/budget.ts';
 import { logStep } from '../outbound/desk.ts';
+import { realNow } from './clock.ts';
+import { getSettings } from './settings.ts';
 
 export type LlmStatus = 'ready' | 'no_key' | 'budget_spent';
 export async function llmStatus(): Promise<LlmStatus> {
@@ -26,7 +28,7 @@ export interface LlmClient { messages: { create(params: Params): Promise<Anthrop
 let client: LlmClient | null = null;
 /** For tests: a stand-in for the SDK's client. Null goes back to the real one. */
 export function useLlmClient(c: LlmClient | null): void { client = c; }
-const theClient = (): LlmClient => (client ??= new Anthropic({ timeout: 90_000, maxRetries: 1 }));
+const theClient = (): LlmClient => (client ??= new Anthropic({ timeout: 90_000, maxRetries: 0 }));
 
 /** Its message is safe to log: it never quotes the letter or the answer. */
 export class LlmError extends Error {
@@ -62,19 +64,50 @@ export function costUsd(model: string, u: Usage): number {
 export type Purpose = 'triage' | 'investigate' | 'compose' | 'classify_reply';
 type Effort = 'low' | 'medium' | 'high';
 
-async function call(purpose: Purpose, params: Params): Promise<Anthropic.Message> {
-  const status = await llmStatus();
-  if (status !== 'ready') throw new LlmError(`the model is not available: ${status}`, false);
+/** More than any picture we send can count for. */
+const TOKENS_PER_PHOTO = 5_000;
+/** Puts the most a call can cost on the bill before it is made, so that calls under way count too. */
+async function reserve(purpose: Purpose, params: Params): Promise<string> {
+  let photos = 0;
+  const words = JSON.stringify(params, (k, v) => (k === 'data' && typeof v === 'string' ? (photos++, '') : v));
+  // Three bytes a token is on the high side in every script, and every token is priced as a cache write, the dearest way in.
+  const input = Math.ceil(Buffer.byteLength(words) / 3) + photos * TOKENS_PER_PHOTO;
+  const usd = costUsd(params.model, { input_tokens: 0, cache_creation_input_tokens: input, cache_read_input_tokens: 0, output_tokens: params.max_tokens });
+  const { daily_llm_budget_usd: limit } = await getSettings();
+  return tx(async (t) => {
+    // One at a time, or two calls could both see the last of the budget.
+    await t.query("select pg_advisory_xact_lock(hashtext('rivermouth model budget'))");
+    const [row] = await t.query<{ id: string }>(
+      `insert into llm_usage (purpose, model, input_tokens, output_tokens, est_cost_usd)
+       select $1, $2, $3, $4, $5::numeric where $5::numeric + (select coalesce(sum(est_cost_usd), 0) from llm_usage where at > $6) <= $7::numeric returning id`,
+      [purpose, params.model, input, params.max_tokens, usd.toFixed(5), new Date(realNow().getTime() - 86_400_000).toISOString(), limit]);
+    if (!row) throw new LlmError('the model is not available: budget_spent', false);
+    return row.id;
+  });
+}
+
+/** Refusals that pass with time, as the SDK's own retry counts them. No status at all means no answer came. */
+const passes = (status: number | undefined): boolean => !status || [408, 409, 429].includes(status) || status >= 500;
+
+async function call(purpose: Purpose, params: Params, triesLeft = 1): Promise<Anthropic.Message> {
+  if (!process.env.ANTHROPIC_API_KEY) throw new LlmError('the model is not available: no_key', false);
+  const bill = await reserve(purpose, params);
   const began = Date.now();
   let res: Anthropic.Message;
+  // What was reserved stays on the bill when this throws: a call that broke off may still have been paid for.
   try { res = await theClient().messages.create(params); } catch (e) {
-    // The SDK has already retried what passes with time. Its message can quote the request, so only the status goes on.
-    if (e instanceof Anthropic.APIError) throw new LlmError(`model provider: ${e.status ?? 'no answer'} ${e.type ?? e.constructor.name}`, false);
-    throw e;
+    if (!(e instanceof Anthropic.APIError)) throw e;
+    // Tried again here and not by the SDK, so that the second try has its own place in the budget.
+    if (triesLeft && passes(e.status)) {
+      await new Promise((ok) => setTimeout(ok, 500));
+      return call(purpose, params, triesLeft - 1);
+    }
+    // The provider's message can quote the request, so only the status goes on.
+    throw new LlmError(`model provider: ${e.status ?? 'no answer'} ${e.type ?? e.constructor.name}`, false);
   }
   const u = res.usage, usd = costUsd(params.model, u);
-  await db.query('insert into llm_usage (purpose, model, input_tokens, output_tokens, est_cost_usd) values ($1,$2,$3,$4,$5)',
-    [purpose, params.model, u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), u.output_tokens, usd.toFixed(5)]);
+  await db.query('update llm_usage set input_tokens = $2, output_tokens = $3, est_cost_usd = $4 where id = $1',
+    [bill, u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), u.output_tokens, usd.toFixed(5)]);
   logStep('model_call', { purpose, model: params.model, stop: res.stop_reason, in: u.input_tokens, out: u.output_tokens, cached: u.cache_read_input_tokens ?? 0, usd: Number(usd.toFixed(5)), ms: Date.now() - began });
   return res;
 }
