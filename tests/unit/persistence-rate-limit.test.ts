@@ -56,3 +56,15 @@ test('addresses are never stored, and old windows go away', async () => {
   assert.ok(!keys.includes('old'));
   assert.ok(keys.length > 0 && !keys.some((k) => k.includes('203.0.113')));
 });
+
+test('behind two proxies the named header tells people apart, and without the setting it is ignored', async () => {
+  const from = (address: string) => new Request('http://x.test/', { headers: { 'cf-connecting-ip': address, 'x-forwarded-for': `${address}, 10.0.0.9` } });
+  try {
+    process.env.CLIENT_ADDRESS_HEADER = 'cf-connecting-ip';
+    assert.equal(await limit(from('203.0.113.1'), 'two-proxies', 1, 3600), null);
+    assert.equal((await limit(from('203.0.113.1'), 'two-proxies', 1, 3600))?.status, 429);
+    assert.equal(await limit(from('203.0.113.2'), 'two-proxies', 1, 3600), null);
+  } finally { delete process.env.CLIENT_ADDRESS_HEADER; }
+  assert.equal(await limit(from('203.0.113.3'), 'one-proxy', 1, 3600), null);
+  assert.equal((await limit(from('203.0.113.4'), 'one-proxy', 1, 3600))?.status, 429, 'the last hop is the client');
+});
