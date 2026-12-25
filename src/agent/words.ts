@@ -1,0 +1,51 @@
+/** How the river's agent says numbers, times and places, and how outside text is made safe to repeat. */
+import { redactPublic } from '../lib/mail-safety.ts';
+
+/** Both rivers are in Ohio, so times are given as a local reader would read them. */
+const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric' });
+const dayYear = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' });
+/** "10:15 AM EST on December 25", and with the year when it is not this one: archived data must not read as news. */
+export const saidTime = (t: string | Date): string => {
+  const at = new Date(t), old = at.getUTCFullYear() !== new Date().getUTCFullYear();
+  return `${clock.format(at).replace(/\s/g, ' ')} on ${(old ? dayYear : day).format(at)}`;
+};
+export const saidDate = (t: string | Date): string => dayYear.format(new Date(t));
+
+export const num = (v: number): string => v.toLocaleString('en-US', { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 });
+export const rainAmount = (mm: number): string => `${num(Math.round(mm * 10) / 10)} mm (${num(Math.round(mm / 25.4 * 100) / 100)} in)`;
+/** "a", "a and b", "a, b and c" */
+export const list = (xs: string[], last = 'and'): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${last} ${xs.at(-1)}`);
+export const sentence = (s: string): string => { const t = s.trim(); return t && t[0].toUpperCase() + t.slice(1) + (/[.?!"”]$/.test(t) ? '' : '.'); };
+
+/** "the Maumee River", but "Lake Erie" */
+export const called = (b: { name: string; kind: string }): string => (b.kind === 'river' ? `the ${b.name}` : b.name);
+
+/** Cuts at a word, never in the middle of one. */
+export function clip(s: string, max: number): string {
+  if (s.length <= max) return s;
+  return `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+/** "Maumee River at Waterville OH" -> "Waterville" */
+export const gaugePlace = (name: string): string => name.match(/\b(?:at|near) (.+?)(?: [A-Z]{2})?$/)?.[1] ?? name;
+
+const TLD = 'com|org|net|gov|edu|io|info|co|us|example|app|dev|ly|me|xyz|ru|cn|biz|link|site|online|click|top|test|invalid';
+export const LINK = new RegExp(String.raw`(?:https?:\/\/|www\.)[^\s<>"')\]]+|\b(?:[a-z0-9-]+\.)+(?:${TLD})\b(?:\/[^\s<>"')\]]*)?`, 'gi');
+const HOUSE = /\b\d{1,5}[A-Za-z]?\s+(?=(?:[A-Z][\w'’.]*\s+){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Ln|Lane|Dr|Drive|Ct|Court|Blvd|Way|Pl|Place)\b)/g;
+/** Someone else's words, safe to repeat in public: no links, addresses, phone numbers or house numbers. */
+export function tidy(s: string): string {
+  return redactPublic(s.replace(/[\u0000-\u001f\u007f<>]+/g, ' ')).replace(LINK, '[link removed]').replace(HOUSE, '').replaceAll('@', ' at ').replace(/\s+/g, ' ').trim();
+}
+
+/** What a public link is, for the "what I checked" list. */
+export function sourceLabel(url: string): string {
+  if (/waterdata\.usgs\.gov/.test(url)) return 'USGS gauge readings';
+  if (/open-meteo\.com/.test(url)) return 'Rain record, Open-Meteo';
+  if (/echo\.epa\.gov|echodata\.epa\.gov/.test(url)) return 'Permit record, US EPA';
+  if (/water\.usgs\.gov/.test(url)) return 'Permitted dischargers upstream, USGS river network';
+  return 'Source';
+}
+
+export const publicBase = (): string => (process.env.PUBLIC_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+export const caseUrl = (publicId: string): string => `${publicBase()}/cases/${publicId}`;

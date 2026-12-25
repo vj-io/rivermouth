@@ -1,0 +1,59 @@
+/** Opens cases and writes their first ledger entries. Every step can be repeated without doubling anything. */
+import { createHash, randomBytes } from 'node:crypto';
+import { db, json, tx } from '../db/index.ts';
+import { now } from '../lib/clock.ts';
+import { appendEvent, type AppendInput } from '../lib/ledger.ts';
+import { redactPublic } from '../lib/mail-safety.ts';
+import { bodyConfig } from '../lib/registry-file.ts';
+import type { Findings, Triage } from '../lib/schemas.ts';
+import type { Engine } from '../lib/types.ts';
+import { tidy } from './words.ts';
+
+const g = globalThis as { __rivermouthSalt?: string };
+/** Tells two letters from one person apart from two people, without keeping who it was. */
+function reporterHash(address: string): string {
+  const salt = process.env.REPORTER_HASH_SALT || (g.__rivermouthSalt ??= randomBytes(32).toString('hex'));
+  return createHash('sha256').update(address.toLowerCase() + salt).digest('hex');
+}
+
+/** Appends an entry unless this case already has exactly that one, so a retried step does not repeat itself. */
+export async function appendOnce(e: AppendInput): Promise<void> {
+  const [seen] = await db.query('select 1 from case_events where case_id = $1 and kind = $2 and summary = $3 and data @> $4::jsonb', [e.caseId, e.kind, redactPublic(e.summary), json(e.data ?? {})]);
+  if (!seen) await appendEvent(e);
+}
+
+/** About 100 metres: close enough to inspect, not close enough to point at a front door. */
+const coarse = (v: number | null): number | null => (v == null ? null : Math.round(v * 1000) / 1000);
+
+export interface NewCase {
+  slug: string; findings: Findings; engine: Engine;
+  from: { inboundId: string; address: string; triage: Triage } | { anomalyId: string; replayed: boolean };
+}
+/** One case per letter or anomaly, whatever is retried. Numbers follow on without gaps or repeats. */
+export async function openCase(c: NewCase): Promise<{ id: string; publicId: string }> {
+  const at = await now();
+  const citizen = 'inboundId' in c.from ? c.from : null;
+  const [table, ref] = citizen ? ['inbound_messages', citizen.inboundId] : ['anomalies', (c.from as { anomalyId: string }).anomalyId];
+  const made = await tx(async (t) => {
+    // Holding the water body's row makes two new cases on the same river take turns.
+    await t.query('select 1 from water_bodies where slug = $1 for update', [c.slug]);
+    const [have] = await t.query<{ id: string; public_id: string }>(`select c.id, c.public_id from ${table} x join cases c on c.id = x.case_id where x.id = $1`, [ref]);
+    if (have) return { id: have.id, publicId: have.public_id };
+    const prefix = `${bodyConfig(c.slug)!.caseprefix}-${at.getUTCFullYear()}-`;
+    const [last] = await t.query<{ n: number }>('select coalesce(max(substring(public_id from 10)::int), 0) as n from cases where public_id like $1', [`${prefix}%`]);
+    const publicId = prefix + String(last.n + 1).padStart(4, '0');
+    const where = citizen && { description: citizen.triage.location.description && tidy(citizen.triage.location.description), lat: coarse(citizen.triage.location.lat), lon: coarse(citizen.triage.location.lon) };
+    const [row] = await t.query<{ id: string }>(
+      `insert into cases (public_id, water_body, title, trigger, summary, findings, location, reporter_hash, opened_at, is_demo, anomaly_id, engine)
+       values ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,true,$10,$11) returning id`,
+      [publicId, c.slug, c.findings.headline, citizen ? 'citizen_report' : 'sensor_anomaly', c.findings.what_was_reported, json(c.findings), json(where),
+        citizen && reporterHash(citizen.address), at.toISOString(), citizen ? null : ref, c.engine]);
+    await t.query(`update ${table} set case_id = $2 where id = $1`, [ref, row.id]);
+    return { id: row.id, publicId };
+  });
+  const trigger = citizen ? 'citizen_report' : 'sensor_anomaly', replayed = 'replayed' in c.from && c.from.replayed;
+  await appendOnce({ caseId: made.id, kind: 'opened', actor: 'agent', data: { trigger },
+    summary: citizen ? 'Opened after a letter from a member of the public.' : `${replayed ? 'Replay of archived data. ' : ''}Opened after the gauge recorded something the rain and the flow do not account for.` });
+  await appendOnce({ caseId: made.id, kind: 'evidence_added', actor: 'agent', data: { findings: c.findings }, summary: c.findings.headline });
+  return made;
+}
