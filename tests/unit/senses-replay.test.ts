@@ -36,7 +36,12 @@ for (const [id, label] of Object.entries(expected)) {
     for (const steps of [[48], [7, 13, 14, 30, 48]]) {
       const state = await loadReplay(id);
       const found: Detected[] = [];
-      for (const h of steps) found.push(...await playTo(h, Date.parse(state.startedAt)));
+      for (const h of steps) {
+        const step = await playTo(h, Date.parse(state.startedAt));
+        const { cursor } = (await getSettings()).replay!;
+        for (const { anomaly: a } of step) assert.ok(a.started_at <= cursor && (a.ended_at ?? '') <= cursor, `${a.started_at} seen at ${cursor}`);
+        found.push(...step);
+      }
       assert.equal((await getSettings()).replay!.done, true);
       assert.ok(found.every((d) => d.anomaly.source === 'replay'));
       runs.push(found.map(summary));
@@ -51,7 +56,10 @@ for (const [id, label] of Object.entries(expected)) {
 
 test('while loaded, vitals and tools show the replay only up to its cursor; clearing removes it', async () => {
   const state = await loadReplay('cuyahoga-2025-07-25');
-  await playTo(30, Date.parse(state.startedAt));
+  await setSetting('replay', { ...(await getSettings()).replay!, startedAt: new Date(Date.parse(state.startedAt) - 12_505).toISOString() });
+  const [first, second] = await Promise.all([stepReplay(), stepReplay()]);
+  assert.ok(first.length > 0);
+  assert.deepEqual(second, [], 'a second caller must not be handed the same changes');
   const vitals = (await getVitals('cuyahoga'))!;
   const turbidity = vitals.gauges[0].vitals.find((v) => v.code === '63680')!;
   assert.equal(vitals.mode, 'replay');

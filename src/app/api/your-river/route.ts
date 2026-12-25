@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 const bad = () => Response.json({ error: 'lat and lon must be numbers, lat -90 to 90, lon -180 to 180' }, { status: 400 });
 
 export async function GET(request: Request) {
-  // rate limit
+  // rate limit: await limit(request, 'your-river', 30, 3600)
   const q = new URL(request.url).searchParams;
   const [a, b] = [q.get('lat'), q.get('lon')];
   // Checked as text first: Number('') and Number(null) are both 0.

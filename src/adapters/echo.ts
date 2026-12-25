@@ -38,15 +38,19 @@ const str = (s: string | null | undefined) => (s ? clean(s) : null);
 export function parseRows(body: unknown): Record<string, Compliance> {
   const p = rows.safeParse(body);
   if (!p.success) throw new SourceError('ECHO answered in a shape that was not expected');
-  return Object.fromEntries(p.data.Results.Facilities.map((f) => [f.SourceID, {
+  return Object.fromEntries(p.data.Results.Facilities.map((f) => {
+    const inViolationNow = f.CWPViolStatus === 'Yes' ? true : f.CWPViolStatus === 'No' ? false : null;
+    return [f.SourceID, {
     name: str(f.CWPName),
     status: str(f.CWPPermitStatusDesc),
     quartersInNonCompliance: num(f.CWPQtrsWithNC),
     quartersInSignificantNonCompliance: num(f.CWPQtrsWithSNC),
-    significant: f.CWPSNCStatus ? !/^no/i.test(f.CWPSNCStatus) : null,
-    inViolationNow: f.CWPViolStatus === 'Yes' ? true : f.CWPViolStatus === 'No' ? false : null,
+    // ECHO puts text here (the kind of violation) only for a significant one, and null otherwise.
+    significant: f.CWPSNCStatus ? true : inViolationNow === null ? null : false,
+    inViolationNow,
     reportUrl: reportUrl(f.SourceID),
-  }]));
+  }];
+  }));
 }
 
 /** Ids ECHO does not know are simply absent from the result. */

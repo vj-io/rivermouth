@@ -49,9 +49,11 @@ export async function refreshNetwork(): Promise<void> {
         npdes_id: f.npdesId, name: records?.[f.npdesId]?.name ?? f.name, lat: f.lat, lon: f.lon, comid: f.comid,
         compliance: records?.[f.npdesId] ?? null,
       }));
+      // When ECHO is down, the list we already have is better than one with the records blanked
+      // and the terminated permits back in it.
+      const keep = !records && (await facilitiesOf(body.slug)).length > 0;
       await tx(async (t) => {
-        // When ECHO is down, keep the last record we had rather than blanking it.
-        await t.query(
+        if (!keep) await t.query(
           `insert into facilities (npdes_id, water_body, name, lat, lon, comid, compliance, echo_url)
            select npdes_id, $2, name, lat, lon, comid, nullif(compliance, 'null'::jsonb), 'https://echo.epa.gov/detailed-facility-report?fid=' || npdes_id
            from jsonb_to_recordset($1::jsonb) as r(npdes_id text, name text, lat double precision, lon double precision, comid text, compliance jsonb)
@@ -60,7 +62,7 @@ export async function refreshNetwork(): Promise<void> {
              lat = excluded.lat, lon = excluded.lon, comid = excluded.comid,
              compliance = coalesce(excluded.compliance, facilities.compliance), fetched_at = now()`,
           [json(rows), body.slug]);
-        await t.query('delete from facilities where water_body = $1 and not (npdes_id = any($2::text[]))', [body.slug, rows.map((r) => r.npdes_id)]);
+        if (!keep) await t.query('delete from facilities where water_body = $1 and not (npdes_id = any($2::text[]))', [body.slug, rows.map((r) => r.npdes_id)]);
         const value: Cached = {
           riverline, downstreamLine, dischargersAt: now.toISOString(),
           complianceAt: records ? now.toISOString() : have?.value.complianceAt ?? null,

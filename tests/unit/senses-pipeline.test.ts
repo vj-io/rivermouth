@@ -73,6 +73,28 @@ test('two passes at once report each change once', async () => {
   assert.deepEqual(closed.flat().map((d) => d.change), ['closed']);
 });
 
+test('fault-coded readings and events older than eight days raise nothing', async () => {
+  await db.query('delete from anomalies');
+  await db.query("update readings set qualifier = 'ICE' where site = $1 and param = '63680' and v > 100", [SITE]);
+  assert.deepEqual(await detect('live', at(767)), []);
+  await db.query("update readings set qualifier = 'URBAN' where site = $1 and param = '63680'", [SITE]);
+  // Quiet readings carry on for another week, so the old spike is in view but too old to report.
+  await saveReadings('live', Array.from({ length: 700 }, (_, k) => ({ site: SITE, param: '63680', t: at(768 + k).toISOString(), v: 10 + (k % 5), approval: null, qualifier: null })));
+  assert.deepEqual(await detect('live', at(672 + 8 * 96 + 20)), []);
+  await db.query('delete from readings where site = $1 and t > $2', [SITE, at(767).toISOString()]);
+  assert.equal((await detect('live', at(767))).length, 2);
+});
+
+test('after the backfill a poll asks only for what is new', async () => {
+  const recent = new Date(Date.now() - 2 * 3_600_000);
+  await saveReadings('live', [{ site: 'USGS-04193500', param: '00010', t: recent.toISOString(), v: 4, approval: null, qualifier: null }]);
+  urls = [];
+  await pollSensors();
+  const asked = (code: string) => new URL(urls.find((u) => u.includes('04193500') && u.includes(`parameter_code=${code}`))!).searchParams.get('time')!;
+  assert.equal(Date.parse(asked('00010').split('/')[0]), recent.getTime() - 3_600_000);
+  assert.ok(Date.now() - Date.parse(asked('00065').split('/')[0]) > 7.9 * 86_400_000);
+});
+
 test('vitals: fresh, fault-coded, stale and dark', async () => {
   const vital = async (asOf: Date, code = '63680') => (await vitalsAt('maumee', 'live', asOf))[0].vitals.find((v) => v.code === code)!;
   assert.equal((await vital(at(767))).state, 'normal');
@@ -82,6 +104,10 @@ test('vitals: fresh, fault-coded, stale and dark', async () => {
   assert.equal(old.latest!.t, at(767).toISOString(), 'the last good reading keeps its own time');
   await db.query("update readings set qualifier = 'ICE' where site = $1 and param = '63680' and t = $2", [SITE, at(767).toISOString()]);
   assert.equal((await vital(at(767))).state, 'suspect');
+  await db.query("update readings set qualifier = null, v = 40 where site = $1 and param = '63680' and t = $2", [SITE, at(767).toISOString()]);
+  const high = await vital(at(767));
+  assert.deepEqual([high.state, high.reason.startsWith('Above its usual range')], ['normal', true]);
+  assert.match((await vital(at(700))).reason, /^Within its usual range/);
   const cuy = (await vitalsAt('cuyahoga', 'live', at(767)))[0];
   assert.equal(cuy.vitals.find((v) => v.code === '00400')!.state, 'dark');
   assert.ok((await vital(at(767))).series.length <= 168);

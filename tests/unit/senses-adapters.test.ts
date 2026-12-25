@@ -71,6 +71,10 @@ test('ECHO rows parse; recent non-compliance comes only from what ECHO says', as
   assert.equal(recentNonCompliance(rows.OH0033871), false);
   assert.equal(recentNonCompliance(null), null);
   assert.equal(recentNonCompliance({ ...rows.OH0033871, inViolationNow: null }), null);
+  const body = fixture('echo.get_qid.compliance');
+  body.Results.Facilities[0].CWPSNCStatus = 'Noncompliance';
+  assert.equal(Object.values(parseRows(body))[0].significant, true);
+  assert.equal(rows.OH0020591.significant, false);
   answer(fixture('echo.get_facilities.by-permit'), fixture('echo.get_qid.compliance'));
   assert.equal(Object.keys(await compliance(['OH0033871', 'OH0020591', 'OH0021865'])).length, 3);
   assert.equal(calls.length, 2);

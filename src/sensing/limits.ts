@@ -18,7 +18,8 @@ export const FLATLINE_COUNT: Record<string, number> = {
 
 /**
  * USGS qualifier codes that mean the value cannot be trusted. A year of the archive carried only
- * URBAN and FORCEINTERPOLATION, both kept (DECISIONS 5); these are the fault words USGS uses.
+ * URBAN and FORCEINTERPOLATION, both kept (DECISIONS 5). Apart from DISCONTINUED, seen on an old
+ * row, this list of fault words is unverified: none appeared in the archive that was read.
  */
 const FAULTS = /^(EQUIP|EQP|MAINT|MNT|ICE|DISCONTINUED|BACKWATER)/i;
 export const faultCode = (qualifier: string | null): boolean => !!qualifier?.split(',').some((q) => FAULTS.test(q));

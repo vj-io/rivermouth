@@ -39,8 +39,9 @@ let running: Promise<Detected[]> | null = null;
 
 /** Moves the cursor on (about a day of archive per ten seconds of real time) and returns what the detector found. */
 export function stepReplay(): Promise<Detected[]> {
-  // Two callers at once share one pass.
-  return (running ??= advance().finally(() => { running = null; }));
+  // A second caller waits for the pass in hand and gets nothing, so each change is acted on once.
+  if (running) return running.then(() => []);
+  return (running = advance().finally(() => { running = null; }));
 }
 
 async function advance(): Promise<Detected[]> {

@@ -78,7 +78,14 @@ async function vital(source: DataSource, g: RiverGauge, code: string, asOf: Date
   if (!rule) return set('normal', 'Reporting. No alert rule applies to this measure on its own.');
   const fault = faultCheck(trusted(week), code, asOf);
   if (fault.suspect) return set('suspect', `The sensor may be at fault: ${fault.reasons.join('; ')}.`);
-  if (!event) return set('normal', base.baseline ? 'Within its usual range for the past week.' : 'Reporting. Not enough history yet to say what is usual.');
+  if (!event) {
+    const band = base.baseline;
+    if (!band) return set('normal', 'Reporting. Not enough history yet to say what is usual.');
+    const side = last.v > band.high ? 'Above' : last.v < band.low ? 'Below' : null;
+    return set('normal', side
+      ? `${side} its usual range for the past week, but not by enough, or not for long enough, to count as an event.`
+      : 'Within its usual range for the past week.');
+  }
   const moved = `${event.direction === 'high' ? 'Above' : 'Below'} its usual level since ${utc(event.started_at)}`;
   if (event.context_label === 'storm_explained') return set('normal', `${moved}, which fits ordinary storm runoff.`);
   if (event.context_label === 'unexplained') return set('unexplained', `${moved}, and neither rain nor river flow accounts for it.`);
