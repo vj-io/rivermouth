@@ -8,7 +8,7 @@ import { defineConfig } from '@playwright/test';
 const port = Number(process.env.E2E_PORT ?? 3104), baseURL = `http://localhost:${port}`;
 export default defineConfig({
   testDir: 'tests/e2e',
-  outputDir: '.data/e2e-results',
+  outputDir: `.data/e2e-results-${port}`,
   workers: 2,
   timeout: 45_000,
   reporter: [['list']],

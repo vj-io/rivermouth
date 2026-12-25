@@ -13,7 +13,7 @@ import { siteStatus, vitalsOf } from '@/server/status';
 
 export default async function Home() {
   const up = (await siteStatus()).database, { emergency } = loadRegistryFile();
-  const [bodies, news, cases, alerts] = up ? [await readBodies(), await readNews(6), await readCases(null, 50), await readAlerts('lake-erie', 1)] : [[], [], [], []];
+  const [bodies, news, cases, alerts] = up ? await Promise.all([readBodies(), readNews(6), readCases(null, 50), readAlerts('lake-erie', 1)]) : [[], [], [], []];
   const vitals = Object.fromEntries(await Promise.all(bodies.map(async (b) => [b.slug, await vitalsOf(b.slug)] as const)));
 
   return (

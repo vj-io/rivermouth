@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { logStep, safeError } from '../outbound/desk.ts';
 import type { SensorTools, ToolResult } from '../sensing/tools.ts';
-import { gaugePlace, rainAmount } from './words.ts';
+import { gaugePlace, rainAmount, writtenTimes } from './words.ts';
 
 export type ToolName = keyof SensorTools;
 /** Told to the writer as it happens. */
@@ -47,12 +47,12 @@ export class Toolbox {
   async call(name: ToolName, input: Record<string, unknown> = {}): Promise<{ ok: true; result: ToolResult } | { ok: false; error: string }> {
     try {
       const result = await (this.tools[name] as (a: unknown) => Promise<ToolResult>).call(this.tools, input);
-      const text = JSON.stringify(result.data);
+      const text = writtenTimes(JSON.stringify(result.data));
       const add = (url: string, t: string) => this.sources.set(url, `${this.sources.get(url) ?? ''}\n${t}`);
       add(result.source_url, text);
       // The conditions cover several gauges, each with its own public page.
       const gauges = name === 'get_current_conditions' ? conditionsShape.safeParse(result.data) : null;
-      if (gauges?.success) for (const g of gauges.data) add(g.source_url, JSON.stringify(g));
+      if (gauges?.success) for (const g of gauges.data) add(g.source_url, writtenTimes(JSON.stringify(g)));
       const listed = dischargersShape.safeParse(result.data);
       if (listed.success) for (const f of listed.data.listed) this.facilityNames.add(f.name);
       const one = z.object({ permit_id: z.string(), name: z.string() }).safeParse(result.data);

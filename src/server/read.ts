@@ -28,11 +28,11 @@ const toPublic = (b: WaterBody): PublicBody => ({
 });
 export const readBodies = async (): Promise<PublicBody[]> => (await getBodies()).map(toPublic);
 
-export type PublicAnomaly = Pick<AnomalyRow, 'id' | 'site' | 'param' | 'direction' | 'started_at' | 'ended_at' | 'peak_at' | 'peak_value' | 'baseline_median' | 'context_label' | 'sensor_suspect' | 'source'> & { rationale: string[] };
+export type PublicAnomaly = Pick<AnomalyRow, 'id' | 'site' | 'param' | 'direction' | 'started_at' | 'ended_at' | 'peak_at' | 'peak_value' | 'baseline_median' | 'context_label' | 'sensor_suspect' | 'source'> & { rationale: string[]; healthy: boolean };
 export async function readAnomalies(slug: string, limit = 8): Promise<PublicAnomaly[]> {
   return db.query<PublicAnomaly>(
     `select id, site, param, direction, started_at, ended_at, peak_at, peak_value, baseline_median, context_label, sensor_suspect, source,
-            coalesce(context->'rationale', '[]'::jsonb) as rationale
+            coalesce(context->'rationale', '[]'::jsonb) as rationale, coalesce(context->>'healthy' = 'true', false) as healthy
        from anomalies where water_body = $1 order by started_at desc limit $2`, [slug, limit]);
 }
 

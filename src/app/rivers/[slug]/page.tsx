@@ -25,11 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function RiverPage({ params }: Props) {
   const { slug } = await params;
-  const bodies = await readBodies(), body = bodies.find((b) => b.slug === slug);
-  if (!body) notFound();
-  const [vitals, map] = await Promise.all([vitalsOf(slug), mapOf(slug)]);
+  if (!bodyConfig(slug)) notFound();
+  const [bodies, vitals, map, events, cases, alerts] = await Promise.all([readBodies(), vitalsOf(slug), mapOf(slug), readAnomalies(slug), readCases(slug), readAlerts(slug)]);
+  const body = bodies.find((b) => b.slug === slug)!;
   // While a replay runs its events come first: they are what the charts are showing.
-  const anomalies = (await readAnomalies(slug)).sort((a, b) => Number(b.source === vitals?.mode) - Number(a.source === vitals?.mode)), cases = await readCases(slug), alerts = await readAlerts(slug);
+  const anomalies = events.sort((a, b) => Number(b.source === vitals?.mode) - Number(a.source === vitals?.mode));
   const names = Object.fromEntries(bodies.map((b) => [b.slug, b.name]));
   const to = vitals?.replay ? Date.parse(vitals.replay.cursor) : Date.now(), from = to - 7 * 86_400_000;
   const all = vitals?.gauges.flatMap((g) => g.vitals) ?? [], dark = all.filter((v) => v.state === 'dark').length;

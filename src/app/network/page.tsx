@@ -10,7 +10,7 @@ import { vitalsOf } from '@/server/status';
 export const metadata: Metadata = { title: 'The network', description: 'Which water runs into which, and the letters their agents send each other.' };
 
 export default async function Network() {
-  const bodies = await readBodies(), alerts = await readAlerts(null, 20), cases = await readCases(null, 50);
+  const [bodies, alerts, cases] = await Promise.all([readBodies(), readAlerts(null, 20), readCases(null, 50)]);
   const vitals = new Map(await Promise.all(bodies.map(async (b) => [b.slug, await vitalsOf(b.slug)] as const)));
   const names = Object.fromEntries(bodies.map((b) => [b.slug, b.name]));
   const week = Date.now() - 7 * 86_400_000, writing = [...new Set(alerts.filter((a) => Date.parse(a.at) > week).map((a) => a.from))];

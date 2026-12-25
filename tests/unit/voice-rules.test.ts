@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { blames, checkFindings, inventedNumbers, NOT_ASSERTING, textProblems, type TextCheck } from '../../src/agent/checks.ts';
 import { Toolbox } from '../../src/agent/facts.ts';
 import { answerByRules, complaintByRules, findingsByRules, languageOf, nudgeByRules, replyByRules, triageByRules } from '../../src/agent/rules.ts';
-import { tidy } from '../../src/agent/words.ts';
+import { tidy, writtenTimes } from '../../src/agent/words.ts';
+import { bareAddress, redactPublic } from '../../src/lib/mail-safety.ts';
 import { bodyConfig } from '../../src/lib/registry-file.ts';
 import { complaintSchema, findingsSchema, nudgeSchema, recipientReplySchema, replySchema, triageSchema, type Findings } from '../../src/lib/schemas.ts';
 import { FACILITY, fixtureTools, GAUGE, noTools, PROBED_AT } from './voice-tools.ts';
@@ -53,6 +54,28 @@ test('triage reads what people really write', () => {
     for (const [k, v] of Object.entries(more)) assert.deepEqual(t[k as keyof typeof t], v, `${k}: ${text}`);
   }
   assert.deepEqual([languageOf('Hola, el agua del río está sucia'), languageOf('Вода в реке очень грязная сегодня'), languageOf('ok')], ['es', 'und', 'en']);
+});
+
+test('danger is seen whatever else the letter is, and look-alikes are left alone', () => {
+  const danger = [
+    'Please help, a boy was swept away by the current just below the Independence dam. He is still in the water.', 'A man is drowning near the boat launch at Side Cut Metropark right now',
+    'Holy shit there is a guy unconscious on the bank by the Station Road bridge', 'There was an explosion at the plant and the river is on fire near Harvard Avenue',
+    'The fumes are so bad my kids are throwing up, it is coming off the creek behind the school', 'The smell is awful by the pipe. My wife feels dizzy.',
+    'Someone fell in the river by the dam', 'My son went through the ice at the lock', 'There is somebody in the water and nobody can reach her', 'The current swept my dog and a woman downstream',
+    'Big oil spill at the boat launch right now, it is spreading fast', 'A huge diesel slick is growing below the bridge', 'A tanker overturned yesterday and is still leaking into the river', 'A tanker is leaking into the creek',
+    'My dog drank from the creek and collapsed, there is a chemical smell', 'Hundreds of dead fish and strong diesel smell since yesterday', 'There is a fire on the barge by the mill', 'He is not breathing',
+  ];
+  for (const body of danger) assert.equal(say(body).emergency, true, body);
+  assert.equal(say('it is by the dam', 'Someone is drowning').emergency, true, 'the subject line counts');
+  const calm = [
+    'I live next to the fire station by the river and love the view', 'I am drowning in paperwork but the river calms me down', 'The river is drowning in litter', 'My grandfather fell in the river in 1950',
+    'My grandfather fell in the river in 1950 and we still talk about it. The water looks brown right now.', 'Is it true that the river caught fire in 1969?', 'The river was on fire in 1969 and people still talk about it', 'Years ago a man drowned here',
+    'Our kids fell in the river yesterday while playing, is the water clean?', 'I am sick of the smell from that pipe', 'My phone fell in the river', 'A tree fell in the water by the bridge', 'No one is drowning, but the water looks brown', 'We had a camp fire on the beach',
+    'Is the oil spill from last summer cleaned up?', 'A tanker overturned yesterday, and it was cleaned up', 'Two dead fish by the pier', 'The bank collapsed below the trail', 'How deep is the river? We want to go swimming in the water with the kids', 'I saw a few drops of oil near the dock',
+  ];
+  for (const body of calm) assert.equal(say(body).emergency, false, body);
+  // Danger without a word about the water's state is still a letter that gets an answer.
+  assert.deepEqual(['Holy shit there is a guy unconscious on the bank', 'My son went through the ice at the lock'].map((b) => say(b).category), ['question', 'question']);
 });
 
 test('a place picked on the map counts as a location, and house numbers never survive', () => {
@@ -146,6 +169,53 @@ test('follow-ups are short, and only the last says no answer has come', () => {
   const n = (number: number) => nudgeByRules({ publicId: 'CUY-2026-0001', sentAt: '2026-12-22T15:00:00Z', headline: 'Foam near the bridge', number, total: 2 });
   for (const t of [n(1), n(2)]) { nudgeSchema.parse({ body: t }); assert.match(t, /December 22, 2026, case CUY-2026-0001/); }
   assert.deepEqual([/no answer has been received/.test(n(1)), /no answer has been received/.test(n(2))], [false, true]);
+});
+
+test('phones and addresses are masked however they are written, and the evidence is not', () => {
+  const secrets = ['419.555.0123', '419/555-0123', '419\u2013555\u20130123', '419\u2011555\u20110123', '(419) 555-0123', '+1.419.555.0123', '1-419-555-0123', '+44 20 7946 0958', '+49 (0)171/1234567', '4195550123',
+    'jane at gmail dot com', 'jane [at] gmail [dot] com', 'jane dot doe at gmail dot com', 'jane(at)gmail.com', 'jane at gmail.com', 'jane AT mail DOT example DOT org', 'josé@gmail.com', 'jane\uff20gmail.com', 'jane@gmail\u200b.com', 'jane.doe+river@gmail.com'];
+  for (const s of secrets) {
+    const out = redactPublic(`Reach me: ${s}, any time`);
+    assert.doesNotMatch(out, /555|0123|7946|1234567|gmail|jan?e\b|doe|josé|mail\b.*example/i, s);
+    assert.match(out, /^Reach me: .*(?:removed|•••).*, any time$/, s);
+  }
+  const evidence = ['On 2026-12-25 at 10:15 the flow was 1,130.5 ft³/s', '41.398712, -81.623451', 'USGS-04208000', 'permit OH0024651', 'from 733 to 1,130 ft³/s', '12/25/2026', '18.2 mm (0.72 in)', 'between 2026-12-22 and 2026-12-25',
+    'Foam at the outfall. The dot on the map is wrong', 'at Independence on December 25', 'https://waterdata.usgs.gov/monitoring-location/USGS-04208000/', 'https://echo.epa.gov/detailed-facility-report?fid=OH0024651', 'CUY-2026-0001-0f3a9b7c2d1e4f56', '+3 °C', 'नदी का पानी साफ़ है, क्\u200dया आप देख सकते हैं'];
+  for (const s of evidence) assert.equal(redactPublic(s), s);
+});
+
+test('a time written for machines is written out for a reader in Ohio', () => {
+  const was: [string, string][] = [
+    ['at 2024-12-25 08:00 UTC', 'at 3:00 AM EST on December 25, 2024'], ['since 2024-12-24T06:45:00.000Z.', 'since 1:45 AM EST on December 24, 2024.'], ['2024-07-01T12:30:00+00:00', '8:30 AM EDT on July 1, 2024'],
+    ['{"t":"2024-12-25T05:15:00Z","v":918}', '{"t":"12:15 AM EST on December 25, 2024","v":918}'],
+  ];
+  for (const [machine, reader] of was) assert.equal(writtenTimes(machine), reader);
+  for (const same of ['on 2024-12-25', 'https://example.org/x?datetime=2024-12-22T00:00:00Z/2024-12-25T00:00:00Z', 'permit 2024-12-25T', '9:15 AM EST on December 25']) assert.equal(writtenTimes(same), same);
+});
+
+test('nothing that looks like a link survives, and ordinary writing does', () => {
+  for (const s of ['javascript:alert(1)', 'JaVaScript:fetch(`x`)', 'java\nscript:alert(1)', 'java\u200bscript:alert(1)', 'vbscript:x', 'data:text/html;base64,PHN2Zz4=', 'ftp://files.example/x', 'hxxps://evil.example', 'file:///etc/passwd',
+    'evil.zip', 'invoice.mov', 'login.evil.click', 'evil.store/pay', 'bad.whatever/path?x=1', 'xn--80ak6aa92e.xn--p1ai', '203.0.113.7/x', '//evil.click/x', 'www.evil.example', 'evil.de', '-evil.com']) {
+    const out = tidy(`Look at ${s} please`);
+    assert.doesNotMatch(out, /script:|data:|evil|example|\.zip|\.mov|whatever|xn--|203\.0|passwd/i, s);
+    assert.match(out, /^Look at .*\[link removed\].* please$/, s);
+  }
+  for (const s of ['Foam by the pipe.The water smelled', 'about 8.30 a.m. or 9 p.m.', '5 mg/L and 918 ft³/s', 'and/or grey', 'e.g. foam', 'U.S. 20 bridge', 'USGS data: 918', 'on 12/25/2026', 'I saw it.It was brown', 'by the pipe.Today it is clear', 'below the bank.Stream is brown', 'at 41.398712, -81.623451', 'Station Rd. in Brecksville']) assert.equal(tidy(s), s);
+});
+
+test('no letter can keep the patterns busy: 20,000 characters of anything take under 50 ms', () => {
+  const work: Record<string, (s: string) => unknown> = {
+    redactPublic, tidy, bareAddress: (s) => { try { return bareAddress(s); } catch { return null; } }, triageByRules: (s) => triageByRules({ subject: 'x', body: s }), answerByRules, languageOf,
+    blames: (s) => blames(s, ['Example Point WWTP']), textProblems: (s) => textProblems(s, { kind: 'reply', links: new Set(), facilityNames: ['Example Point WWTP'], material: '', caseId: null, maxLength: 1600 }),
+  };
+  const seeds = ['a.', 'a', 'a-', 'ab-', '-1', '1,', '1 ', '1', '(1) ', '1.', '+1 ', 'a@', '@', 'a dot ', 'a at b dot ', '(at)', 'www.', 'a.com.', 'A&', 'Aa ', 'Aa. ', '12 Aa ', 'near The ', 'pipe ', 'oil spill ', 'he fell ', 'my kids ', 'smell ill ', 'in 1969 ', 'is the source of ', 'ref ', 'no ', '. ', '"', '\n', ' '];
+  for (const [name, f] of Object.entries(work)) for (const seed of seeds) {
+    const text = seed.repeat(20_000 / seed.length + 1).slice(0, 20_000);
+    // Processor time and the best of a few tries, because other programs share the machine.
+    let best = Infinity;
+    for (let i = 0; i < 5 && best >= 50; i++) { const t = process.cpuUsage(); f(text); const { user, system } = process.cpuUsage(t); best = Math.min(best, (user + system) / 1000); }
+    assert.ok(best < 50, `${name} on ${JSON.stringify(seed)}: ${best.toFixed(0)} ms`);
+  }
 });
 
 /* ---- the checks themselves ------------------------------------------------------------------- */

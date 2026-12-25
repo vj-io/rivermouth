@@ -127,7 +127,8 @@ async function collectMail(deps: Deps): Promise<void> {
 /** detect() reports a change once, so what it calls for is written down before any of it is tried. */
 async function remember(found: Detected[]): Promise<void> {
   const tasks = found.flatMap(({ anomaly, action, change }) =>
-    (change === 'closed' ? ['all_clear'] : action === 'investigate' ? ['alert', 'investigate'] : action === 'review' ? ['alert'] : [])
+    // An event that stayed in the healthy range raised no warning, so it has nothing to clear.
+    (change === 'closed' ? ((anomaly.context as { healthy?: boolean } | null)?.healthy ? [] : ['all_clear']) : action === 'investigate' ? ['alert', 'investigate'] : action === 'review' ? ['alert'] : [])
       .map((task) => ({ anomaly_id: anomaly.id, task })));
   if (!tasks.length) return;
   await db.query('insert into event_tasks (anomaly_id, task) select anomaly_id, task from jsonb_to_recordset($1::jsonb) as t(anomaly_id uuid, task text) on conflict do nothing', [json(tasks)]);

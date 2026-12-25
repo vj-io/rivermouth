@@ -1,8 +1,15 @@
 /** How numbers, times and measures are written on every page. Pure. */
+// Building a formatter is slow and a page of charts has hundreds of labels, so each kind is built once.
+const built = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>();
+function once<F extends Intl.NumberFormat | Intl.DateTimeFormat>(key: string, make: () => F): F {
+  if (!built.has(key)) built.set(key, make());
+  return built.get(key) as F;
+}
+const fixed = (v: number, min: number, max: number) => once(`n${min},${max}`, () => new Intl.NumberFormat('en-US', { minimumFractionDigits: min, maximumFractionDigits: max })).format(v);
 const DIGITS: Record<string, number> = { '00060': 0, '00095': 0, '00300': 1, '00400': 1, '00010': 1, '00065': 2 };
 export function num(v: number, code = ''): string {
   const d = DIGITS[code] ?? (Math.abs(v) >= 100 ? 0 : 1);
-  return v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: code === '00300' || code === '00400' ? d : 0 });
+  return fixed(v, code === '00300' || code === '00400' ? d : 0, d);
 }
 /** Two or three round values between lo and hi, for a chart's value axis, each written with the digits its step needs. */
 export function levels(lo: number, hi: number): { v: number; label: string }[] {
@@ -10,10 +17,10 @@ export function levels(lo: number, hi: number): { v: number; label: string }[] {
     const step = m * 10 ** p, first = Math.ceil(lo / step), n = Math.floor(hi / step) - first + 1;
     if (n < 2) continue;
     const digits = Math.max(0, (m === 2.5 ? 1 : 0) - p);
-    return Array.from({ length: n }, (_, i) => { const v = +((first + i) * step).toFixed(digits); return { v, label: v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) }; });
+    return Array.from({ length: n }, (_, i) => { const v = +((first + i) * step).toFixed(digits); return { v, label: fixed(v, digits, digits) }; });
   }
 }
-const part = (t: string, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleString('en-GB', { timeZone: 'UTC', ...o });
+const part = (t: string, o: Intl.DateTimeFormatOptions) => once(`d${JSON.stringify(o)}`, () => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o })).format(new Date(t));
 /** 25 Dec, 14:30 UTC */
 export const when = (t: string) => `${part(t, { day: 'numeric', month: 'short' })}, ${part(t, { hour: '2-digit', minute: '2-digit' })} UTC`;
 /** 25 December 2026 */

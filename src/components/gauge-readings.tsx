@@ -2,7 +2,7 @@ import type { GaugeVitals, Vital } from '@/lib/types';
 import type { PublicAnomaly } from '@/server/read';
 import { count, lastSeen, num, PLAIN, placeOf, plainName, when } from './format';
 import { Listen } from './listen';
-import { CONTEXT, Standing, standing, State } from './marks';
+import { CONTEXT, HEALTHY_EVENT, Standing, standing, State } from './marks';
 import { DayTable, VitalChart } from './vital-chart';
 
 const listed = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
@@ -20,7 +20,7 @@ export function GaugeReadings({ gauge: g, anomalies, from, to }: { gauge: GaugeV
       <ul className="xl:grid xl:grid-cols-2 xl:gap-x-14">
         {live.map((v) => {
           const name = plainName(v.code, v.name);
-          const marks = anomalies.filter((a) => a.site === g.site && a.param === v.code && Date.parse(a.ended_at ?? a.peak_at) > from).map((a) => ({ from: a.started_at, to: a.ended_at ?? new Date(to).toISOString(), state: a.context_label === 'unexplained' ? 'unexplained' as const : 'watch' as const }));
+          const marks = anomalies.filter((a) => a.site === g.site && a.param === v.code && Date.parse(a.ended_at ?? a.peak_at) > from).map((a) => ({ from: a.started_at, to: a.ended_at ?? new Date(to).toISOString(), state: a.context_label === 'unexplained' && !a.healthy ? 'unexplained' as const : 'watch' as const }));
           return (
             <li key={v.code} className="grid gap-x-10 gap-y-3 border-b border-shoal-2 py-4 md:grid-cols-[14rem_minmax(0,1fr)] md:py-6">
               {/* On a phone: name and value side by side, and the reason only when something is out of the ordinary. */}
@@ -70,9 +70,9 @@ export function GaugeReadings({ gauge: g, anomalies, from, to }: { gauge: GaugeV
 }
 
 export function Anomalies({ items, place }: { items: PublicAnomaly[]; place: (site: string) => string }) {
-  if (!items.length) return <p className="mt-4 measure">No unusual readings on record. The agent looks every ten minutes.</p>;
+  if (!items.length) return <p className="mt-4 measure">No unusual readings on record. The agent looks every fifteen minutes.</p>;
   const row = (a: PublicAnomaly) => {
-    const c = a.context_label ? CONTEXT[a.context_label] : null;
+    const c = a.healthy ? HEALTHY_EVENT : a.context_label ? CONTEXT[a.context_label] : null;
     return (
       <li key={a.id} className="grid gap-x-10 gap-y-2 border-b border-shoal-2 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] md:py-5">
         <div>

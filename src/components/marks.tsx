@@ -41,6 +41,7 @@ export const CONTEXT: Record<ContextLabel, { word: string; state: VitalState; me
   possible_road_salt: { word: 'Possibly road salt', state: 'watch', meaning: 'A winter rise in dissolved salts with melt or rain. Worth a look.' },
   unexplained: { word: 'Unexplained', state: 'unexplained', meaning: 'The flow was steady and there was no real rain. The agent investigates.' },
 };
+export const HEALTHY_EVENT = { word: 'Unusual, but healthy', state: 'normal' as VitalState, meaning: 'A change for this river, within what water life needs. Noted, and nothing more.' };
 
 export function Time({ t }: { t: string }) { return <time dateTime={t} className="whitespace-nowrap">{when(t)}</time>; }
 export function Sandbox() {

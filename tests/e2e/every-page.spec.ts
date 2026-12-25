@@ -102,3 +102,19 @@ test.describe('without JavaScript', () => {
     }
   });
 });
+
+test('only the scripts of this very response may run', async ({ page }) => {
+  const policies = [];
+  for (const path of ['/', '/', '/nope']) policies.push(/script-src ([^;]+)/.exec((await page.goto(path))!.headers()['content-security-policy'])![1]);
+  for (const p of policies) { expect(p).toContain("'nonce-"); expect(p).not.toContain('unsafe'); }
+  expect(new Set(policies).size, 'the mark is new each time').toBe(3);
+  await page.goto('/');
+  const ran = await page.evaluate(async () => {
+    const s = document.createElement('div');
+    s.innerHTML = '<img src="data:," onerror="window.canary = 1">';
+    document.body.append(s);
+    await new Promise((r) => setTimeout(r, 300));
+    return 'canary' in window;
+  });
+  expect(ran, 'a script written into the page as markup').toBe(false);
+});

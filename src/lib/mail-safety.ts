@@ -49,11 +49,14 @@ export class RecipientError extends Error {}
 
 const norm = (e: string) => e.trim().toLowerCase();
 
-/** Extracts the bare address from "Name <a@b.c>" or "a@b.c". */
+/**
+ * The one address in "Name <a@b.c>" or "a@b.c". Throws when there is none, and when there is more
+ * than one outside a quoted name: then nobody can say who wrote.
+ */
 export function bareAddress(from: string): string {
-  const m = from.match(/<([^<>\s]+@[^<>\s]+)>/);
-  const addr = norm(m ? m[1] : from);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) throw new RecipientError(`not an email address: ${from}`);
+  const found = from.length > 500 ? [] : from.replace(/"[^"]*"/g, ' ').match(/[^\s<>(),;:"@[\]]{1,64}@[^\s<>(),;:"@[\]]{1,253}/g) ?? [];
+  const [addr, ...others] = new Set(found.map(norm));
+  if (!addr || others.length || !/@[^.].*\.[^.]+$/.test(addr)) throw new RecipientError('not exactly one email address');
   return addr;
 }
 
@@ -199,17 +202,32 @@ export function maskEmail(email: string): string {
   return `${local[0]}•••@${host[0]}•••${tld}`;
 }
 
+// Every repeat below has a limit: a stranger's letter must not be able to keep these patterns busy.
+const INVISIBLE = /[\u00ad\u200b-\u200d\u2060\ufeff]/g;
+const EMAIL = /[\p{L}\p{N}._%+-]{1,64}[@\uff20][\p{L}\p{N}.-]{1,253}\.\p{L}{2,24}/gu;
+const AT = String.raw`(?:\s{1,3}at\s{1,3}|\s{0,3}[([{]\s?at\s?[)\]}]\s{0,3})`, DOT = String.raw`(?:\s{1,3}dot\s{1,3}|\s{0,3}[([{]\s?dot\s?[)\]}]\s{0,3})`;
+/** "name at domain dot com", with or without brackets; and "name at gmail.com", but not "the foam at example.org". */
+const SPELLED = new RegExp(String.raw`(?<![\w.+-])(?:[\w.+-]{1,64}${DOT}){0,3}[\w.+-]{1,64}(?:${AT}[\w-]{1,63}(?:${DOT}[\w-]{1,63}){1,4}|\s{0,3}[([{]\s?at\s?[)\]}]\s{0,3}[\w-]{1,63}(?:\.[\w-]{1,63}){1,4}|\s{1,3}at\s{1,3}(?:gmail|yahoo|hotmail|outlook|icloud|aol|proton(?:mail)?)\.\w{2,6})`, 'gi');
+const SEP = String.raw`[\s.\/\u2010-\u2015\u2212-]`;
+/** Three, three and four digits however they are parted; anything with a country code; and any other long run. */
+const PHONE = new RegExp(String.raw`(?<![\w.-])(?:(?:\+?1${SEP}{0,2})?\(?\d{3}\)?${SEP}{1,3}\d{3}${SEP}{1,3}\d{4}(?!\d)|\+\d(?:${SEP}|[\d()]){6,24}\d|\d[\d\s()-]{8,30}\d(?!\d))`, 'g');
+
 /**
- * Masks emails and phone numbers in free text before it is shown publicly.
+ * Masks emails and phone numbers in free text before it is shown publicly. The second layer: the
+ * first is that nothing from a letter is public until a guardian has approved it.
  * Deliberately leaves measurements, coordinates, dates and station / permit IDs alone:
  * a ledger with its evidence redacted is useless.
  */
 export function redactPublic(text: string): string {
-  return text
-    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, (m) => maskEmail(m))
-    .replace(/(?<![\w.-])\+?\d[\d\s()-]{8,}\d(?!\d)/g, (m) => {
+  const bare = text.replace(INVISIBLE, '');
+  const out = bare
+    .replace(EMAIL, (m) => maskEmail(m.replace('\uff20', '@')))
+    .replace(SPELLED, '[address removed]')
+    .replace(PHONE, (m) => {
       if (/^\d{4}-\d{2}-\d{2}/.test(m)) return m; // ISO date (possibly followed by an hour)
       const digits = m.replace(/\D/g, '').length;
-      return digits >= 10 && digits <= 15 ? '[phone removed]' : m;
+      return digits >= (m[0] === '+' ? 8 : 10) && digits <= 15 ? '[phone removed]' : m;
     });
+  // Hindi, Persian and emoji need their invisible characters, so they go only when they hid something.
+  return out === bare ? text : out;
 }
