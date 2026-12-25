@@ -30,3 +30,13 @@ test('a change and its ledger entry are written together or not at all', async (
   assert.equal(all.filter((r) => r.status === 'fulfilled').length, 1);
   assert.equal((await exportLedger('CUY-2026-0009')).length, 1);
 });
+
+test('two processes finishing the same thing write one entry: the one that finds it done says so by returning false', async () => {
+  const [o] = await db.query<{ id: string }>("insert into outbound_messages (case_id, water_body, intent, to_addresses, subject, body_text, content_sha256, idempotency_key, status) values ($1,'cuyahoga','complaint','{a@inbox.invalid}','s','b','x','once','sending') returning id", [caseId]);
+  const before = (await exportLedger('CUY-2026-0009')).length;
+  const finish = () => appendEvent({ caseId, kind: 'sent', actor: 'agent', summary: 'Sent.' }, async (t) =>
+    (await t.query("update outbound_messages set status = 'sent' where id = $1 and status = 'sending' returning id", [o.id])).length > 0);
+  const got = await Promise.all([finish(), finish(), finish()]);
+  assert.equal(got.filter((e) => e === null).length, 2);
+  assert.equal((await exportLedger('CUY-2026-0009')).length, before + 1);
+});
