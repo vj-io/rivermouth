@@ -43,8 +43,12 @@ test('the letter page is kept out of search engines and referrers, and shows no 
 });
 test.describe('signed in', () => {
   test.use({ storageState: STATE });
-  test('the desk does hold the unsent draft, so the check above could have failed', async ({ page }) => {
+  test('the desk does hold the unsent draft and the writer’s words, so the check above could have failed', async ({ page }) => {
     await page.goto('/guardian');
     await expect(page.getByText(CANARY.draft)).toBeVisible();
+    await expect(page.getByText(CANARY.words).first()).toBeVisible();
+    await expect(page.getByText(CANARY.place).first()).toBeVisible();
+    // Even here, never who wrote: the guardian has no use for it.
+    expect(await page.content()).not.toContain(CANARY.address);
   });
 });

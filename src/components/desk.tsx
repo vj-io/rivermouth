@@ -11,6 +11,8 @@ type Status = Awaited<ReturnType<typeof deskStatus>>;
 interface Props { drafts: DeskDraft[]; alerts: DeskAlert[]; cases: DeskCase[]; names: Record<string, string>; site: SiteStatus; status: Status }
 const INTENT: Record<string, string> = { complaint: 'Complaint', nudge: 'Reminder', escalation: 'Letter to the next office up', a2a_downstream: 'Letter to another water', reply_to_reporter: 'Reply' };
 const KIND: Record<string, string> = { emergency: 'Possible emergency', injection: 'A letter tried to give orders', source_down: 'Data source down', held: 'Letter held back', agent_rejected: 'Letter from another agent refused', failed: 'A letter could not be read', send_failed: 'A letter was not sent' };
+/** Letters whose whole text goes into the public ledger once they are approved. */
+const PUBLISHES = ['complaint', 'nudge', 'escalation'];
 const Say = ({ said }: { said: Said | null }) => <p role="status" className={`min-h-6 text-15 font-semibold ${said?.ok ? 'text-kelp' : 'text-magenta'}`}>{said?.text ?? ''}</p>;
 
 export function Desk({ drafts, alerts, cases, names, site, status }: Props) {
@@ -78,16 +80,12 @@ function Draft({ d, river }: { d: DeskDraft; river: string }) {
         <p className="text-15">{d.caseId && <>For case <Link href={`/cases/${d.caseId}`}>{d.caseId}</Link>. </>}{wroteIt(d.engine)}, {when(d.createdAt)}.</p>
         <p><Sandbox /></p>
         <p className="text-15">The address above comes from the register of rivers, which only people can change. The agent cannot choose it, and you cannot change it here.</p>
-        {d.findings && (
-          <div className="text-15">
-            <h4 className="font-semibold">What nobody knows yet</h4>
-            <ul className="mt-1 list-disc pl-5">{d.findings.what_we_do_not_know.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
-        )}
+        {d.letter && <Reporter letter={d.letter} id={d.id} caseId={d.caseId!} />}
         {d.error && <p className="font-semibold text-magenta">The last try to send it failed: {d.error}</p>}
         {!open && <p className="font-semibold">{d.status === 'approved' ? `Approved by ${d.approvedBy}. It goes out on the next pass.` : 'Being sent now.'}</p>}
         {open && mode === 'read' && (
           <>
+            {PUBLISHES.includes(d.intent) && <p className="font-semibold">Approving publishes this text on the case&rsquo;s public ledger.</p>}
             <button type="button" className="btn w-full" disabled={busy} onClick={() => call('POST', `outbound/${d.id}/approve`, { contentHash: d.contentHash }, 'Approved and on its way.')}>{busy ? 'Working…' : 'Approve and send to the sandbox'}</button>
             <p className="flex flex-wrap gap-3"><button type="button" className="btn btn-quiet" onClick={() => setMode('edit')}>Change it</button><button type="button" className="btn btn-quiet" onClick={() => setMode('discard')}>Throw it away</button></p>
             <p className="text-15 text-ink-soft">Your approval covers exactly these words. Your name goes on the letter and in the public ledger.</p>
@@ -101,8 +99,27 @@ function Draft({ d, river }: { d: DeskDraft; river: string }) {
           </form>
         )}
         <Say said={said} />
+        {d.findings && (
+          <div className="text-15">
+            <h4 className="font-semibold">What nobody knows yet</h4>
+            <ul className="mt-1 list-disc pl-5">{d.findings.what_we_do_not_know.map((x) => <li key={x}>{x}</li>)}</ul>
+          </div>
+        )}
       </div>
     </article>
+  );
+}
+
+/** The letter behind a case, for the guardian to hold against the draft. On land, because a person wrote it. */
+function Reporter({ letter, id, caseId }: { letter: NonNullable<DeskDraft['letter']>; id: string; caseId: string }) {
+  return (
+    <section aria-labelledby={`from-${id}`} className="bg-land p-4 sm:p-5">
+      <h4 id={`from-${id}`} className="text-21">What the person wrote<span className="sr-only"> on case {caseId}</span></h4>
+      <p className="text-15 font-semibold">Private. Only guardians see this letter.</p>
+      <p className="mt-1 text-15 wrap-anywhere">{letter.channel === 'web' ? 'Written on this site' : 'Sent by email'}, {when(letter.receivedAt)}.{letter.place && ` Where: ${letter.place}`}</p>
+      {/* On a wide screen a long letter scrolls in its own frame, so that the button stays in view. */}
+      <div tabIndex={0} className="mt-3 border-t border-ink pt-3 whitespace-pre-line wrap-anywhere lg:max-h-[max(9rem,calc(100dvh-38rem))] lg:overflow-y-auto">{letter.subject && <b className="block">{letter.subject}</b>}{letter.body}</div>
+    </section>
   );
 }
 
