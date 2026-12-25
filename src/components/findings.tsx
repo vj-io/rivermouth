@@ -1,8 +1,8 @@
 import type { Findings as F } from '@/lib/schemas';
 import { sourceName } from './format';
 
-/** A link only to a source we read ourselves. Any other address in a case stays out of reach of a click. */
-const Source = ({ url }: { url: string }) => { const name = sourceName(url); return name && <a href={url} rel="noreferrer" className="whitespace-nowrap text-15">{name}</a>; };
+/** A link only to a source we read ourselves. Any other address is shown as text: there to read, not to click. */
+const Source = ({ url }: { url: string }) => { const name = sourceName(url); return name ? <a href={url} rel="noreferrer" className="whitespace-nowrap text-15">{name}</a> : <span className="text-15 text-ink-soft">{url}</span>; };
 const KIND = { natural: 'Natural', weather: 'Weather', human_activity: 'Human activity', sensor: 'Sensor fault' } as const;
 const SURE = { low: 'Low', medium: 'Medium', high: 'High' } as const;
 

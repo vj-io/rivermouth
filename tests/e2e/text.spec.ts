@@ -14,6 +14,8 @@ test.describe('signed in', () => {
       await page.goto(path);
       const found = await page.evaluate(made);
       for (const h of HOSTILE) expect(found.words, 'the words did arrive').toContain(h);
+      // A source we do not know is not hidden: its address is there to read, and not to click.
+      if (path === '/cases/MAU-2026-0001') expect(found.words).toContain('https://usgs.gov.evil.example/');
       expect(found.links.filter((h) => h.startsWith(own)).length, 'and the page does have links').toBeGreaterThan(0);
       expect(found.links.filter((h) => /evil|javascript/i.test(h))).toEqual([]);
       expect(found.elements).toBe(0);

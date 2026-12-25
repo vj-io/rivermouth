@@ -11,8 +11,8 @@ type Status = Awaited<ReturnType<typeof deskStatus>>;
 interface Props { drafts: DeskDraft[]; alerts: DeskAlert[]; cases: DeskCase[]; names: Record<string, string>; site: SiteStatus; status: Status }
 const INTENT: Record<string, string> = { complaint: 'Complaint', nudge: 'Reminder', escalation: 'Letter to the next office up', a2a_downstream: 'Letter to another water', reply_to_reporter: 'Reply' };
 const KIND: Record<string, string> = { emergency: 'Possible emergency', injection: 'A letter tried to give orders', source_down: 'Data source down', held: 'Letter held back', agent_rejected: 'Letter from another agent refused', failed: 'A letter could not be read', send_failed: 'A letter was not sent' };
-/** Letters whose whole text goes into the public ledger once they are approved. */
-const PUBLISHES = ['complaint', 'nudge', 'escalation'];
+/** Every letter on a case goes into its public ledger whole, except a reply to the person who wrote. */
+const publishes = (d: DeskDraft) => d.caseId !== null && d.intent !== 'reply_to_reporter';
 const Say = ({ said }: { said: Said | null }) => <p role="status" className={`min-h-6 text-15 font-semibold ${said?.ok ? 'text-kelp' : 'text-magenta'}`}>{said?.text ?? ''}</p>;
 
 export function Desk({ drafts, alerts, cases, names, site, status }: Props) {
@@ -85,7 +85,7 @@ function Draft({ d, river }: { d: DeskDraft; river: string }) {
         {!open && <p className="font-semibold">{d.status === 'approved' ? `Approved by ${d.approvedBy}. It goes out on the next pass.` : 'Being sent now.'}</p>}
         {open && mode === 'read' && (
           <>
-            {PUBLISHES.includes(d.intent) && <p className="font-semibold">Approving publishes this text on the case&rsquo;s public ledger.</p>}
+            {publishes(d) && <p className="font-semibold">Approving publishes this text on the case&rsquo;s public ledger.</p>}
             <button type="button" className="btn w-full" disabled={busy} onClick={() => call('POST', `outbound/${d.id}/approve`, { contentHash: d.contentHash }, 'Approved and on its way.')}>{busy ? 'Working…' : 'Approve and send to the sandbox'}</button>
             <p className="flex flex-wrap gap-3"><button type="button" className="btn btn-quiet" onClick={() => { setSubject(d.subject); setBody(d.body); setMode('edit'); }}>Change it</button><button type="button" className="btn btn-quiet" onClick={() => setMode('discard')}>Throw it away</button></p>
             <p className="text-15 text-ink-soft">Your approval covers exactly these words. Your name goes on the letter and in the public ledger.</p>
