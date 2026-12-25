@@ -102,7 +102,8 @@ test('a reminder that needs approval is drafted once and waits; when it is disca
 test('an escalation always waits for approval, whatever was approved in advance', async () => {
   await fake.sentCase('cuyahoga', { auto_nudge: true, nudges_sent: 2 });
   await setDay(14);
-  await runFollowups(deps);
+  assert.equal(await runFollowups(deps), 1);
+  assert.equal(await runFollowups(deps), 0, 'while it waits, the model is not asked to write it again');
   assert.deepEqual((await letters()).map((l) => [l.intent, l.status]), [['escalation', 'awaiting_approval']]);
 });
 
