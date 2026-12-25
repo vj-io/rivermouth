@@ -1,0 +1,98 @@
+{
+  "_readme": [
+    "The registry is the ONLY source of regulator, escalation and downstream-agent addresses.",
+    "The language model never supplies a recipient (see src/lib/mail-safety.ts).",
+    "'inbox' values are filled in by scripts/provision-inboxes.ts from what Agentboxd actually returns; the addresses below are illustrative.",
+    "Escalation contacts are placeholders on purpose. A guardian must look up, verify and enter the real contact before LIVE_REGULATOR_SENDS is ever turned on.",
+    "While sandboxRegulator is set, every complaint, nudge and escalation goes to that inbox instead."
+  ],
+
+  "sandboxRegulator": {
+    "name": "SANDBOX regulator (demo inbox, not a real agency)",
+    "email": "regulator-sandbox@homingbox.net"
+  },
+
+  "rivers": [
+    {
+      "slug": "cuyahoga",
+      "name": "Cuyahoga River",
+      "kind": "river",
+      "caseprefix": "CUY",
+      "inboxUsername": "cuyahoga",
+      "inbox": "cuyahoga@homingbox.net",
+      "site": {
+        "usgs": "USGS-04208000",
+        "name": "Cuyahoga River at Independence OH",
+        "lat": 41.3953,
+        "lon": -81.6298,
+        "huc8": "04110002",
+        "drainageSqMi": 707,
+        "kmToMouth": 21,
+        "_kmToMouthNote": "USGS describes the gauge as about 13 miles above the river's mouth at Lake Erie.",
+        "source": "https://waterdata.usgs.gov/monitoring-location/USGS-04208000/"
+      },
+      "parameters": ["00060", "00065", "00010", "00095", "00300", "00400", "63680"],
+      "upstreamSearchKm": 60,
+      "blurb": "Caught fire in 1969 and helped spark the Clean Water Act. Flows through Akron and Cleveland into Lake Erie.",
+      "escalation": [
+        [{ "name": "REPLACE: state water-quality regulator, district office", "email": "verify-and-replace-level0@example.invalid" }],
+        [{ "name": "REPLACE: state regulator, central office", "email": "verify-and-replace-level1@example.invalid" }],
+        [{ "name": "REPLACE: federal regional office", "email": "verify-and-replace-level2@example.invalid" }]
+      ],
+      "downstream": ["lake-erie@homingbox.net"]
+    },
+    {
+      "slug": "maumee",
+      "name": "Maumee River",
+      "kind": "river",
+      "caseprefix": "MAU",
+      "inboxUsername": "maumee",
+      "inbox": "maumee@homingbox.net",
+      "site": {
+        "usgs": "USGS-04193490",
+        "name": "Maumee River near Waterville OH",
+        "lat": null,
+        "lon": null,
+        "huc8": null,
+        "drainageSqMi": null,
+        "kmToMouth": null,
+        "source": "https://www.usgs.gov/centers/ohio-kentucky-indiana-water-science-center/science/maumee-river-near-waterville-oh",
+        "_note": "lat/lon/huc are filled by scripts/probe-apis.mjs from the USGS monitoring-locations endpoint."
+      },
+      "parameters": ["00060", "00065", "00010", "00095", "00300", "00400", "63680"],
+      "upstreamSearchKm": 60,
+      "blurb": "The largest river feeding Lake Erie's western basin, and the main driver of its summer algal blooms.",
+      "escalation": [
+        [{ "name": "REPLACE: state water-quality regulator, district office", "email": "verify-and-replace-level0@example.invalid" }],
+        [{ "name": "REPLACE: state regulator, central office", "email": "verify-and-replace-level1@example.invalid" }]
+      ],
+      "downstream": ["lake-erie@homingbox.net"]
+    },
+    {
+      "slug": "lake-erie",
+      "name": "Lake Erie",
+      "kind": "lake",
+      "caseprefix": "ERI",
+      "inboxUsername": "lake-erie",
+      "inbox": "lake-erie@homingbox.net",
+      "site": null,
+      "parameters": [],
+      "blurb": "Toledo voters gave it a Bill of Rights in 2019; a federal court struck it down in 2020. It receives what its rivers carry.",
+      "escalation": [[]],
+      "downstream": []
+    }
+  ],
+
+  "followupPolicy": {
+    "nudgeDays": [3, 7],
+    "escalateDays": 14,
+    "staleFlagDays": 30,
+    "ackGraceDays": 7,
+    "maxEscalationLevel": 2
+  },
+
+  "emergency": {
+    "text": "If you are looking at an active spill, a fish kill in progress, or anything that threatens people right now, do not wait for email: call 911, or the U.S. National Response Center at 1-800-424-8802 (24 hours).",
+    "source": "https://www.epa.gov/emergency-response/national-response-center"
+  }
+}

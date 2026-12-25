@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor Maya as Reporter
+    participant AB as Agentboxd inbox
+    participant RM as Rivermouth
+    participant Data as USGS / NLDI / ECHO / weather
+    actor Guard as Guardian
+    participant Reg as Regulator (sandbox in demo)
+
+    Maya->>AB: Email with photo to the river
+    AB->>RM: Webhook message.received (signed)
+    RM->>RM: Verify signature, store once, acknowledge
+    RM->>RM: Triage: category, emergency, missing details, injection check
+    RM->>Data: Conditions, series, rain, upstream dischargers, records
+    Data-->>RM: Readings and records with source links
+    RM->>RM: Findings (validated), decide: reply only or open case
+    RM->>AB: Reply to Maya only (recipient resolved from envelope)
+    AB-->>Maya: "Here is what I checked and found. A guardian will review."
+    RM->>Guard: Draft complaint in the approval queue
+    Guard->>RM: Edit, approve and send (content hash recorded)
+    RM->>AB: Send to registry contact (sandbox while not live)
+    AB-->>Reg: Complaint with sources and case link
+    Reg-->>AB: Reply
+    AB->>RM: Webhook
+    RM->>RM: Classify reply, update case and public ledger
+    RM-->>Maya: Optional update when there is a substantive answer

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1200" width="1800" height="1200">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B1F2A"/></marker></defs>
+<rect width="1800" height="1200" fill="#F6F3EA"/>
+<text x="60" y="82" font-family="Lora, Georgia, serif" font-size="52" font-weight="600" fill="#0F4C5C" text-anchor="start">Rivermouth</text>
+<text x="62" y="112" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="start" letter-spacing="2.5">SYSTEM ARCHITECTURE</text>
+<text x="1740" y="82" font-family="Lora, Georgia, serif" font-size="26" font-weight="400" fill="#0B1F2A" text-anchor="end" font-style="italic">Every river has a mouth. Now it has a voice.</text>
+<line x1="60" y1="134" x2="1740" y2="134" stroke="#0B1F2A" stroke-width="1.5"/>
+<text x="60" y="176" font-family="'DejaVu Sans Mono', monospace" font-size="13.5" font-weight="400" fill="#5E6B73" text-anchor="start" letter-spacing="2">PEOPLE</text>
+<text x="430" y="176" font-family="'DejaVu Sans Mono', monospace" font-size="13.5" font-weight="400" fill="#5E6B73" text-anchor="start" letter-spacing="2">MAIL</text>
+<text x="800" y="176" font-family="'DejaVu Sans Mono', monospace" font-size="13.5" font-weight="400" fill="#5E6B73" text-anchor="start" letter-spacing="2">RIVERMOUTH · ONE SERVICE ON DEPLOYXA</text>
+<text x="1410" y="176" font-family="'DejaVu Sans Mono', monospace" font-size="13.5" font-weight="400" fill="#5E6B73" text-anchor="start" letter-spacing="2">PUBLIC DATA AND MODEL</text>
+<rect x="60" y="200" width="310" height="120" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="80" y="236" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">Reporter</text>
+<text x="80" y="264" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">Any email client</text>
+<text x="80" y="288" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">Writes to the river, with a photo</text>
+<rect x="60" y="350" width="310" height="120" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="80" y="386" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">Regulator</text>
+<text x="80" y="414" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">A sandbox inbox in the demo</text>
+<text x="80" y="438" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">Receives the approved report</text>
+<rect x="60" y="520" width="310" height="120" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="80" y="556" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">Public and judges</text>
+<text x="80" y="584" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">Browser</text>
+<text x="80" y="608" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">Vitals, cases, the public ledger</text>
+<rect x="60" y="670" width="310" height="120" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="80" y="706" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">Guardian</text>
+<text x="80" y="734" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">Browser, passcode</text>
+<text x="80" y="758" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">Edits and approves every letter</text>
+<rect x="430" y="200" width="290" height="280" rx="6" fill="#F6F3EA" stroke="#0B1F2A" stroke-width="2"/>
+<text x="450" y="238" font-family="Lora, Georgia, serif" font-size="27" font-weight="600" fill="#0B1F2A" text-anchor="start">Agentboxd</text>
+<text x="450" y="262" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#5E6B73" text-anchor="start">a real inbox per water body</text>
+<rect x="450" y="280" width="250" height="31" rx="15.5" fill="#ECE7D8" stroke="#1C7C8C" stroke-width="1.6"/>
+<text x="466" y="301" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#0B1F2A" text-anchor="start">cuyahoga@</text>
+<rect x="450" y="320" width="250" height="31" rx="15.5" fill="#ECE7D8" stroke="#1C7C8C" stroke-width="1.6"/>
+<text x="466" y="341" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#0B1F2A" text-anchor="start">maumee@</text>
+<rect x="450" y="360" width="250" height="31" rx="15.5" fill="#ECE7D8" stroke="#1C7C8C" stroke-width="1.6"/>
+<text x="466" y="381" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#0B1F2A" text-anchor="start">lake-erie@</text>
+<rect x="450" y="400" width="250" height="31" rx="15.5" fill="#ECE7D8" stroke="#C7862B" stroke-width="1.6"/>
+<text x="466" y="421" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#0B1F2A" text-anchor="start">regulator-sandbox@</text>
+<text x="450" y="458" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="400" fill="#5E6B73" text-anchor="start">signed webhooks · threads · agent-to-agent</text>
+<rect x="800" y="200" width="540" height="670" rx="6" fill="#F6F3EA" stroke="#0B1F2A" stroke-width="2"/>
+<rect x="830" y="222" width="480" height="108" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="850" y="258" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="22" font-weight="600" fill="#0B1F2A" text-anchor="start">Mail pipeline</text>
+<text x="850" y="286" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">triage → investigate (bounded tool loop)</text>
+<text x="850" y="310" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">→ compose, with sources</text>
+<rect x="830" y="346" width="480" height="118" rx="6" fill="#0F4C5C" stroke="#0F4C5C" stroke-width="1.5"/>
+<text x="850" y="382" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="22" font-weight="600" fill="#F6F3EA" text-anchor="start">Safety core</text>
+<text x="850" y="410" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#D9E6E4" text-anchor="start">Recipients come from the registry, never the model.</text>
+<text x="850" y="434" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#D9E6E4" text-anchor="start">Human approval bound to a content hash.  Kill switch.</text>
+<rect x="830" y="480" width="480" height="100" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="850" y="516" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="22" font-weight="600" fill="#0B1F2A" text-anchor="start">Scheduler</text>
+<text x="850" y="544" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">poll sensors · detect · follow up · warn downstream</text>
+<rect x="830" y="596" width="480" height="76" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="850" y="632" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#0B1F2A" text-anchor="start">Web pages and API</text>
+<text x="850" y="660" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">river vitals, case ledger, network</text>
+<rect x="830" y="688" width="480" height="76" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="850" y="724" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#0B1F2A" text-anchor="start">Guardian desk</text>
+<text x="850" y="752" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">approval queue, budgets, demo controls</text>
+<rect x="830" y="780" width="480" height="76" rx="6" fill="#F6F3EA" stroke="#0B1F2A" stroke-width="1.5"/>
+<text x="850" y="816" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#0B1F2A" text-anchor="start">PostgreSQL</text>
+<text x="850" y="844" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">cases · ledger events · readings · outbound queue</text>
+<rect x="1410" y="200" width="330" height="100" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="1430" y="236" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">USGS Water Data API</text>
+<text x="1430" y="264" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">15-minute sensor readings</text>
+<rect x="1410" y="320" width="330" height="100" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="1430" y="356" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">USGS NLDI</text>
+<text x="1430" y="384" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">river-network trace: what is upstream</text>
+<rect x="1410" y="440" width="330" height="100" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="1430" y="476" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">EPA ECHO</text>
+<text x="1430" y="504" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">permits and compliance record</text>
+<rect x="1410" y="560" width="330" height="100" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="1430" y="596" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">Open-Meteo</text>
+<text x="1430" y="624" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">rainfall: was it a storm?</text>
+<rect x="1410" y="700" width="330" height="170" rx="6" fill="#F6F3EA" stroke="#C7862B" stroke-width="2.2"/>
+<text x="1430" y="736" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="23" font-weight="600" fill="#0B1F2A" text-anchor="start">Anthropic API · Claude</text>
+<text x="1430" y="764" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">triage, investigation, drafting</text>
+<text x="1430" y="788" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">structured output, validated</text>
+<text x="1430" y="812" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16.5" font-weight="400" fill="#5E6B73" text-anchor="start">never picks a recipient</text>
+<line x1="370" y1="238" x2="430" y2="238" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="400.0" y="229" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="middle">email</text>
+<line x1="430" y1="290" x2="370" y2="290" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="400.0" y="311" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="middle">reply</text>
+<line x1="430" y1="388" x2="370" y2="388" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="400.0" y="379" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="middle">report</text>
+<line x1="370" y1="440" x2="430" y2="440" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="400.0" y="461" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="middle">answer</text>
+<line x1="720" y1="270" x2="830" y2="270" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="760" y="261" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="middle">webhook</text>
+<line x1="830" y1="410" x2="720" y2="410" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="760" y="401" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="middle">send</text>
+<line x1="370" y1="634" x2="830" y2="634" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="600" y="625" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="middle">HTTPS</text>
+<line x1="370" y1="726" x2="830" y2="726" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="600" y="717" font-family="'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="middle">HTTPS</text>
+<line x1="1340" y1="250" x2="1410" y2="250" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="1340" y1="370" x2="1410" y2="370" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="1340" y1="490" x2="1410" y2="490" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="1340" y1="610" x2="1410" y2="610" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="1340" y1="785" x2="1410" y2="785" stroke="#0B1F2A" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="60" y="912" width="312" height="84" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="80" y="946" font-family="'DejaVu Sans Mono', monospace" font-size="17" font-weight="700" fill="#0F4C5C" text-anchor="start" letter-spacing="1.5">1  SENSE</text>
+<text x="80" y="976" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#0B1F2A" text-anchor="start">sensors and emails</text>
+<line x1="375" y1="954" x2="399" y2="954" stroke="#0B1F2A" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="402" y="912" width="312" height="84" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="422" y="946" font-family="'DejaVu Sans Mono', monospace" font-size="17" font-weight="700" fill="#0F4C5C" text-anchor="start" letter-spacing="1.5">2  CORROBORATE</text>
+<text x="422" y="976" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#0B1F2A" text-anchor="start">weather, network, record</text>
+<line x1="717" y1="954" x2="741" y2="954" stroke="#0B1F2A" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="744" y="912" width="312" height="84" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="764" y="946" font-family="'DejaVu Sans Mono', monospace" font-size="17" font-weight="700" fill="#0F4C5C" text-anchor="start" letter-spacing="1.5">3  ADVOCATE</text>
+<text x="764" y="976" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#0B1F2A" text-anchor="start">reply, draft the report</text>
+<line x1="1059" y1="954" x2="1083" y2="954" stroke="#0B1F2A" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1086" y="912" width="312" height="84" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="1106" y="946" font-family="'DejaVu Sans Mono', monospace" font-size="17" font-weight="700" fill="#0F4C5C" text-anchor="start" letter-spacing="1.5">4  PERSIST</text>
+<text x="1106" y="976" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#0B1F2A" text-anchor="start">follow up until answered</text>
+<line x1="1401" y1="954" x2="1425" y2="954" stroke="#0B1F2A" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1428" y="912" width="312" height="84" rx="6" fill="#ECE7D8" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="1448" y="946" font-family="'DejaVu Sans Mono', monospace" font-size="17" font-weight="700" fill="#0F4C5C" text-anchor="start" letter-spacing="1.5">5  REMEMBER</text>
+<text x="1448" y="976" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#0B1F2A" text-anchor="start">ledger and memory</text>
+<text x="900" y="1070" font-family="Lora, Georgia, serif" font-size="38" font-weight="500" fill="#0B1F2A" text-anchor="middle" font-style="italic">“The model never chooses who receives an email.”</text>
+<text x="900" y="1104" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#5E6B73" text-anchor="middle" letter-spacing="1.6">SAFETY INVARIANT 1 OF 8  ·  RECIPIENTS ARE RESOLVED FROM THE REGISTRY OR THE MESSAGE BEING ANSWERED</text>
+<line x1="60" y1="1136" x2="1740" y2="1136" stroke="#CFC8B4" stroke-width="1.5"/>
+<text x="60" y="1166" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="start">Data: U.S. Geological Survey (provisional, subject to revision), U.S. EPA ECHO, Open-Meteo</text>
+<text x="1740" y="1166" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#5E6B73" text-anchor="end">GenHacks 2026 · Healthcare &amp; Environmental</text>
+</svg>

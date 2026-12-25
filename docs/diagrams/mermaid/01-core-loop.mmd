@@ -1,0 +1,10 @@
+flowchart LR
+    S["SENSE<br/>sensors + emails"] --> C["CORROBORATE<br/>weather, network trace,<br/>public record"]
+    C --> A["ADVOCATE<br/>reply to reporter,<br/>draft complaint"]
+    A --> G{"Guardian<br/>approves?"}
+    G -- yes --> P["PERSIST<br/>send, follow up,<br/>escalate"]
+    G -- edits --> A
+    G -- no --> X["Discard,<br/>note why"]
+    P --> R["REMEMBER<br/>ledger + memory"]
+    R --> S
+    P --> W["WARN<br/>downstream bodies"]

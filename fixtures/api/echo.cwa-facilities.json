@@ -1,0 +1,22 @@
+{
+  "_probedAt": "2026-12-25T05:28:28.186Z",
+  "_url": "https://echodata.epa.gov/echo/cwa_rest_services.get_facilities?output=JSON&p_huc=04110002&p_act=Y",
+  "Results": {
+    "Message": "Success",
+    "Version": "CWA v2017-10-13 1325",
+    "QueryRows": "253",
+    "IndianCountryRows": "0",
+    "SVRows": "35",
+    "CVRows": "69",
+    "V3Rows": "127",
+    "FEARows": "7",
+    "InfFEARows": "41",
+    "INSPRows": "117",
+    "BioCVRows": "1",
+    "BioV3Rows": "2",
+    "VioLast4QRows": "94",
+    "TotalPenalties": "$25,800",
+    "BadSystemIDs": null,
+    "QueryID": "732"
+  }
+}

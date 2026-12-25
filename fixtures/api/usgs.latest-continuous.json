@@ -1,0 +1,235 @@
+{
+  "_probedAt": "2026-12-25T05:27:51.437Z",
+  "_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=json&monitoring_location_id=USGS-04208000&limit=100",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "time_series_id": "79cda64c40a74faf8a49c03bfc8b53d3",
+        "monitoring_location_id": "USGS-04208000",
+        "parameter_code": "63680",
+        "statistic_id": "00011",
+        "time": "2025-09-05T02:00:00+00:00",
+        "value": "9.6",
+        "unit_of_measure": "_FNU",
+        "approval_status": "Approved",
+        "qualifier": null,
+        "last_modified": "2026-08-08T10:33:15.918331+00:00",
+        "method_category": "STNRD"
+      },
+      "id": "1034318d-4ab7-4386-8765-48ef321063d0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "time_series_id": "96ba76cf0c0d49319218ecaaedc28ef7",
+        "monitoring_location_id": "USGS-04208000",
+        "parameter_code": "00400",
+        "statistic_id": "00011",
+        "time": "2024-10-15T15:30:00+00:00",
+        "value": "7.9",
+        "unit_of_measure": "pH Units",
+        "approval_status": "Provisional",
+        "qualifier": null,
+        "last_modified": "2026-08-08T10:33:37.436782+00:00",
+        "method_category": null
+      },
+      "id": "2f95b578-38cc-4e73-8108-987e83367105",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "time_series_id": "b057c65c9936440bbcacddce4dc28b91",
+        "monitoring_location_id": "USGS-04208000",
+        "parameter_code": "00010",
+        "statistic_id": "00011",
+        "time": "2026-12-25T05:15:00+00:00",
+        "value": "6.1",
+        "unit_of_measure": "degC",
+        "approval_status": "Provisional",
+        "qualifier": null,
+        "last_modified": "2026-12-25T05:24:23.226375+00:00",
+        "method_category": "STNRD"
+      },
+      "id": "4e5860e3-0536-45f2-ae21-28494fb40eee",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "time_series_id": "41ecd9e46b4540a4b113ef9fea374334",
+        "monitoring_location_id": "USGS-04208000",
+        "parameter_code": "63680",
+        "statistic_id": "00011",
+        "time": "2021-05-31T13:00:00+00:00",
+        "value": "11.6",
+        "unit_of_measure": "_FNU",
+        "approval_status": "Approved",
+        "qualifier": null,
+        "last_modified": "2026-08-08T10:33:38.195887+00:00",
+        "method_category": "STNRD"
+      },
+      "id": "77ec7cf3-157a-4689-af62-266bda08edca",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "time_series_id": "be755d235fb041a982c88a426f35093b",
+        "monitoring_location_id": "USGS-04208000",
+        "parameter_code": "00065",
+        "statistic_id": "00011",
+        "time": "2026-12-25T05:15:00+00:00",
+        "value": "4.16",
+        "unit_of_measure": "ft",
+        "approval_status": "Provisional",
+        "qualifier": null,
+        "last_modified": "2026-12-25T05:24:21.610369+00:00",
+        "method_category": "UNKWN"
+      },
+      "id": "7842a764-f1e2-462a-9b3b-05a278fabfa3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "time_series_id": "862d163b2a8d419780a1b7c8dc29c0ed",
+        "monitoring_location_id": "USGS-04208000",
+        "parameter_code": "00095",
+        "statistic_id": "00011",
+        "time": "2024-10-15T16:30:00+00:00",
+        "value": "710",
+        "unit_of_measure": "uS/cm",
+        "approval_status": "Provisional",
+        "qualifier": [
+          "FORCEINTERPOLATION"
+        ],
+        "last_modified": "2026-08-08T10:33:13.079033+00:00",
+        "method_category": null
+      },
+      "id": "aec4f38c-9110-4829-bdb1-4ad6d563d4a3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "time_series_id": "a11eecc81cf94cecafe5939ce3965cb6",
+        "monitoring_location_id": "USGS-04208000",
+        "parameter_code": "00060",
+        "statistic_id": "00011",
+        "time": "2026-12-25T05:15:00+00:00",
+        "value": "918",
+        "unit_of_measure": "ft^3/s",
+        "approval_status": "Provisional",
+        "qualifier": null,
+        "last_modified": "2026-12-25T05:24:26.909338+00:00",
+        "method_category": null
+      },
+      "id": "c2fd0360-0773-4cc8-a9a0-4554b433bcbc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "time_series_id": "76e88dc300814e0b91f4386a5456fcb0",
+        "monitoring_location_id": "USGS-04208000",
+        "parameter_code": "00300",
+        "statistic_id": "00011",
+        "time": "2024-10-15T16:30:00+00:00",
+        "value": "10.2",
+        "unit_of_measure": "mg/l",
+        "approval_status": "Provisional",
+        "qualifier": null,
+        "last_modified": "2026-08-08T10:33:04.808671+00:00",
+        "method_category": null
+      },
+      "id": "edbc9ff3-5c2e-40e0-974a-3117cd8a1e8b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    }
+  ],
+  "numberReturned": 8,
+  "links": [
+    {
+      "type": "application/geo+json",
+      "rel": "self",
+      "title": "This document as GeoJSON",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=json&monitoring_location_id=USGS-04208000&limit=100"
+    },
+    {
+      "rel": "alternate",
+      "type": "application/ld+json",
+      "title": "This document as RDF (JSON-LD)",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=jsonld&monitoring_location_id=USGS-04208000&limit=100"
+    },
+    {
+      "type": "text/html",
+      "rel": "alternate",
+      "title": "This document as HTML",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=html&monitoring_location_id=USGS-04208000&limit=100"
+    },
+    {
+      "type": "text/csv; charset=utf-8",
+      "rel": "alternate",
+      "title": "This document as CSV",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=csv&monitoring_location_id=USGS-04208000&limit=100"
+    },
+    {
+      "type": "application/json",
+      "title": "Latest continuous",
+      "rel": "collection",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous"
+    }
+  ],
+  "timeStamp": "2026-12-25T05:27:51.297470Z"
+}

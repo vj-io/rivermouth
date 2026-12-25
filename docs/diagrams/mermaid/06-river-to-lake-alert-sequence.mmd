@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Cuy as Cuyahoga agent
+    participant AB as Agentboxd
+    participant Erie as Lake Erie agent
+    actor G as Lake Erie guardian
+
+    Cuy->>Cuy: Unexplained turbidity event at the Independence gauge
+    Cuy->>AB: send(type "event", data rivermouth.a2a/v1) to registry downstream inboxes
+    AB->>Erie: Native agent copy, sender verified
+    Erie->>Erie: Check agent.verified, sender is a registered body, schema valid
+    alt all three hold
+        Erie->>Erie: Record alert, raise watch state until the arrival window passes
+        Erie->>G: Alert on the desk and the network page
+    else any check fails
+        Erie->>Erie: Reject, log, show on the guardian desk
+    end

@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph People
+        R["Reporter<br/>(any email client)"]
+        G["Guardian<br/>(browser)"]
+        V["Public / judges<br/>(browser)"]
+        X["Regulator<br/>(sandbox inbox in demo)"]
+    end
+
+    subgraph Rivermouth["Rivermouth (one Next.js service on Deployxa)"]
+        WEB["Web pages + API routes"]
+        PIPE["Mail pipeline<br/>triage, investigate, compose"]
+        SCHED["Scheduler<br/>sensors, detection, follow-ups"]
+        SAFE["Safety core<br/>recipients, approval, budgets"]
+    end
+
+    DB[("PostgreSQL")]
+    AB["Agentboxd<br/>inboxes, webhooks,<br/>agent-to-agent"]
+    LLM["Anthropic API<br/>Claude"]
+    USGS["USGS Water Data API<br/>15-min sensor readings"]
+    NLDI["USGS NLDI<br/>river network trace"]
+    ECHO["EPA ECHO<br/>permits and compliance"]
+    WX["Open-Meteo<br/>precipitation"]
+
+    R -- email --> AB
+    X -- email --> AB
+    AB -- "webhook (signed)" --> WEB
+    WEB --> PIPE
+    PIPE --> SAFE
+    SCHED --> SAFE
+    SAFE -- "send / reply" --> AB
+    AB -- email --> R
+    AB -- email --> X
+    G -- HTTPS --> WEB
+    V -- HTTPS --> WEB
+    PIPE --> LLM
+    PIPE --> USGS
+    PIPE --> NLDI
+    PIPE --> ECHO
+    PIPE --> WX
+    SCHED --> USGS
+    SCHED --> WX
+    WEB --> DB
+    PIPE --> DB
+    SCHED --> DB

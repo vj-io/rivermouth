@@ -1,0 +1,3271 @@
+{
+  "_probedAt": "2026-12-25T05:28:04.011Z",
+  "_url": "https://api.water.usgs.gov/nldi/linked-data/nwissite/USGS-04208000/navigation/UT/npdes?distance=60",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.402652426,
+          41.333780583
+        ]
+      },
+      "properties": {
+        "identifier": "OH0033871001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0033871001/navigation",
+        "name": "OH0033871001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587330,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0033871001",
+        "reachcode": "04110002000717",
+        "measure": 18.98296,
+        "mainstem": null
+      },
+      "id": "OH0033871001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.402178039,
+          41.335628009
+        ]
+      },
+      "properties": {
+        "identifier": "OH0033871801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0033871801/navigation",
+        "name": "OH0033871801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587330,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0033871801",
+        "reachcode": "04110002000717",
+        "measure": 23.53673,
+        "mainstem": null
+      },
+      "id": "OH0033871801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.512506945,
+          41.396526083
+        ]
+      },
+      "properties": {
+        "identifier": "OH0024058901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0024058901/navigation",
+        "name": "OH0024058901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587068,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0024058901",
+        "reachcode": "04110002000728",
+        "measure": 16.53755,
+        "mainstem": null
+      },
+      "id": "OH0024058901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.402930535,
+          41.332718632
+        ]
+      },
+      "properties": {
+        "identifier": "OH0033871901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0033871901/navigation",
+        "name": "OH0033871901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587330,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0033871901",
+        "reachcode": "04110002000717",
+        "measure": 16.58469,
+        "mainstem": null
+      },
+      "id": "OH0033871901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.566482921,
+          41.14843885
+        ]
+      },
+      "properties": {
+        "identifier": "OH0023833805",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0023833805/navigation",
+        "name": "OH0023833805",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588494,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0023833805",
+        "reachcode": "04110002000048",
+        "measure": 55.59841,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0023833805"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.566482921,
+          41.14843885
+        ]
+      },
+      "properties": {
+        "identifier": "OH0023833804",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0023833804/navigation",
+        "name": "OH0023833804",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588494,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0023833804",
+        "reachcode": "04110002000048",
+        "measure": 55.59841,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0023833804"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.566482921,
+          41.14843885
+        ]
+      },
+      "properties": {
+        "identifier": "OH0023833806",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0023833806/navigation",
+        "name": "OH0023833806",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588494,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0023833806",
+        "reachcode": "04110002000048",
+        "measure": 55.59841,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0023833806"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.574089966,
+          41.162328577
+        ]
+      },
+      "properties": {
+        "identifier": "OH0023833901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0023833901/navigation",
+        "name": "OH0023833901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588038,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0023833901",
+        "reachcode": "04110002000047",
+        "measure": 66.20279,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0023833901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.526300759,
+          41.216049368
+        ]
+      },
+      "properties": {
+        "identifier": "OH0036285001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0036285001/navigation",
+        "name": "OH0036285001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588668,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0036285001",
+        "reachcode": "04110002001511",
+        "measure": 59.81929,
+        "mainstem": null
+      },
+      "id": "OH0036285001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.566482921,
+          41.14843885
+        ]
+      },
+      "properties": {
+        "identifier": "OH0023833803",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0023833803/navigation",
+        "name": "OH0023833803",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588494,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0023833803",
+        "reachcode": "04110002000048",
+        "measure": 55.59841,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0023833803"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.566482921,
+          41.14843885
+        ]
+      },
+      "properties": {
+        "identifier": "OH0023833802",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0023833802/navigation",
+        "name": "OH0023833802",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588494,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0023833802",
+        "reachcode": "04110002000048",
+        "measure": 55.59841,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0023833802"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.572734288,
+          41.159667144
+        ]
+      },
+      "properties": {
+        "identifier": "OH0023833001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0023833001/navigation",
+        "name": "OH0023833001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588494,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0023833001",
+        "reachcode": "04110002000048",
+        "measure": 9.03157,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0023833001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.571386177,
+          41.156123236
+        ]
+      },
+      "properties": {
+        "identifier": "OH0023833801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0023833801/navigation",
+        "name": "OH0023833801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588494,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0023833801",
+        "reachcode": "04110002000048",
+        "measure": 22.73748,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0023833801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.456249017,
+          41.139029316
+        ]
+      },
+      "properties": {
+        "identifier": "OH0001091",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0001091/navigation",
+        "name": "OH0001091",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588144,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0001091",
+        "reachcode": "04110002000579",
+        "measure": 12.4545,
+        "mainstem": null
+      },
+      "id": "OH0001091"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.546641375,
+          41.244403454
+        ]
+      },
+      "properties": {
+        "identifier": "OH0092126001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0092126001/navigation",
+        "name": "OH0092126001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587710,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0092126001",
+        "reachcode": "04110002000624",
+        "measure": 10.96988,
+        "mainstem": null
+      },
+      "id": "OH0092126001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.484090569,
+          41.407956085
+        ]
+      },
+      "properties": {
+        "identifier": "OH0083631003",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0083631003/navigation",
+        "name": "OH0083631003",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587074,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0083631003",
+        "reachcode": "04110002000726",
+        "measure": 42.48358,
+        "mainstem": null
+      },
+      "id": "OH0083631003"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.632513207,
+          41.187365544
+        ]
+      },
+      "properties": {
+        "identifier": "OH0144550",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0144550/navigation",
+        "name": "OH0144550",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587988,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0144550",
+        "reachcode": "04110002000368",
+        "measure": 39.24686,
+        "mainstem": null
+      },
+      "id": "OH0144550"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.687829013,
+          41.153116341
+        ]
+      },
+      "properties": {
+        "identifier": "OH0045691001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0045691001/navigation",
+        "name": "OH0045691001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588096,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0045691001",
+        "reachcode": "04110002000376",
+        "measure": 4.85437,
+        "mainstem": null
+      },
+      "id": "OH0045691001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.586750195,
+          41.338518735
+        ]
+      },
+      "properties": {
+        "identifier": "OHN000016",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHN000016/navigation",
+        "name": "OHN000016",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587328,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHN000016",
+        "reachcode": "04110002000234",
+        "measure": 50.79678,
+        "mainstem": null
+      },
+      "id": "OHN000016"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.346839998,
+          41.276208363
+        ]
+      },
+      "properties": {
+        "identifier": "OH0063380001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0063380001/navigation",
+        "name": "OH0063380001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588452,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0063380001",
+        "reachcode": "04110002000688",
+        "measure": 95.56387,
+        "mainstem": null
+      },
+      "id": "OH0063380001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.587455861,
+          41.324448266
+        ]
+      },
+      "properties": {
+        "identifier": "OH0140511001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0140511001/navigation",
+        "name": "OH0140511001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587328,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0140511001",
+        "reachcode": "04110002000234",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OH0140511001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.368678922,
+          41.25107853
+        ]
+      },
+      "properties": {
+        "identifier": "OHP000082",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHP000082/navigation",
+        "name": "OHP000082",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588452,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHP000082",
+        "reachcode": "04110002000688",
+        "measure": 31.44868,
+        "mainstem": null
+      },
+      "id": "OHP000082"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.346839583,
+          41.277180935
+        ]
+      },
+      "properties": {
+        "identifier": "OH0063380004",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0063380004/navigation",
+        "name": "OH0063380004",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588452,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0063380004",
+        "reachcode": "04110002000688",
+        "measure": 97.50568,
+        "mainstem": null
+      },
+      "id": "OH0063380004"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.537044809,
+          41.169159267
+        ]
+      },
+      "properties": {
+        "identifier": "OH0145602001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0145602001/navigation",
+        "name": "OH0145602001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588060,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0145602001",
+        "reachcode": "04110002000595",
+        "measure": 57.52145,
+        "mainstem": null
+      },
+      "id": "OH0145602001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.632953807,
+          41.186612735
+        ]
+      },
+      "properties": {
+        "identifier": "OH0129798001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0129798001/navigation",
+        "name": "OH0129798001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587988,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0129798001",
+        "reachcode": "04110002000368",
+        "measure": 36.41408,
+        "mainstem": null
+      },
+      "id": "OH0129798001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.346840092,
+          41.275988847
+        ]
+      },
+      "properties": {
+        "identifier": "OH0063380002",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0063380002/navigation",
+        "name": "OH0063380002",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588452,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0063380002",
+        "reachcode": "04110002000688",
+        "measure": 95.12559,
+        "mainstem": null
+      },
+      "id": "OH0063380002"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.613736028,
+          41.240043675
+        ]
+      },
+      "properties": {
+        "identifier": "OH0033987801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0033987801/navigation",
+        "name": "OH0033987801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587748,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0033987801",
+        "reachcode": "04110002000351",
+        "measure": 1.36183,
+        "mainstem": null
+      },
+      "id": "OH0033987801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.614181747,
+          41.239697602
+        ]
+      },
+      "properties": {
+        "identifier": "OH0033987001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0033987001/navigation",
+        "name": "OH0033987001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587748,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0033987001",
+        "reachcode": "04110002000351",
+        "measure": 3.30631,
+        "mainstem": null
+      },
+      "id": "OH0033987001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.633727471,
+          41.185456067
+        ]
+      },
+      "properties": {
+        "identifier": "OH0131407001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0131407001/navigation",
+        "name": "OH0131407001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587988,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0131407001",
+        "reachcode": "04110002000368",
+        "measure": 31.93901,
+        "mainstem": null
+      },
+      "id": "OH0131407001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.503422327,
+          41.36155241
+        ]
+      },
+      "properties": {
+        "identifier": "OHN000015",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHN000015/navigation",
+        "name": "OHN000015",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588390,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHN000015",
+        "reachcode": "04110002000661",
+        "measure": 85.54322,
+        "mainstem": null
+      },
+      "id": "OHN000015"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.47311175,
+          41.222582852
+        ]
+      },
+      "properties": {
+        "identifier": "OH0145246",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0145246/navigation",
+        "name": "OH0145246",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587838,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0145246",
+        "reachcode": "04110002000163",
+        "measure": 75.32538,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2073000"
+      },
+      "id": "OH0145246"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.471782218,
+          41.225169454
+        ]
+      },
+      "properties": {
+        "identifier": "OH0087891001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0087891001/navigation",
+        "name": "OH0087891001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587838,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0087891001",
+        "reachcode": "04110002000163",
+        "measure": 100,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2073000"
+      },
+      "id": "OH0087891001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.576006923,
+          41.217733008
+        ]
+      },
+      "properties": {
+        "identifier": "OH0129119001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0129119001/navigation",
+        "name": "OH0129119001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587828,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0129119001",
+        "reachcode": "04110002000338",
+        "measure": 85.47173,
+        "mainstem": null
+      },
+      "id": "OH0129119001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.551696175,
+          41.28396861
+        ]
+      },
+      "properties": {
+        "identifier": "OH0140643001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0140643001/navigation",
+        "name": "OH0140643001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587570,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0140643001",
+        "reachcode": "04110002000124",
+        "measure": 31.36766,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2073013"
+      },
+      "id": "OH0140643001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.501674627,
+          41.233703654
+        ]
+      },
+      "properties": {
+        "identifier": "OH0145955",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0145955/navigation",
+        "name": "OH0145955",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587736,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0145955",
+        "reachcode": "04110002000625",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OH0145955"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.592304037,
+          41.369043671
+        ]
+      },
+      "properties": {
+        "identifier": "OH0148300001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0148300001/navigation",
+        "name": "OH0148300001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587138,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0148300001",
+        "reachcode": "04110002001469",
+        "measure": 85.3223,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0148300001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.497537511,
+          41.399129499
+        ]
+      },
+      "properties": {
+        "identifier": "OH0024058801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0024058801/navigation",
+        "name": "OH0024058801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587064,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0024058801",
+        "reachcode": "04110002000727",
+        "measure": 87.60108,
+        "mainstem": null
+      },
+      "id": "OH0024058801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.401277938,
+          41.340809078
+        ]
+      },
+      "properties": {
+        "identifier": "OH0128929001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0128929001/navigation",
+        "name": "OH0128929001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587298,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0128929001",
+        "reachcode": "04110002000697",
+        "measure": 65.36578,
+        "mainstem": null
+      },
+      "id": "OH0128929001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.404998991,
+          41.341993416
+        ]
+      },
+      "properties": {
+        "identifier": "OHU000553",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHU000553/navigation",
+        "name": "OHU000553",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587298,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHU000553",
+        "reachcode": "04110002000697",
+        "measure": 80.54134,
+        "mainstem": null
+      },
+      "id": "OHU000553"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.497484523,
+          41.3998921
+        ]
+      },
+      "properties": {
+        "identifier": "OH0024058001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0024058001/navigation",
+        "name": "OH0024058001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587064,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0024058001",
+        "reachcode": "04110002000727",
+        "measure": 91.28506,
+        "mainstem": null
+      },
+      "id": "OH0024058001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.528808247,
+          41.373582477
+        ]
+      },
+      "properties": {
+        "identifier": "OHP000014",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHP000014/navigation",
+        "name": "OHP000014",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587126,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHP000014",
+        "reachcode": "04110002000659",
+        "measure": 87.44678,
+        "mainstem": null
+      },
+      "id": "OHP000014"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.608301461,
+          41.239027117
+        ]
+      },
+      "properties": {
+        "identifier": "OH0149543",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0149543/navigation",
+        "name": "OH0149543",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588474,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0149543",
+        "reachcode": "04110002000141",
+        "measure": 76.24928,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2073009"
+      },
+      "id": "OH0149543"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.592686628,
+          41.368875098
+        ]
+      },
+      "properties": {
+        "identifier": "OH0139521001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0139521001/navigation",
+        "name": "OH0139521001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587138,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0139521001",
+        "reachcode": "04110002001469",
+        "measure": 83.5246,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0139521001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.61267148,
+          41.240151734
+        ]
+      },
+      "properties": {
+        "identifier": "OH0033987901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0033987901/navigation",
+        "name": "OH0033987901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588474,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0033987901",
+        "reachcode": "04110002000141",
+        "measure": 96.74043,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2073009"
+      },
+      "id": "OH0033987901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.723752421,
+          41.137236626
+        ]
+      },
+      "properties": {
+        "identifier": "OHU000549",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHU000549/navigation",
+        "name": "OHU000549",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588124,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHU000549",
+        "reachcode": "04110002000376",
+        "measure": 96.22288,
+        "mainstem": null
+      },
+      "id": "OHU000549"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.643903047,
+          41.158633318
+        ]
+      },
+      "properties": {
+        "identifier": "OH0133531001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0133531001/navigation",
+        "name": "OH0133531001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588084,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0133531001",
+        "reachcode": "04110002000196",
+        "measure": 16.9301,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2073026"
+      },
+      "id": "OH0133531001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.493365427,
+          41.263555859
+        ]
+      },
+      "properties": {
+        "identifier": "OHN000020",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHN000020/navigation",
+        "name": "OHN000020",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588424,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHN000020",
+        "reachcode": "04110002000129",
+        "measure": 58.12948,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2073013"
+      },
+      "id": "OHN000020"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.447500416,
+          41.301962869
+        ]
+      },
+      "properties": {
+        "identifier": "OH0136891001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0136891001/navigation",
+        "name": "OH0136891001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587490,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0136891001",
+        "reachcode": "04110002000668",
+        "measure": 73.58668,
+        "mainstem": null
+      },
+      "id": "OH0136891001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.56310636,
+          41.386381129
+        ]
+      },
+      "properties": {
+        "identifier": "OH0024040901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0024040901/navigation",
+        "name": "OH0024040901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587106,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0024040901",
+        "reachcode": "04110002000729",
+        "measure": 54.1902,
+        "mainstem": null
+      },
+      "id": "OH0024040901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.507523026,
+          41.199847114
+        ]
+      },
+      "properties": {
+        "identifier": "OH0098299001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0098299001/navigation",
+        "name": "OH0098299001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587910,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0098299001",
+        "reachcode": "04110002000619",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OH0098299001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.399788567,
+          41.30522546
+        ]
+      },
+      "properties": {
+        "identifier": "OH0144053001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0144053001/navigation",
+        "name": "OH0144053001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587462,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0144053001",
+        "reachcode": "04110002000690",
+        "measure": 61.94488,
+        "mainstem": null
+      },
+      "id": "OH0144053001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.562338744,
+          41.386891611
+        ]
+      },
+      "properties": {
+        "identifier": "OH0024040001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0024040001/navigation",
+        "name": "OH0024040001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587106,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0024040001",
+        "reachcode": "04110002000729",
+        "measure": 56.49499,
+        "mainstem": null
+      },
+      "id": "OH0024040001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.561728228,
+          41.387564471
+        ]
+      },
+      "properties": {
+        "identifier": "OH0024040801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0024040801/navigation",
+        "name": "OH0024040801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587106,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0024040801",
+        "reachcode": "04110002000729",
+        "measure": 58.92265,
+        "mainstem": null
+      },
+      "id": "OH0024040801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.485280385,
+          41.073006886
+        ]
+      },
+      "properties": {
+        "identifier": "OH0139475002",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0139475002/navigation",
+        "name": "OH0139475002",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588214,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0139475002",
+        "reachcode": "04110002000053",
+        "measure": 86.51733,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072965"
+      },
+      "id": "OH0139475002"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.667539683,
+          41.190506055
+        ]
+      },
+      "properties": {
+        "identifier": "OH0144011001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0144011001/navigation",
+        "name": "OH0144011001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587974,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0144011001",
+        "reachcode": "04110002000372",
+        "measure": 36.04158,
+        "mainstem": null
+      },
+      "id": "OH0144011001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.505085237,
+          41.340111473
+        ]
+      },
+      "properties": {
+        "identifier": "OH0051667601",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0051667601/navigation",
+        "name": "OH0051667601",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587418,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0051667601",
+        "reachcode": "04110002000647",
+        "measure": 68.56078,
+        "mainstem": null
+      },
+      "id": "OH0051667601"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.505085237,
+          41.340111473
+        ]
+      },
+      "properties": {
+        "identifier": "OH0051667602",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0051667602/navigation",
+        "name": "OH0051667602",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587418,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0051667602",
+        "reachcode": "04110002000647",
+        "measure": 68.56078,
+        "mainstem": null
+      },
+      "id": "OH0051667602"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.504930771,
+          41.341575673
+        ]
+      },
+      "properties": {
+        "identifier": "OH0098451001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0098451001/navigation",
+        "name": "OH0098451001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587418,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0098451001",
+        "reachcode": "04110002000647",
+        "measure": 71.38808,
+        "mainstem": null
+      },
+      "id": "OH0098451001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.378625732,
+          41.310326328
+        ]
+      },
+      "properties": {
+        "identifier": "OH0098043801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0098043801/navigation",
+        "name": "OH0098043801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587436,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0098043801",
+        "reachcode": "04110002000700",
+        "measure": 85.58688,
+        "mainstem": null
+      },
+      "id": "OH0098043801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.391781984,
+          41.308505153
+        ]
+      },
+      "properties": {
+        "identifier": "OH0098043901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0098043901/navigation",
+        "name": "OH0098043901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587436,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0098043901",
+        "reachcode": "04110002000700",
+        "measure": 25.75116,
+        "mainstem": null
+      },
+      "id": "OH0098043901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.600314102,
+          41.359262933
+        ]
+      },
+      "properties": {
+        "identifier": "OH0144363",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0144363/navigation",
+        "name": "OH0144363",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587194,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0144363",
+        "reachcode": "04110002000010",
+        "measure": 50.64229,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0144363"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.517752754,
+          41.092685826
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112101",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112101/navigation",
+        "name": "OH0112101",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588512,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112101",
+        "reachcode": "04110002000052",
+        "measure": 51.23608,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072965"
+      },
+      "id": "OH0112101"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.389845216,
+          41.30970248
+        ]
+      },
+      "properties": {
+        "identifier": "OH0098043001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0098043001/navigation",
+        "name": "OH0098043001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587436,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0098043001",
+        "reachcode": "04110002000700",
+        "measure": 37.28828,
+        "mainstem": null
+      },
+      "id": "OH0098043001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.488981708,
+          41.085921002
+        ]
+      },
+      "properties": {
+        "identifier": "OH0001678001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0001678001/navigation",
+        "name": "OH0001678001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588512,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0001678001",
+        "reachcode": "04110002000052",
+        "measure": 97.7919,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072965"
+      },
+      "id": "OH0001678001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.593510489,
+          41.289408267
+        ]
+      },
+      "properties": {
+        "identifier": "OH0044211801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0044211801/navigation",
+        "name": "OH0044211801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587528,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0044211801",
+        "reachcode": "04110002000319",
+        "measure": 44.98219,
+        "mainstem": null
+      },
+      "id": "OH0044211801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.593510489,
+          41.289408267
+        ]
+      },
+      "properties": {
+        "identifier": "OH0044211901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0044211901/navigation",
+        "name": "OH0044211901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587528,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0044211901",
+        "reachcode": "04110002000319",
+        "measure": 44.98219,
+        "mainstem": null
+      },
+      "id": "OH0044211901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.641574499,
+          41.196472779
+        ]
+      },
+      "properties": {
+        "identifier": "OH0117447001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0117447001/navigation",
+        "name": "OH0117447001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587956,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0117447001",
+        "reachcode": "04110002000369",
+        "measure": 56.48431,
+        "mainstem": null
+      },
+      "id": "OH0117447001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.492849148,
+          41.118498833
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000213801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000213801/navigation",
+        "name": "OH0000213801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588740,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000213801",
+        "reachcode": "04110002000798",
+        "measure": 41.51798,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0000213801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.65311179,
+          41.190867681
+        ]
+      },
+      "properties": {
+        "identifier": "OH0134520",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0134520/navigation",
+        "name": "OH0134520",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587958,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0134520",
+        "reachcode": "04110002000366",
+        "measure": 36.00363,
+        "mainstem": null
+      },
+      "id": "OH0134520"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.49184453,
+          41.119046918
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000213004",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000213004/navigation",
+        "name": "OH0000213004",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588740,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000213004",
+        "reachcode": "04110002000798",
+        "measure": 47.66319,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0000213004"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.495255899,
+          41.120949512
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000213901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000213901/navigation",
+        "name": "OH0000213901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588740,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000213901",
+        "reachcode": "04110002000798",
+        "measure": 18.99003,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0000213901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.594853205,
+          41.293358995
+        ]
+      },
+      "properties": {
+        "identifier": "OH0044211001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0044211001/navigation",
+        "name": "OH0044211001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587552,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0044211001",
+        "reachcode": "04110002000317",
+        "measure": 27.17789,
+        "mainstem": null
+      },
+      "id": "OH0044211001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.49798555,
+          41.123304234
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000213001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000213001/navigation",
+        "name": "OH0000213001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588508,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000213001",
+        "reachcode": "04110002000800",
+        "measure": 98.60888,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0000213001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.491480367,
+          41.11929445
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000213007",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000213007/navigation",
+        "name": "OH0000213007",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588740,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000213007",
+        "reachcode": "04110002000798",
+        "measure": 50.10015,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0000213007"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.492849148,
+          41.118498833
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000213603",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000213603/navigation",
+        "name": "OH0000213603",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588740,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000213603",
+        "reachcode": "04110002000798",
+        "measure": 41.51798,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0000213603"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.639774262,
+          41.201903832
+        ]
+      },
+      "properties": {
+        "identifier": "OH0134325001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0134325001/navigation",
+        "name": "OH0134325001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587956,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0134325001",
+        "reachcode": "04110002000369",
+        "measure": 82.99089,
+        "mainstem": null
+      },
+      "id": "OH0134325001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.485280385,
+          41.073006886
+        ]
+      },
+      "properties": {
+        "identifier": "OH0139475001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0139475001/navigation",
+        "name": "OH0139475001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588214,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0139475001",
+        "reachcode": "04110002000053",
+        "measure": 86.51733,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072965"
+      },
+      "id": "OH0139475001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.501024425,
+          41.208374915
+        ]
+      },
+      "properties": {
+        "identifier": "OH0147397",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0147397/navigation",
+        "name": "OH0147397",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588482,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0147397",
+        "reachcode": "04110002000620",
+        "measure": 79.94728,
+        "mainstem": null
+      },
+      "id": "OH0147397"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.54952865,
+          41.341315272
+        ]
+      },
+      "properties": {
+        "identifier": "OHN000014",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHN000014/navigation",
+        "name": "OHN000014",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587282,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHN000014",
+        "reachcode": "04110002000776",
+        "measure": 71.22028,
+        "mainstem": null
+      },
+      "id": "OHN000014"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.543357376,
+          41.272924925
+        ]
+      },
+      "properties": {
+        "identifier": "OH0117340001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0117340001/navigation",
+        "name": "OH0117340001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587612,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0117340001",
+        "reachcode": "04110002000631",
+        "measure": 22.53448,
+        "mainstem": null
+      },
+      "id": "OH0117340001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.635447063,
+          41.170822502
+        ]
+      },
+      "properties": {
+        "identifier": "OH0144410001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0144410001/navigation",
+        "name": "OH0144410001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588034,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0144410001",
+        "reachcode": "04110002000364",
+        "measure": 58.06998,
+        "mainstem": null
+      },
+      "id": "OH0144410001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.46122691,
+          41.368601603
+        ]
+      },
+      "properties": {
+        "identifier": "OH0027430001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0027430001/navigation",
+        "name": "OH0027430001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587180,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0027430001",
+        "reachcode": "04110002000724",
+        "measure": 15.96218,
+        "mainstem": null
+      },
+      "id": "OH0027430001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.460516158,
+          41.36926468
+        ]
+      },
+      "properties": {
+        "identifier": "OH0027430002",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0027430002/navigation",
+        "name": "OH0027430002",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587180,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0027430002",
+        "reachcode": "04110002000724",
+        "measure": 17.07378,
+        "mainstem": null
+      },
+      "id": "OH0027430002"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.45694762,
+          41.386930273
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000591003",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000591003/navigation",
+        "name": "OH0000591003",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587180,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000591003",
+        "reachcode": "04110002000724",
+        "measure": 45.03065,
+        "mainstem": null
+      },
+      "id": "OH0000591003"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.467854627,
+          41.361388545
+        ]
+      },
+      "properties": {
+        "identifier": "OH0107018002",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0107018002/navigation",
+        "name": "OH0107018002",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587180,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0107018002",
+        "reachcode": "04110002000724",
+        "measure": 4.11138,
+        "mainstem": null
+      },
+      "id": "OH0107018002"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.457014848,
+          41.387346905
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000591002",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000591002/navigation",
+        "name": "OH0000591002",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587180,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000591002",
+        "reachcode": "04110002000724",
+        "measure": 45.53202,
+        "mainstem": null
+      },
+      "id": "OH0000591002"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.456999811,
+          41.388080656
+        ]
+      },
+      "properties": {
+        "identifier": "OH0000591001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0000591001/navigation",
+        "name": "OH0000591001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587180,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0000591001",
+        "reachcode": "04110002000724",
+        "measure": 46.40688,
+        "mainstem": null
+      },
+      "id": "OH0000591001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.459117793,
+          41.371196007
+        ]
+      },
+      "properties": {
+        "identifier": "OH0027430801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0027430801/navigation",
+        "name": "OH0027430801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587180,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0027430801",
+        "reachcode": "04110002000724",
+        "measure": 19.95266,
+        "mainstem": null
+      },
+      "id": "OH0027430801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.469969327,
+          41.361274578
+        ]
+      },
+      "properties": {
+        "identifier": "OH0027430901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0027430901/navigation",
+        "name": "OH0027430901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587180,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0027430901",
+        "reachcode": "04110002000724",
+        "measure": 2.20631,
+        "mainstem": null
+      },
+      "id": "OH0027430901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.377476332,
+          41.339027679
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112020001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112020001/navigation",
+        "name": "OH0112020001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587300,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112020001",
+        "reachcode": "04110002000712",
+        "measure": 21.45498,
+        "mainstem": null
+      },
+      "id": "OH0112020001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.54994613,
+          41.241571793
+        ]
+      },
+      "properties": {
+        "identifier": "OH0146137",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0146137/navigation",
+        "name": "OH0146137",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587702,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0146137",
+        "reachcode": "04110002000025",
+        "measure": 33.31238,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0146137"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.549977246,
+          41.241375134
+        ]
+      },
+      "properties": {
+        "identifier": "OH0130044001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0130044001/navigation",
+        "name": "OH0130044001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587702,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0130044001",
+        "reachcode": "04110002000025",
+        "measure": 38.67104,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0130044001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.520969176,
+          41.355684541
+        ]
+      },
+      "properties": {
+        "identifier": "OH0128627",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0128627/navigation",
+        "name": "OH0128627",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587200,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0128627",
+        "reachcode": "04110002000660",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OH0128627"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.377476332,
+          41.339027679
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112020010",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112020010/navigation",
+        "name": "OH0112020010",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587300,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112020010",
+        "reachcode": "04110002000712",
+        "measure": 21.45498,
+        "mainstem": null
+      },
+      "id": "OH0112020010"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.377476332,
+          41.339027679
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112020800",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112020800/navigation",
+        "name": "OH0112020800",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587300,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112020800",
+        "reachcode": "04110002000712",
+        "measure": 21.45498,
+        "mainstem": null
+      },
+      "id": "OH0112020800"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.549765643,
+          41.242712452
+        ]
+      },
+      "properties": {
+        "identifier": "OH0103063001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0103063001/navigation",
+        "name": "OH0103063001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587702,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0103063001",
+        "reachcode": "04110002000025",
+        "measure": 2.23108,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0103063001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.369492195,
+          41.338730079
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112020005",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112020005/navigation",
+        "name": "OH0112020005",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587300,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112020005",
+        "reachcode": "04110002000712",
+        "measure": 54.86598,
+        "mainstem": null
+      },
+      "id": "OH0112020005"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.377476332,
+          41.339027679
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112020002",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112020002/navigation",
+        "name": "OH0112020002",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587300,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112020002",
+        "reachcode": "04110002000712",
+        "measure": 21.45498,
+        "mainstem": null
+      },
+      "id": "OH0112020002"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.377476332,
+          41.339027679
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112020003",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112020003/navigation",
+        "name": "OH0112020003",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587300,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112020003",
+        "reachcode": "04110002000712",
+        "measure": 21.45498,
+        "mainstem": null
+      },
+      "id": "OH0112020003"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.369492195,
+          41.338730079
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112020007",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112020007/navigation",
+        "name": "OH0112020007",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587300,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112020007",
+        "reachcode": "04110002000712",
+        "measure": 54.86598,
+        "mainstem": null
+      },
+      "id": "OH0112020007"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.369492195,
+          41.338730079
+        ]
+      },
+      "properties": {
+        "identifier": "OH0112020004",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0112020004/navigation",
+        "name": "OH0112020004",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587300,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0112020004",
+        "reachcode": "04110002000712",
+        "measure": 54.86598,
+        "mainstem": null
+      },
+      "id": "OH0112020004"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.439900413,
+          41.287461733
+        ]
+      },
+      "properties": {
+        "identifier": "OHN000019",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHN000019/navigation",
+        "name": "OHN000019",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587538,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHN000019",
+        "reachcode": "04110002000669",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OHN000019"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.463851446,
+          41.312065523
+        ]
+      },
+      "properties": {
+        "identifier": "OH0051721001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0051721001/navigation",
+        "name": "OH0051721001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587412,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0051721001",
+        "reachcode": "04110002000667",
+        "measure": 95.64084,
+        "mainstem": null
+      },
+      "id": "OH0051721001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.513789232,
+          41.23918392
+        ]
+      },
+      "properties": {
+        "identifier": "OH0087904001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0087904001/navigation",
+        "name": "OH0087904001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587712,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0087904001",
+        "reachcode": "04110002000626",
+        "measure": 31.13838,
+        "mainstem": null
+      },
+      "id": "OH0087904001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.442118816,
+          41.319903471
+        ]
+      },
+      "properties": {
+        "identifier": "OH0129194002",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0129194002/navigation",
+        "name": "OH0129194002",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587430,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0129194002",
+        "reachcode": "04110002000181",
+        "measure": 22.64608,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0129194002"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.512676241,
+          41.242811221
+        ]
+      },
+      "properties": {
+        "identifier": "OH0133370001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0133370001/navigation",
+        "name": "OH0133370001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587712,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0133370001",
+        "reachcode": "04110002000626",
+        "measure": 45.64823,
+        "mainstem": null
+      },
+      "id": "OH0133370001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.478250146,
+          41.295502552
+        ]
+      },
+      "properties": {
+        "identifier": "OH0144398",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0144398/navigation",
+        "name": "OH0144398",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587546,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0144398",
+        "reachcode": "04110002000641",
+        "measure": 85.2304,
+        "mainstem": null
+      },
+      "id": "OH0144398"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.605532653,
+          41.163203036
+        ]
+      },
+      "properties": {
+        "identifier": "OH0146323",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0146323/navigation",
+        "name": "OH0146323",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588042,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0146323",
+        "reachcode": "04110002000360",
+        "measure": 45.78528,
+        "mainstem": null
+      },
+      "id": "OH0146323"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.638889006,
+          41.276521055
+        ]
+      },
+      "properties": {
+        "identifier": "OH0064254001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0064254001/navigation",
+        "name": "OH0064254001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587616,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0064254001",
+        "reachcode": "04110002000342",
+        "measure": 37.03708,
+        "mainstem": null
+      },
+      "id": "OH0064254001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.490690155,
+          41.206847716
+        ]
+      },
+      "properties": {
+        "identifier": "OH0142956001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0142956001/navigation",
+        "name": "OH0142956001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587882,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0142956001",
+        "reachcode": "04110002000591",
+        "measure": 83.53608,
+        "mainstem": null
+      },
+      "id": "OH0142956001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.638889006,
+          41.276521055
+        ]
+      },
+      "properties": {
+        "identifier": "OHU000538",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHU000538/navigation",
+        "name": "OHU000538",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587616,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHU000538",
+        "reachcode": "04110002000342",
+        "measure": 37.03708,
+        "mainstem": null
+      },
+      "id": "OHU000538"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.490690155,
+          41.206847716
+        ]
+      },
+      "properties": {
+        "identifier": "OH0142964001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0142964001/navigation",
+        "name": "OH0142964001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587882,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0142964001",
+        "reachcode": "04110002000591",
+        "measure": 83.53608,
+        "mainstem": null
+      },
+      "id": "OH0142964001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.448977722,
+          41.323119725
+        ]
+      },
+      "properties": {
+        "identifier": "OH0027863801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0027863801/navigation",
+        "name": "OH0027863801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587344,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0027863801",
+        "reachcode": "04110002000178",
+        "measure": 98.34783,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0027863801"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.448284524,
+          41.32490295
+        ]
+      },
+      "properties": {
+        "identifier": "OH0027863901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0027863901/navigation",
+        "name": "OH0027863901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587344,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0027863901",
+        "reachcode": "04110002000178",
+        "measure": 83.06142,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0027863901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.51961183,
+          41.198851845
+        ]
+      },
+      "properties": {
+        "identifier": "OH0143979001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0143979001/navigation",
+        "name": "OH0143979001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588836,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0143979001",
+        "reachcode": "04110002000615",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OH0143979001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.558470645,
+          41.237592319
+        ]
+      },
+      "properties": {
+        "identifier": "OH0146218",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0146218/navigation",
+        "name": "OH0146218",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587724,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0146218",
+        "reachcode": "04110002000332",
+        "measure": 27.84678,
+        "mainstem": null
+      },
+      "id": "OH0146218"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.503870422,
+          41.309222498
+        ]
+      },
+      "properties": {
+        "identifier": "OHN000013",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OHN000013/navigation",
+        "name": "OHN000013",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588406,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OHN000013",
+        "reachcode": "04110002000648",
+        "measure": 20.39069,
+        "mainstem": null
+      },
+      "id": "OHN000013"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.383517333,
+          41.337402878
+        ]
+      },
+      "properties": {
+        "identifier": "OH0045080001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0045080001/navigation",
+        "name": "OH0045080001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588592,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0045080001",
+        "reachcode": "04110002001515",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OH0045080001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.388587603,
+          41.249421982
+        ]
+      },
+      "properties": {
+        "identifier": "OH0090131001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0090131001/navigation",
+        "name": "OH0090131001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588450,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0090131001",
+        "reachcode": "04110002000188",
+        "measure": 49.07413,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0090131001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.412638806,
+          41.301933736
+        ]
+      },
+      "properties": {
+        "identifier": "OH0148610",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0148610/navigation",
+        "name": "OH0148610",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588816,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0148610",
+        "reachcode": "04110002000719",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OH0148610"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.494368368,
+          41.346240874
+        ]
+      },
+      "properties": {
+        "identifier": "OH0051667001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0051667001/navigation",
+        "name": "OH0051667001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588814,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0051667001",
+        "reachcode": "04110002000665",
+        "measure": 100,
+        "mainstem": null
+      },
+      "id": "OH0051667001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.449268799,
+          41.324065092
+        ]
+      },
+      "properties": {
+        "identifier": "OH0027863001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0027863001/navigation",
+        "name": "OH0027863001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587344,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0027863001",
+        "reachcode": "04110002000178",
+        "measure": 90.31963,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0027863001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.439048766,
+          41.14217694
+        ]
+      },
+      "properties": {
+        "identifier": "OH0064009901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0064009901/navigation",
+        "name": "OH0064009901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588706,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0064009901",
+        "reachcode": "04110002000806",
+        "measure": 68.62225,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0064009901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.39333073,
+          41.26409573
+        ]
+      },
+      "properties": {
+        "identifier": "KSR108962",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/KSR108962/navigation",
+        "name": "KSR108962",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587660,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/KSR108962",
+        "reachcode": "04110002000187",
+        "measure": 79.24488,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "KSR108962"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.582907565,
+          41.183153205
+        ]
+      },
+      "properties": {
+        "identifier": "OH0129704001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0129704001/navigation",
+        "name": "OH0129704001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587970,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0129704001",
+        "reachcode": "04110002000040",
+        "measure": 94.46047,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0129704001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.522778655,
+          41.438616944
+        ]
+      },
+      "properties": {
+        "identifier": "OH0133558",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0133558/navigation",
+        "name": "OH0133558",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587018,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0133558",
+        "reachcode": "04110002000728",
+        "measure": 81.24755,
+        "mainstem": null
+      },
+      "id": "OH0133558"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.572634547,
+          41.195373414
+        ]
+      },
+      "properties": {
+        "identifier": "OH0128601001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0128601001/navigation",
+        "name": "OH0128601001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587970,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0128601001",
+        "reachcode": "04110002000040",
+        "measure": 6.09857,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072846"
+      },
+      "id": "OH0128601001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.3930325,
+          41.269445196
+        ]
+      },
+      "properties": {
+        "identifier": "OH0123943001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0123943001/navigation",
+        "name": "OH0123943001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587660,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0123943001",
+        "reachcode": "04110002000187",
+        "measure": 65.67291,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0123943001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.393151331,
+          41.273041733
+        ]
+      },
+      "properties": {
+        "identifier": "OH0143235001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0143235001/navigation",
+        "name": "OH0143235001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587660,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0143235001",
+        "reachcode": "04110002000187",
+        "measure": 54.26528,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0143235001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.643949068,
+          41.183337654
+        ]
+      },
+      "properties": {
+        "identifier": "OH0142913001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0142913001/navigation",
+        "name": "OH0142913001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587990,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0142913001",
+        "reachcode": "04110002000365",
+        "measure": 70.49269,
+        "mainstem": null
+      },
+      "id": "OH0142913001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.389017364,
+          41.249807018
+        ]
+      },
+      "properties": {
+        "identifier": "OH0090131901",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0090131901/navigation",
+        "name": "OH0090131901",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588450,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0090131901",
+        "reachcode": "04110002000188",
+        "measure": 46.55577,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0090131901"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.39178873,
+          41.280706534
+        ]
+      },
+      "properties": {
+        "identifier": "OH0117331001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0117331001/navigation",
+        "name": "OH0117331001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587660,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0117331001",
+        "reachcode": "04110002000187",
+        "measure": 32.08338,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0117331001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.458156444,
+          41.346951514
+        ]
+      },
+      "properties": {
+        "identifier": "OH0107018001",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0107018001/navigation",
+        "name": "OH0107018001",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587256,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0107018001",
+        "reachcode": "04110002000721",
+        "measure": 31.03443,
+        "mainstem": null
+      },
+      "id": "OH0107018001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.555767977,
+          41.242441319
+        ]
+      },
+      "properties": {
+        "identifier": "OH0146315",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0146315/navigation",
+        "name": "OH0146315",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15587692,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0146315",
+        "reachcode": "04110002000329",
+        "measure": 27.33508,
+        "mainstem": null
+      },
+      "id": "OH0146315"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.560985747,
+          41.258716793
+        ]
+      },
+      "properties": {
+        "identifier": "OH0144444",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0144444/navigation",
+        "name": "OH0144444",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588436,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0144444",
+        "reachcode": "04110002000328",
+        "measure": 18.40907,
+        "mainstem": null
+      },
+      "id": "OH0144444"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.38786112,
+          41.24877109
+        ]
+      },
+      "properties": {
+        "identifier": "OH0090131801",
+        "navigation": "https://api.water.usgs.gov/nldi/linked-data/npdes/OH0090131801/navigation",
+        "name": "OH0090131801",
+        "source": "npdes",
+        "sourceName": "NPDES Facilities that Discharge to Water",
+        "comid": 15588450,
+        "type": "hydrolocation",
+        "uri": "https://geoconnex.us/iow/npdes/OH0090131801",
+        "reachcode": "04110002000188",
+        "measure": 53.33133,
+        "mainstem": "https://geoconnex.us/ref/mainstems/2072929"
+      },
+      "id": "OH0090131801"
+    }
+  ]
+}

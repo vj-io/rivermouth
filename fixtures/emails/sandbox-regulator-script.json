@@ -1,0 +1,42 @@
+{
+  "_readme": "The SANDBOX regulator inbox is one more Agentboxd inbox that we own. It is not a real agency and is never presented as one: its display name, every reply and the UI say SANDBOX. When SANDBOX_REGULATOR_AUTOREPLY=true it answers with these scripted messages so the full correspondence loop can be shown without writing to a real office. Each reply begins with the label line. Choose the script with settings.sandbox_script ('short' for the video, 'full' to exercise every branch).",
+  "label_line": "[SANDBOX REPLY: simulated for demonstration, not from a real agency]",
+  "scripts": {
+    "short": {
+      "_use": "Video: complaint -> machine receipt; first nudge (demo clock +3 days) -> substantive reply.",
+      "on_complaint": {
+        "delay_seconds": 20,
+        "kind_expected": "auto_ack",
+        "body": "This is an automated receipt. Your message has been received and assigned reference SBX-2026-{{SEQ}}. Please do not reply to this message."
+      },
+      "on_nudge_1": {
+        "delay_seconds": 30,
+        "kind_expected": "substantive",
+        "body": "Regarding ref SBX-2026-{{SEQ}}: an inspector visited the location on {{DATE}}. A sample was taken at the outfall you described and has been sent for analysis. The discharge was traced to a storm drain connection which the municipality has been asked to inspect. We will share results when available."
+      }
+    },
+    "full": {
+      "_use": "Testing: receipt; nudge 1 (+3 days) -> human acknowledgment, which holds the ladder 7 days; nudge 2 (+10 days) -> substantive reply; escalation -> referral.",
+      "on_complaint": {
+        "delay_seconds": 20,
+        "kind_expected": "auto_ack",
+        "body": "This is an automated receipt. Your message has been received and assigned reference SBX-2026-{{SEQ}}. Please do not reply to this message."
+      },
+      "on_nudge_1": {
+        "delay_seconds": 30,
+        "kind_expected": "acknowledgment",
+        "body": "Thank you for following up. Your report (ref SBX-2026-{{SEQ}}) has been logged and assigned to the district surface-water unit for review. We will be in touch."
+      },
+      "on_nudge_2": {
+        "delay_seconds": 30,
+        "kind_expected": "substantive",
+        "body": "Regarding ref SBX-2026-{{SEQ}}: an inspector visited the location on {{DATE}}. A sample was taken at the outfall you described and has been sent for analysis. The discharge was traced to a storm drain connection which the municipality has been asked to inspect. We will share results when available."
+      },
+      "on_escalation": {
+        "delay_seconds": 30,
+        "kind_expected": "referral",
+        "body": "This matter is handled by the district office, which has your report under ref SBX-2026-{{SEQ}}. We have asked them to update you."
+      }
+    }
+  }
+}

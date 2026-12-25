@@ -1,0 +1,13 @@
+flowchart TD
+    P["Poll USGS every 15 min"] --> F{"Sensor fault?<br/>flat-line, stale,<br/>impossible values"}
+    F -- yes --> FS["Mark suspect.<br/>No alarm"]
+    F -- no --> D{"Anomaly?<br/>robust z >= 4 for 45 min,<br/>or screening threshold"}
+    D -- no --> P
+    D -- yes --> W["Context: discharge vs 7-day median,<br/>6 h rise, 24 h rain"]
+    W --> L{"Label"}
+    L -- "storm-explained" --> LOG["Log on river page.<br/>No case"]
+    L -- "possible road salt /<br/>storm-associated" --> REV["Flag for guardian review"]
+    L -- "unexplained" --> INV["Investigate with tools"]
+    INV --> CASE["Open case,<br/>draft complaint"]
+    REV --> A2A["Alert downstream bodies"]
+    INV --> A2A

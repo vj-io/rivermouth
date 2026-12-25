@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> draft: findings recommend a case
+    draft --> awaiting_approval: complaint drafted
+    awaiting_approval --> sent: guardian approves
+    awaiting_approval --> closed: guardian discards
+    sent --> acknowledged: human acknowledgment or referral
+    sent --> responded: substantive reply or closure notice
+    acknowledged --> responded: substantive reply or closure notice
+    responded --> resolved: guardian accepts the answer
+    responded --> sent: guardian writes back
+    sent --> closed: guardian closes
+    resolved --> [*]
+    closed --> [*]

@@ -1,0 +1,67 @@
+erDiagram
+    WATER_BODIES ||--o{ READINGS : "has (by usgs_site)"
+    WATER_BODIES ||--o{ ANOMALIES : detects
+    WATER_BODIES ||--o{ FACILITIES : "has upstream"
+    WATER_BODIES ||--o{ INBOUND_MESSAGES : receives
+    WATER_BODIES ||--o{ CASES : owns
+    WATER_BODIES ||--o{ MEMORIES : remembers
+    CASES ||--o{ OUTBOUND_MESSAGES : sends
+    CASES ||--o{ CASE_EVENTS : "is told by"
+    INBOUND_MESSAGES }o--o| CASES : "may open or update"
+    ANOMALIES }o--o| CASES : "may open"
+    WATER_BODIES ||--o{ A2A_EVENTS : "sends and receives"
+
+    WATER_BODIES {
+        text slug PK
+        text kind
+        text inbox_address
+        text usgs_site
+        timestamptz watch_until
+    }
+    READINGS {
+        text site PK
+        text param PK
+        timestamptz t PK
+        float v
+        text source
+    }
+    ANOMALIES {
+        uuid id PK
+        text param
+        timestamptz started_at
+        float peak_value
+        text context_label
+        text source
+    }
+    INBOUND_MESSAGES {
+        uuid id PK
+        text provider_message_id UK
+        text channel
+        jsonb triage
+        text status
+    }
+    CASES {
+        uuid id PK
+        text public_id UK
+        text status
+        jsonb findings
+        int nudges_sent
+        int escalation_level
+        bool auto_nudge
+        bool is_demo
+    }
+    OUTBOUND_MESSAGES {
+        uuid id PK
+        text intent
+        text_array to_addresses
+        text status
+        text content_sha256
+        text idempotency_key UK
+    }
+    CASE_EVENTS {
+        bigint id PK
+        timestamptz at
+        text kind
+        text actor
+        bool public
+    }

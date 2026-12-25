@@ -1,0 +1,1603 @@
+{
+  "_probedAt": "2026-12-25T05:27:51.839Z",
+  "_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/time-series-metadata/items?f=json&monitoring_location_id=USGS-04208000&limit=200",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "038c8a639ade4ac2a9d454633b159f1b",
+        "unit_of_measure": "pH Units",
+        "parameter_name": "pH",
+        "parameter_code": "00400",
+        "statistic_id": "00002",
+        "last_modified": "2025-01-24T19:14:41.119238",
+        "begin": "1973-02-28T05:00:00+00:00",
+        "end": "2024-10-14T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Min",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "pH, water, unfiltered, field, standard units",
+        "parent_time_series_id": "96ba76cf0c0d49319218ecaaedc28ef7",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "038c8a639ade4ac2a9d454633b159f1b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "0b790957bfd94f75b2e4d9721b19aa1e",
+        "unit_of_measure": "uS/cm",
+        "parameter_name": "Specific cond at 25C",
+        "parameter_code": "00095",
+        "statistic_id": "00002",
+        "last_modified": "2025-01-27T12:29:20.606280",
+        "begin": "1965-07-01T04:00:00+00:00",
+        "end": "2024-10-15T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Min",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Specific conductance, water, unfiltered, microsiemens per centimeter at 25 degrees Celsius",
+        "parent_time_series_id": "862d163b2a8d419780a1b7c8dc29c0ed",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "0b790957bfd94f75b2e4d9721b19aa1e",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "2381fded4c3a412ba29f3524a46004ef",
+        "unit_of_measure": "_FNU",
+        "parameter_name": "Turbidity, FNU",
+        "parameter_code": "63680",
+        "statistic_id": "00001",
+        "last_modified": "2022-01-06T19:40:34.169465",
+        "begin": "2011-02-16T05:00:00+00:00",
+        "end": "2021-05-29T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Max",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Turbidity, water, unfiltered, monochrome near infra-red LED light, 780-900 nm, detection angle 90 +-2.5 degrees, formazin nephelometric units (FNU)",
+        "parent_time_series_id": "41ecd9e46b4540a4b113ef9fea374334",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "2381fded4c3a412ba29f3524a46004ef",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "26b04ecb89284b8a97e368333de5e9be",
+        "unit_of_measure": "degC",
+        "parameter_name": "Temperature, water",
+        "parameter_code": "00010",
+        "statistic_id": "00002",
+        "last_modified": "2026-12-25T05:07:27.533607",
+        "begin": "1956-10-01T04:00:00+00:00",
+        "end": "2026-12-24T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Min",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Temperature, water, degrees Celsius",
+        "parent_time_series_id": "b057c65c9936440bbcacddce4dc28b91",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "26b04ecb89284b8a97e368333de5e9be",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "27495eb0db23449c9da1f7047f9ad3eb",
+        "unit_of_measure": "mg/l",
+        "parameter_name": "Dissolved oxygen",
+        "parameter_code": "00300",
+        "statistic_id": "00002",
+        "last_modified": "2025-01-24T19:52:38.829482",
+        "begin": "1965-07-01T04:00:00+00:00",
+        "end": "2024-10-14T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Min",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Dissolved oxygen, water, unfiltered, milligrams per liter",
+        "parent_time_series_id": "76e88dc300814e0b91f4386a5456fcb0",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "27495eb0db23449c9da1f7047f9ad3eb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "2c11b92c12b24def87d8fa1515e6e4d6",
+        "unit_of_measure": "_FNU",
+        "parameter_name": "Turbidity, FNU",
+        "parameter_code": "63680",
+        "statistic_id": "00002",
+        "last_modified": "2022-01-06T19:40:34.182771",
+        "begin": "2011-02-16T05:00:00+00:00",
+        "end": "2021-05-29T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Min",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Turbidity, water, unfiltered, monochrome near infra-red LED light, 780-900 nm, detection angle 90 +-2.5 degrees, formazin nephelometric units (FNU)",
+        "parent_time_series_id": "41ecd9e46b4540a4b113ef9fea374334",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "2c11b92c12b24def87d8fa1515e6e4d6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "2e97ac97c0e543d1ba5fe3d1a72afef7",
+        "unit_of_measure": "mg/l",
+        "parameter_name": "Suspnd sedmnt conc",
+        "parameter_code": "80154",
+        "statistic_id": "00003",
+        "last_modified": "2017-05-28T17:30:16.500774",
+        "begin": "1950-10-12T05:00:00+00:00",
+        "end": "2002-09-29T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Suspended sediment concentration, milligrams per liter",
+        "parent_time_series_id": null,
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "2e97ac97c0e543d1ba5fe3d1a72afef7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "41ecd9e46b4540a4b113ef9fea374334",
+        "unit_of_measure": "_FNU",
+        "parameter_name": "Turbidity, FNU",
+        "parameter_code": "63680",
+        "statistic_id": "00011",
+        "last_modified": "2022-04-22T12:26:36.040874",
+        "begin": "2011-02-17T05:00:00+00:00",
+        "end": "2021-05-31T13:00:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "VERY HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:26.7640305Z",
+                "SuppressData": true,
+                "ReferenceValue": 2000
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF0000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:26.4273083Z",
+                "SuppressData": false,
+                "ReferenceValue": 500
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF9933",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:26.6810792Z",
+                "SuppressData": false,
+                "ReferenceValue": 3
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#CC6600",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:27.0648743Z",
+                "SuppressData": true,
+                "ReferenceValue": 0
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#800000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Turbidity, water, unfiltered, monochrome near infra-red LED light, 780-900 nm, detection angle 90 +-2.5 degrees, formazin nephelometric units (FNU)",
+        "parent_time_series_id": "b70d4da895f24ddeb7afae71f59ada7c",
+        "data_gap_interval": "PT1H12M",
+        "statistics_begin": null
+      },
+      "id": "41ecd9e46b4540a4b113ef9fea374334",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "4716bfc694594dbbb657e3e7ddececa6",
+        "unit_of_measure": "_FNU",
+        "parameter_name": "Turbidity, FNU",
+        "parameter_code": "63680",
+        "statistic_id": "00001",
+        "last_modified": "2025-11-26T18:30:03.309715",
+        "begin": "2021-06-09T04:00:00+00:00",
+        "end": "2025-08-21T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Max",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Turbidity, water, unfiltered, monochrome near infra-red LED light, 780-900 nm, detection angle 90 +-2.5 degrees, formazin nephelometric units (FNU)",
+        "parent_time_series_id": "79cda64c40a74faf8a49c03bfc8b53d3",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "4716bfc694594dbbb657e3e7ddececa6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "4825caeda5074c9bbd1be0968fcd7ebe",
+        "unit_of_measure": "uS/cm",
+        "parameter_name": "Specific cond at 25C",
+        "parameter_code": "00095",
+        "statistic_id": "00001",
+        "last_modified": "2025-01-27T12:29:20.592454",
+        "begin": "1965-07-01T04:00:00+00:00",
+        "end": "2024-10-15T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Max",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Specific conductance, water, unfiltered, microsiemens per centimeter at 25 degrees Celsius",
+        "parent_time_series_id": "862d163b2a8d419780a1b7c8dc29c0ed",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "4825caeda5074c9bbd1be0968fcd7ebe",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "6d3cb53d8b5c4bc186ec40306308a535",
+        "unit_of_measure": "_FNU",
+        "parameter_name": "Turbidity, FNU",
+        "parameter_code": "63680",
+        "statistic_id": "00002",
+        "last_modified": "2025-11-26T18:30:03.324962",
+        "begin": "2021-06-09T04:00:00+00:00",
+        "end": "2025-08-21T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Min",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Turbidity, water, unfiltered, monochrome near infra-red LED light, 780-900 nm, detection angle 90 +-2.5 degrees, formazin nephelometric units (FNU)",
+        "parent_time_series_id": "79cda64c40a74faf8a49c03bfc8b53d3",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "6d3cb53d8b5c4bc186ec40306308a535",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "7051e16f342f43f3a628d33a19ce6a36",
+        "unit_of_measure": "_FNU",
+        "parameter_name": "Turbidity, FNU",
+        "parameter_code": "63680",
+        "statistic_id": "00003",
+        "last_modified": "2025-11-26T18:30:03.338715",
+        "begin": "2021-06-09T04:00:00+00:00",
+        "end": "2025-08-21T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Turbidity, water, unfiltered, monochrome near infra-red LED light, 780-900 nm, detection angle 90 +-2.5 degrees, formazin nephelometric units (FNU)",
+        "parent_time_series_id": "79cda64c40a74faf8a49c03bfc8b53d3",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "7051e16f342f43f3a628d33a19ce6a36",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "72bb0023a7ce488683e366d4acfb527d",
+        "unit_of_measure": "pH Units",
+        "parameter_name": "pH",
+        "parameter_code": "00400",
+        "statistic_id": "00001",
+        "last_modified": "2025-01-24T19:14:41.110022",
+        "begin": "1973-02-28T05:00:00+00:00",
+        "end": "2024-10-14T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Max",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "pH, water, unfiltered, field, standard units",
+        "parent_time_series_id": "96ba76cf0c0d49319218ecaaedc28ef7",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "72bb0023a7ce488683e366d4acfb527d",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "744431f1d07d416ab6a74d5a29eb4db1",
+        "unit_of_measure": "_FNU",
+        "parameter_name": "Turbidity, FNU",
+        "parameter_code": "63680",
+        "statistic_id": "00003",
+        "last_modified": "2022-01-06T19:40:34.156338",
+        "begin": "2011-02-16T05:00:00+00:00",
+        "end": "2021-05-29T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Turbidity, water, unfiltered, monochrome near infra-red LED light, 780-900 nm, detection angle 90 +-2.5 degrees, formazin nephelometric units (FNU)",
+        "parent_time_series_id": "41ecd9e46b4540a4b113ef9fea374334",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "744431f1d07d416ab6a74d5a29eb4db1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "76e88dc300814e0b91f4386a5456fcb0",
+        "unit_of_measure": "mg/l",
+        "parameter_name": "Dissolved oxygen",
+        "parameter_code": "00300",
+        "statistic_id": "00011",
+        "last_modified": "2025-01-24T19:52:38.783474",
+        "begin": "2011-02-17T05:00:00+00:00",
+        "end": "2024-10-15T16:30:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "2020-10-04T00:00:00.0000000-05:00",
+                "StartTime": "2019-01-01T00:01:00.0000000-05:00",
+                "AppliedTime": "0001-01-01T00:00:00Z",
+                "SuppressData": false,
+                "ReferenceValue": 2
+              },
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2020-10-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2020-10-05T16:23:37.3699963Z",
+                "SuppressData": true,
+                "ReferenceValue": 1.5
+              },
+              {
+                "EndTime": "2019-01-01T00:00:00.0000000-05:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:09.1491965Z",
+                "SuppressData": true,
+                "ReferenceValue": 0
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#800000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:08.5607727Z",
+                "SuppressData": false,
+                "ReferenceValue": 5
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#CC6600",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:08.7872165Z",
+                "SuppressData": true,
+                "ReferenceValue": 20
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF0000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:08.3027278Z",
+                "SuppressData": false,
+                "ReferenceValue": 15
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF9933",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Dissolved oxygen, water, unfiltered, milligrams per liter",
+        "parent_time_series_id": "2dae1a7866bd41c0980ed6752efcd3fa",
+        "data_gap_interval": "PT1H12M",
+        "statistics_begin": null
+      },
+      "id": "76e88dc300814e0b91f4386a5456fcb0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "79cda64c40a74faf8a49c03bfc8b53d3",
+        "unit_of_measure": "_FNU",
+        "parameter_name": "Turbidity, FNU",
+        "parameter_code": "63680",
+        "statistic_id": "00011",
+        "last_modified": "2025-11-26T18:30:03.289159",
+        "begin": "2021-06-08T16:00:00+00:00",
+        "end": "2025-09-05T02:00:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "Low",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "0001-01-01T00:00:00.0000000+00:00",
+                "AppliedTime": "2021-08-31T20:02:11.3801295Z",
+                "SuppressData": true,
+                "ReferenceValue": 0.01
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values below a specified threshold limit",
+            "DisplayColor": "#990600",
+            "ReferenceCode": "Operational limit - low-Public",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "High",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "0001-01-01T00:00:00.0000000+00:00",
+                "AppliedTime": "2021-08-31T20:01:53.9205085Z",
+                "SuppressData": true,
+                "ReferenceValue": 3000
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values above a specified threshold limit",
+            "DisplayColor": "#990600",
+            "ReferenceCode": "Operational limit - high-Public",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Turbidity, water, unfiltered, monochrome near infra-red LED light, 780-900 nm, detection angle 90 +-2.5 degrees, formazin nephelometric units (FNU)",
+        "parent_time_series_id": "b70d4da895f24ddeb7afae71f59ada7c",
+        "data_gap_interval": "PT1H12M",
+        "statistics_begin": null
+      },
+      "id": "79cda64c40a74faf8a49c03bfc8b53d3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "7d9ddc93a86c4ce38ca0a70f1a642b6e",
+        "unit_of_measure": "degC",
+        "parameter_name": "Temperature, water",
+        "parameter_code": "00010",
+        "statistic_id": "00001",
+        "last_modified": "2026-12-25T05:07:27.535964",
+        "begin": "1956-10-01T04:00:00+00:00",
+        "end": "2026-12-24T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Max",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Temperature, water, degrees Celsius",
+        "parent_time_series_id": "b057c65c9936440bbcacddce4dc28b91",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "7d9ddc93a86c4ce38ca0a70f1a642b6e",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "862d163b2a8d419780a1b7c8dc29c0ed",
+        "unit_of_measure": "uS/cm",
+        "parameter_name": "Specific cond at 25C",
+        "parameter_code": "00095",
+        "statistic_id": "00011",
+        "last_modified": "2025-01-27T12:29:20.544733",
+        "begin": "2011-03-06T05:00:00+00:00",
+        "end": "2024-10-15T16:30:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:01.8835954Z",
+                "SuppressData": false,
+                "ReferenceValue": 100
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#CC6600",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:02.2572673Z",
+                "SuppressData": true,
+                "ReferenceValue": 50
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#800000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:01.7252453Z",
+                "SuppressData": false,
+                "ReferenceValue": 1500
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF9933",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "2018-01-01T00:00:00.0000000-05:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:02.0812972Z",
+                "SuppressData": true,
+                "ReferenceValue": 3400
+              },
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2018-01-01T00:01:00.0000000-05:00",
+                "AppliedTime": "0001-01-01T00:00:00Z",
+                "SuppressData": true,
+                "ReferenceValue": 3700
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF0000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Specific conductance, water, unfiltered, microsiemens per centimeter at 25 degrees Celsius",
+        "parent_time_series_id": "dc8d57afaaf047e48df0ee9627131dee",
+        "data_gap_interval": "PT1H12M",
+        "statistics_begin": null
+      },
+      "id": "862d163b2a8d419780a1b7c8dc29c0ed",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "8b586338b6f1481594b18af8f8c70e45",
+        "unit_of_measure": "degC",
+        "parameter_name": "Temperature, water",
+        "parameter_code": "00010",
+        "statistic_id": "00003",
+        "last_modified": "2026-12-25T05:07:27.558496",
+        "begin": "1981-06-05T04:00:00+00:00",
+        "end": "2026-12-24T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Temperature, water, degrees Celsius",
+        "parent_time_series_id": "b057c65c9936440bbcacddce4dc28b91",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "8b586338b6f1481594b18af8f8c70e45",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "8dd74bffa72c4dd28ab9786c4f8999dd",
+        "unit_of_measure": "uS/cm",
+        "parameter_name": "Specific cond at 25C",
+        "parameter_code": "00095",
+        "statistic_id": "00003",
+        "last_modified": "2025-01-27T12:29:20.562827",
+        "begin": "1980-10-08T04:00:00+00:00",
+        "end": "2024-10-15T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Specific conductance, water, unfiltered, microsiemens per centimeter at 25 degrees Celsius",
+        "parent_time_series_id": "862d163b2a8d419780a1b7c8dc29c0ed",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "8dd74bffa72c4dd28ab9786c4f8999dd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "948d01e01d3b406e8dfec7b3625ca5b5",
+        "unit_of_measure": "pH Units",
+        "parameter_name": "pH",
+        "parameter_code": "00400",
+        "statistic_id": "00008",
+        "last_modified": "2025-01-24T19:14:41.127726",
+        "begin": "1981-06-06T04:00:00+00:00",
+        "end": "2024-10-14T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Median",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "pH, water, unfiltered, field, standard units",
+        "parent_time_series_id": "96ba76cf0c0d49319218ecaaedc28ef7",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "948d01e01d3b406e8dfec7b3625ca5b5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "96ba76cf0c0d49319218ecaaedc28ef7",
+        "unit_of_measure": "pH Units",
+        "parameter_name": "pH",
+        "parameter_code": "00400",
+        "statistic_id": "00011",
+        "last_modified": "2025-01-24T19:14:41.098245",
+        "begin": "2011-02-11T05:00:00+00:00",
+        "end": "2024-10-15T15:30:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:15.7811148Z",
+                "SuppressData": true,
+                "ReferenceValue": 4
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#800000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:14.9943317Z",
+                "SuppressData": false,
+                "ReferenceValue": 6.5
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#CC6600",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:14.8725885Z",
+                "SuppressData": false,
+                "ReferenceValue": 9.2
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF9933",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:15.2721667Z",
+                "SuppressData": true,
+                "ReferenceValue": 10
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF0000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "pH, water, unfiltered, field, standard units",
+        "parent_time_series_id": "e9254f1dbbd542558dad14fa5f609655",
+        "data_gap_interval": "PT1H12M",
+        "statistics_begin": null
+      },
+      "id": "96ba76cf0c0d49319218ecaaedc28ef7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "a11eecc81cf94cecafe5939ce3965cb6",
+        "unit_of_measure": "ft^3/s",
+        "parameter_name": "Discharge",
+        "parameter_code": "00060",
+        "statistic_id": "00011",
+        "last_modified": "2026-12-24T14:52:00.146265",
+        "begin": "1988-10-01T04:30:00+00:00",
+        "end": "2026-12-24T14:45:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Discharge, cubic feet per second",
+        "parent_time_series_id": "be755d235fb041a982c88a426f35093b",
+        "data_gap_interval": "PT1H12M",
+        "statistics_begin": "1988"
+      },
+      "id": "a11eecc81cf94cecafe5939ce3965cb6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "a5497f2b8d634b7ca2280302d93d173c",
+        "unit_of_measure": "mg/l",
+        "parameter_name": "Dissolved oxygen",
+        "parameter_code": "00300",
+        "statistic_id": "00003",
+        "last_modified": "2025-01-24T19:52:38.801695",
+        "begin": "1981-06-05T04:00:00+00:00",
+        "end": "2024-10-14T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Dissolved oxygen, water, unfiltered, milligrams per liter",
+        "parent_time_series_id": "76e88dc300814e0b91f4386a5456fcb0",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "a5497f2b8d634b7ca2280302d93d173c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aa7264b9d27b4febbf0275b65cc8f908",
+        "unit_of_measure": "tons/day",
+        "parameter_name": "Suspnd sedmnt disch",
+        "parameter_code": "80155",
+        "statistic_id": "00003",
+        "last_modified": "2017-05-28T17:23:32.663003",
+        "begin": "1950-10-01T05:00:00+00:00",
+        "end": "2002-09-29T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Suspended sediment discharge, short tons per day",
+        "parent_time_series_id": null,
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "aa7264b9d27b4febbf0275b65cc8f908",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "b057c65c9936440bbcacddce4dc28b91",
+        "unit_of_measure": "degC",
+        "parameter_name": "Temperature, water",
+        "parameter_code": "00010",
+        "statistic_id": "00011",
+        "last_modified": "2026-12-24T14:51:54.582126",
+        "begin": "2011-02-11T05:00:00+00:00",
+        "end": "2026-12-24T14:45:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "VERY HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:11.3030548Z",
+                "SuppressData": true,
+                "ReferenceValue": 30
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF0000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "2022-12-01T00:00:00.0000000-05:00",
+                "StartTime": "2017-04-04T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:11.4170279Z",
+                "SuppressData": true,
+                "ReferenceValue": -0.1
+              },
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2022-12-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2023-11-21T18:58:04.3953594Z",
+                "SuppressData": false,
+                "ReferenceValue": -0.2
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#800000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Temperature, water, degrees Celsius",
+        "parent_time_series_id": "140ad6c9ba8e48eaa4048adf24a5b5d2",
+        "data_gap_interval": "PT1H12M",
+        "statistics_begin": null
+      },
+      "id": "b057c65c9936440bbcacddce4dc28b91",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "be755d235fb041a982c88a426f35093b",
+        "unit_of_measure": "ft",
+        "parameter_name": "Gage height",
+        "parameter_code": "00065",
+        "statistic_id": "00011",
+        "last_modified": "2026-12-24T14:51:54.611228",
+        "begin": "2007-10-01T05:00:00+00:00",
+        "end": "2026-12-24T14:45:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "Operational limit (minimum)",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-12-20T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:20.3973573Z",
+                "SuppressData": true,
+                "ReferenceValue": 1.8,
+                "SecondaryReferenceValue": 2
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values below a specified threshold limit",
+            "DisplayColor": "#666666",
+            "ReferenceCode": "Operational limit - low-Public",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "Flood Stage",
+            "Type": "None",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-12-20T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:20.7203818Z",
+                "SuppressData": false,
+                "ReferenceValue": 16
+              }
+            ],
+            "Severity": 0,
+            "Description": "Display reference value",
+            "DisplayColor": "#00CCFF",
+            "ReferenceCode": "NWISWeb ref level - Public",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-12-20T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:20.1333481Z",
+                "SuppressData": false,
+                "ReferenceValue": 2.5
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#CC6600",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-12-20T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:20.1571861Z",
+                "SuppressData": false,
+                "ReferenceValue": 20
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF9933",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "Operational limit (maximum)",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-12-20T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-05-28T17:22:20.2853797Z",
+                "SuppressData": true,
+                "ReferenceValue": 25,
+                "SecondaryReferenceValue": 22.5
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values above a specified threshold limit",
+            "DisplayColor": "#CCCCCC",
+            "ReferenceCode": "Operational limit - high-Public",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Gage height, feet",
+        "parent_time_series_id": "182396a7c85040b58f703ce3149f8190",
+        "data_gap_interval": "PT1H12M",
+        "statistics_begin": null
+      },
+      "id": "be755d235fb041a982c88a426f35093b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "cc3550fdeb3e404894c37e177dbb8368",
+        "unit_of_measure": "mg/l",
+        "parameter_name": "NO3+NO2, wf as N",
+        "parameter_code": "00631",
+        "statistic_id": "00003",
+        "last_modified": "2017-05-28T17:23:55.534877",
+        "begin": "1989-09-30T04:00:00+00:00",
+        "end": "1993-09-29T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Nitrate plus nitrite, water, filtered, milligrams per liter as nitrogen",
+        "parent_time_series_id": null,
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "cc3550fdeb3e404894c37e177dbb8368",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "e09b8effff324b75bd55da31da3298d7",
+        "unit_of_measure": "mg/l",
+        "parameter_name": "Dissolved oxygen",
+        "parameter_code": "00300",
+        "statistic_id": "00001",
+        "last_modified": "2025-01-24T19:52:38.817498",
+        "begin": "1965-07-01T04:00:00+00:00",
+        "end": "2024-10-14T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Max",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Dissolved oxygen, water, unfiltered, milligrams per liter",
+        "parent_time_series_id": "76e88dc300814e0b91f4386a5456fcb0",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "e09b8effff324b75bd55da31da3298d7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "e208f3c7fcf54913915e5ea0accc9c3a",
+        "unit_of_measure": "ft^3/s",
+        "parameter_name": "Discharge",
+        "parameter_code": "00060",
+        "statistic_id": "00003",
+        "last_modified": "2026-12-25T05:07:38.355469",
+        "begin": "1921-10-01T05:00:00+00:00",
+        "end": "2026-12-23T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Discharge, cubic feet per second",
+        "parent_time_series_id": "a11eecc81cf94cecafe5939ce3965cb6",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "e208f3c7fcf54913915e5ea0accc9c3a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "e72cb835fd194e3fb061b9ba57d6d1be",
+        "unit_of_measure": "ft",
+        "parameter_name": "Gage height",
+        "parameter_code": "00065",
+        "statistic_id": null,
+        "last_modified": "2026-12-15T05:38:19.581839",
+        "begin": "1922-04-15T05:00:00+00:00",
+        "end": "2024-04-02T04:00:00+00:00",
+        "computation_period_identifier": "Water Year",
+        "computation_identifier": "Max At Event Time",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Gage height, feet",
+        "parent_time_series_id": "be755d235fb041a982c88a426f35093b",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "e72cb835fd194e3fb061b9ba57d6d1be",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "e9acf8591f47409d8728834e88a3698a",
+        "unit_of_measure": "mg/l",
+        "parameter_name": "NH3+orgN, wu, conc as N",
+        "parameter_code": "00625",
+        "statistic_id": "00003",
+        "last_modified": "2017-05-28T17:23:51.285503",
+        "begin": "1989-09-30T04:00:00+00:00",
+        "end": "1993-09-29T04:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Ammonia plus organic nitrogen, water, unfiltered, milligrams per liter as nitrogen",
+        "parent_time_series_id": null,
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "e9acf8591f47409d8728834e88a3698a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "f5d0e89c09de4328b37d99baa77f4775",
+        "unit_of_measure": "ft^3/s",
+        "parameter_name": "Discharge",
+        "parameter_code": "00060",
+        "statistic_id": null,
+        "last_modified": "2026-12-15T05:38:23.929129",
+        "begin": "1922-04-15T05:00:00+00:00",
+        "end": "2024-04-02T04:00:00+00:00",
+        "computation_period_identifier": "Water Year",
+        "computation_identifier": "Max At Event Time",
+        "thresholds": [
+          {
+            "Name": "Highest since 1913-01-01",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "1959-01-22T00:00:00.0000000-05:00",
+                "StartTime": "1913-01-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2019-06-22T15:47:24.5375748Z",
+                "SuppressData": false,
+                "ReferenceValue": 24800
+              }
+            ],
+            "Severity": 0,
+            "Description": "Highest possible flood value for period based on local observations - min value above which a higher flood would have been detected for the period",
+            "DisplayColor": "#0000CC",
+            "ReferenceCode": "Lower perception threshold - Highest for period",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-04208000",
+        "web_description": null,
+        "parameter_description": "Discharge, cubic feet per second",
+        "parent_time_series_id": "a11eecc81cf94cecafe5939ce3965cb6",
+        "data_gap_interval": null,
+        "statistics_begin": null
+      },
+      "id": "f5d0e89c09de4328b37d99baa77f4775",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    }
+  ],
+  "numberReturned": 33,
+  "links": [
+    {
+      "type": "application/geo+json",
+      "rel": "self",
+      "title": "This document as GeoJSON",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/time-series-metadata/items?f=json&monitoring_location_id=USGS-04208000&limit=200"
+    },
+    {
+      "rel": "alternate",
+      "type": "application/ld+json",
+      "title": "This document as RDF (JSON-LD)",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/time-series-metadata/items?f=jsonld&monitoring_location_id=USGS-04208000&limit=200"
+    },
+    {
+      "type": "text/html",
+      "rel": "alternate",
+      "title": "This document as HTML",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/time-series-metadata/items?f=html&monitoring_location_id=USGS-04208000&limit=200"
+    },
+    {
+      "type": "text/csv; charset=utf-8",
+      "rel": "alternate",
+      "title": "This document as CSV",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/time-series-metadata/items?f=csv&monitoring_location_id=USGS-04208000&limit=200"
+    },
+    {
+      "type": "application/json",
+      "title": "Time series metadata",
+      "rel": "collection",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/time-series-metadata"
+    }
+  ],
+  "timeStamp": "2026-12-25T05:27:51.703209Z"
+}

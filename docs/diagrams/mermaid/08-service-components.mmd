@@ -1,0 +1,55 @@
+flowchart LR
+    subgraph app["src/app (routes)"]
+        PUB["Public pages<br/>/, /rivers, /cases, /network, /about"]
+        GD["/guardian + /api/guardian/*"]
+        WH["/api/webhooks/agentboxd"]
+        CR["/api/cron/tick"]
+        HL["/api/health"]
+    end
+
+    subgraph agent["src/agent"]
+        TRI["triage"]
+        INV["investigate<br/>(tool loop)"]
+        COM["compose"]
+        CLS["classify-reply"]
+        A2A["a2a"]
+        PL["pipeline<br/>(orchestrates)"]
+    end
+
+    subgraph lib["src/lib (pure, tested)"]
+        AN["anomaly"]
+        FU["followup"]
+        MS["mail-safety"]
+        CK["clock, budget, llm"]
+    end
+
+    subgraph adapters["src/adapters"]
+        AU["usgs"]
+        ANL["nldi"]
+        AE["echo"]
+        AW["weather"]
+        AM["agentboxd"]
+    end
+
+    SCH["src/scheduler/tick"]
+    DBL["src/db"]
+
+    WH --> PL
+    CR --> SCH
+    PL --> TRI --> INV --> COM
+    PL --> CLS
+    SCH --> AN
+    SCH --> FU
+    SCH --> A2A
+    INV --> AU
+    INV --> ANL
+    INV --> AE
+    INV --> AW
+    COM --> MS
+    A2A --> MS
+    GD --> MS
+    MS --> AM
+    PL --> DBL
+    SCH --> DBL
+    PUB --> DBL
+    GD --> DBL

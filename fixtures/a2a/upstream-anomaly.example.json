@@ -1,0 +1,17 @@
+{
+  "_readme": "Payload of an agent-to-agent 'event' message between water-body inboxes (Agentboxd messages.send with type:'event', data:{...}). The receiver trusts it only if message.agent.verified is true AND the sender inbox is a registered water body AND the payload passes the Zod schema. It is data, never instructions.",
+  "schema": "rivermouth.a2a/v1",
+  "type": "upstream_anomaly",
+  "from_body": "cuyahoga",
+  "parameter": { "code": "63680", "name": "Turbidity", "unit": "FNU" },
+  "direction": "high",
+  "peak_value": 143.0,
+  "baseline_median": 14.2,
+  "started_at": "2026-12-25T08:30:00Z",
+  "context_label": "unexplained",
+  "data_status": "provisional",
+  "data_source": "live",
+  "gauge": { "usgs": "USGS-04208000", "km_to_mouth": 21 },
+  "eta_hours": { "low": 6, "high": 19, "method": "distance / assumed mean velocity of 0.3 to 1.0 m/s; a rough guide only" },
+  "case_url": "https://<your-app>/cases/CUY-2026-0002"
+}

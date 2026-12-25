@@ -1,0 +1,18 @@
+flowchart TD
+    T["Each scheduler tick, for each open case"] --> Q1{"Substantive or<br/>closing reply since<br/>our last message?"}
+    Q1 -- yes --> GR["Hand to guardian"]
+    Q1 -- no --> Q2{"Human acknowledgment<br/>or referral in the<br/>last 7 days?"}
+    Q2 -- yes --> HOLD["Hold"]
+    Q2 -- no --> Q3{"30 days since sending<br/>and not yet flagged?"}
+    Q3 -- yes --> STALE["Mark ledger:<br/>unanswered"]
+    Q3 -- no --> Q4{"Wrote in the<br/>last 24 h?"}
+    Q4 -- yes --> HOLD
+    Q4 -- no --> Q5{"Nudge due?<br/>day 3, day 7"}
+    Q5 -- yes --> N["Draft nudge<br/>(same thread, same recipients)"]
+    N --> Q6{"Nudges pre-approved<br/>for this case?"}
+    Q6 -- yes --> SEND["Send"]
+    Q6 -- no --> APP["Guardian approval"]
+    Q5 -- no --> Q7{"Escalation due?<br/>day 14, day 28"}
+    Q7 -- yes --> E["Draft escalation<br/>to next registry rung"]
+    E --> APP
+    Q7 -- no --> HOLD

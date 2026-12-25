@@ -1,0 +1,97 @@
+{
+  "_probedAt": "2026-12-25T05:27:50.831Z",
+  "_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?f=json&id=USGS-04208000",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "USGS-04208000",
+        "agency_code": "USGS",
+        "agency_name": "U.S. Geological Survey",
+        "monitoring_location_number": "04208000",
+        "monitoring_location_name": "Cuyahoga River at Independence OH",
+        "district_code": "39",
+        "country_code": "US",
+        "country_name": "United States of America",
+        "state_code": "39",
+        "state_name": "Ohio",
+        "county_code": "035",
+        "county_name": "Cuyahoga County",
+        "minor_civil_division_code": null,
+        "site_type_code": "ST",
+        "site_type": "Stream",
+        "hydrologic_unit_code": "041100020602",
+        "basin_code": null,
+        "altitude": 582.66,
+        "altitude_accuracy": 0.11,
+        "altitude_method_code": "D",
+        "altitude_method_name": "Differentially corrected Global Positioning System.",
+        "vertical_datum": "NAVD88",
+        "vertical_datum_name": "North American Vertical Datum of 1988",
+        "horizontal_positional_accuracy_code": "S",
+        "horizontal_positional_accuracy": "Accurate to + or - 1 sec.",
+        "horizontal_position_method_code": "M",
+        "horizontal_position_method_name": "Interpolated from map",
+        "original_horizontal_datum": "NAD27",
+        "original_horizontal_datum_name": "North American Datum of 1927",
+        "drainage_area": 707,
+        "contributing_drainage_area": 707,
+        "time_zone_abbreviation": "EST",
+        "uses_daylight_savings": "Y",
+        "construction_date": null,
+        "aquifer_code": null,
+        "national_aquifer_code": null,
+        "aquifer_type_code": null,
+        "well_constructed_depth": null,
+        "hole_constructed_depth": null,
+        "depth_source_code": null,
+        "revision_note": "&lt;p&gt;WSP 1307: 1922-23(M), 1928-30(M), 1933(M), 1940(M), 1947(M), 1950(M). WSP 1912: Drainage area.&lt;/p&gt;\n&lt;p&gt;&lt;span style=\"font-size: 11pt; font-family: 'Segoe UI', sans-serif; line-height: 107%;\"&gt;Revisions: Discharge for the period Mar. 25, 2023 from 1030 - 1900 hours and&nbsp; Aug. 23 - Aug. 24, 2023 from 2230 - 1130 hours, was revised on Apr. 23, 2024, based on changes to the stage-discharge rating.&nbsp; WY2023 Peak revised.&nbsp;&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=\"font-size: 11pt; font-family: 'Times New Roman'; line-height: 107%;\"&gt;&nbsp;&lt;/span&gt;&lt;/p&gt;",
+        "revision_created": "2017-11-13T06:00:00+00:00",
+        "revision_modified": "2024-04-23T17:41:01.350000+00:00"
+      },
+      "id": "USGS-04208000",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6298478100959,
+          41.3953308656501
+        ]
+      }
+    }
+  ],
+  "numberReturned": 1,
+  "links": [
+    {
+      "type": "application/geo+json",
+      "rel": "self",
+      "title": "This document as GeoJSON",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?f=json&id=USGS-04208000"
+    },
+    {
+      "rel": "alternate",
+      "type": "application/ld+json",
+      "title": "This document as RDF (JSON-LD)",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?f=jsonld&id=USGS-04208000"
+    },
+    {
+      "type": "text/html",
+      "rel": "alternate",
+      "title": "This document as HTML",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?f=html&id=USGS-04208000"
+    },
+    {
+      "type": "text/csv; charset=utf-8",
+      "rel": "alternate",
+      "title": "This document as CSV",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?f=csv&id=USGS-04208000"
+    },
+    {
+      "type": "application/json",
+      "title": "Monitoring locations",
+      "rel": "collection",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations"
+    }
+  ],
+  "timeStamp": "2026-12-25T05:27:50.722343Z"
+}

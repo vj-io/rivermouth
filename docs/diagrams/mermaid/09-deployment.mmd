@@ -1,0 +1,10 @@
+flowchart LR
+    DEV["Laptop<br/>Claude Code"] -- "git push" --> GH["GitHub<br/>public repo"]
+    DEV -- "MCP: create_deployment,<br/>set_environment, logs, readiness" --> DX
+    GH -- "build from repo" --> DX["Deployxa<br/>1 container, 512 MB<br/>HTTPS *.deployxa.online"]
+    DX --> PG[("Postgres<br/>Neon free tier,<br/>or Deployxa managed on Pro")]
+    AB["Agentboxd"] -- "webhook POST" --> DX
+    DX -- "REST" --> AB
+    DX -- "REST" --> ANT["Anthropic API"]
+    DX -- "REST" --> GOV["USGS / NLDI / ECHO / Open-Meteo"]
+    UP["Uptime pinger<br/>(optional)"] -- "GET /api/health<br/>POST /api/cron/tick" --> DX
