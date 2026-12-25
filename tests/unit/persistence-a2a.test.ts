@@ -46,8 +46,11 @@ test('an event at the river gauge reaches the lake as a valid, honest payload, o
   assert.match(out[0].body_text, /provisional/i);
   assert.match(out[0].body_text, /unusually high since \d{1,2}:\d\d [AP]M E[SD]T on [A-Z][a-z]+ \d+/, 'people read local time, the data keeps ISO');
   assert.match(out[0].a2a_data.started_at, /^\d{4}-\d\d-\d\dT/);
-  assert.match(out[0].body_text, /AI agent/);
   assert.match(out[0].body_text, /https:\/\/waterdata\.usgs\.gov\/monitoring-location\/USGS-04193500\//);
+  // The fake door does not sign. The real one says who wrote it, once.
+  await db.query('delete from outbound_messages');
+  await sendDownstreamAlert(id, 'upstream_anomaly');
+  assert.equal((await outbox())[0].body_text.match(/AI agent/g)?.length, 1);
 });
 
 test('at an upstream sentinel the distance is the whole way to the mouth', async () => {

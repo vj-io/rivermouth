@@ -67,7 +67,7 @@ export async function sendDownstreamAlert(anomalyId: string, type: 'upstream_ano
   await create({
     waterBody: body.slug, intent: { kind: 'a2a_downstream', river: body.slug },
     subject: `${replay ? '[REPLAY] ' : ''}${type === 'all_clear' ? 'All clear' : 'Upstream notice'}: ${what}`,
-    body: [...lines, `Readings are provisional USGS data: ${gauge.source}`, `Sent by the AI agent for the ${body.name}, run by the Rivermouth project and its human guardians.`].join('\n\n'),
+    body: [...lines, `Readings are provisional USGS data: ${gauge.source}`].join('\n\n'),
     a2a: { type: 'event', data: payload }, engine: 'rules', requiresApproval: false, idempotencyKey: alertKey(a.id, type),
   });
 }
