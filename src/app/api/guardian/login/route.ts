@@ -6,7 +6,7 @@ import { issueCookie } from '../../../../lib/session.ts';
 /** { passcode } */
 export async function POST(request: Request): Promise<Response> {
   try {
-    if (deskIsLocked()) throw new Refused(503, 'locked', 'The guardian desk is locked: no passcode of 16 characters or more has been set.');
+    if (deskIsLocked()) throw new Refused(503, 'locked', 'The guardian desk is locked. It needs a passcode of 16 characters or more and, where a session secret is set, one of 32 or more.');
     checkSource(request);
     // No cap on everyone together: a flood from many addresses would shut the guardian out. The passcode is long enough to stand on its own.
     const tooMany = await limit(request, 'guardian-login', 5, 15 * 60, Infinity);
