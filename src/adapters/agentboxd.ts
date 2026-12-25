@@ -72,7 +72,7 @@ export function agentboxdMail(client = new Agentboxd({ fetch: timedFetch }), fet
     async send(inboxId, msg, idempotencyKey) {
       const { to, subject, text, html, type, data } = msg;
       const m = await call(client.messages.send(inboxId, { to, subject, text, html, type, data: data as never }, { idempotencyKey }));
-      return { id: m.id };
+      return { id: m.id, threadId: m.thread_id ?? null };
     },
     // The provider's own reply takes no subject and no recipient: it uses the other side's subject and
     // their Reply-To. What a guardian approved goes out as approved, at the price of a new thread.

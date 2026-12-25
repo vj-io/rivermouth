@@ -305,12 +305,13 @@ function deservesCase(f: Findings, t: Triage): boolean {
   return f.recommended_action !== 'reply_only' && !t.missing.includes('location') && citedLinks(f).length > 0;
 }
 
-/** Someone adding details to a letter that already opened a case gets that case, not a second one. */
+/** Someone adding details to a letter that already opened a case gets that case, not a second one. Our own answer may have begun a new thread. */
 async function caseOfThread(r: InboundRow): Promise<{ id: string; publicId: string } | null> {
   if (r.case_id) return null;
   const [c] = r.thread_id ? await db.query<{ id: string; publicId: string }>(
     `select c.id, c.public_id as "publicId" from inbound_messages i join cases c on c.id = i.case_id
-     where i.thread_id = $1 and i.from_address = $2 and i.water_body = $3 and i.id <> $4 limit 1`, [r.thread_id, r.from_address, r.water_body, r.id]) : [];
+     where i.from_address = $2 and i.water_body = $3 and i.id <> $4
+       and (i.thread_id = $1 or exists (select 1 from outbound_messages o where o.inbound_id = i.id and o.thread_id = $1)) limit 1`, [r.thread_id, r.from_address, r.water_body, r.id]) : [];
   return c ?? null;
 }
 
@@ -335,11 +336,13 @@ function toolsFor(deps: Deps, ctx: Parameters<typeof sensorTools>[0]): SensorToo
 const noAddress = (s: string): string => redactPublic(s).replaceAll('@', ' at ');
 
 async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
-  const publicId = r.subject?.match(/\b[A-Z]{3}-\d{4}-\d{4}\b/)?.[0] ?? null;
-  const [c] = await db.query<{ id: string }>(
-    `select c.id from cases c where c.public_id = $1 and c.water_body = $2
-       and exists (select 1 from outbound_messages o where o.case_id = c.id and o.status = 'sent' and $3 = any(o.to_addresses))`, [publicId, r.water_body, r.from_address]);
-  if (!c) return hold(r, 'no case', 'An answer from an office names no case that we wrote to it about.');
+  // By the number in the subject, or else by the thread: people do change subject lines.
+  const number = r.subject?.match(/\b[A-Z]{3}-\d{4}-\d{4}\b/)?.[0] ?? '';
+  const [c] = await db.query<{ id: string; public_id: string }>(
+    `select c.id, c.public_id from cases c join outbound_messages o on o.case_id = c.id
+     where c.water_body = $2 and o.status = 'sent' and $3 = any(o.to_addresses) and (c.public_id = $1 or o.thread_id = $4)
+     order by c.public_id = $1 desc limit 1`, [number, r.water_body, r.from_address, r.thread_id]);
+  if (!c) return hold(r, 'no case', 'An answer from an office belongs to no case that we wrote to it about.');
 
   const { value: a, engine } = await readAnswer(r);
   const at = (await now()).toISOString();
@@ -363,7 +366,7 @@ async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
   });
   if (a.referred_to || a.requests.length) {
     // Shown to a person as a suggestion. Never turned into a recipient.
-    await deskAlert('held', r.water_body, `An office answered case ${publicId}. ${a.summary} ${a.referred_to ? `It names another office: ${tidy(a.referred_to)}. ` : ''}${a.requests.length ? `It asks: ${tidy(a.requests.join('; '))}` : ''}`, { table: 'inbound_messages', id: r.id });
+    await deskAlert('held', r.water_body, `An office answered case ${c.public_id}. ${a.summary} ${a.referred_to ? `It names another office: ${tidy(a.referred_to)}. ` : ''}${a.requests.length ? `It asks: ${tidy(a.requests.join('; '))}` : ''}`, { table: 'inbound_messages', id: r.id });
   }
   return finish(r.id, 'answered', engine);
 }

@@ -85,6 +85,7 @@ test('agentboxd: what was approved is what is sent, subject and recipient includ
   assert.deepEqual(await dispatchNext({ mail }), { sent: id });
   const [sent, ...more] = calls.filter((c) => c.method === 'POST');
   assert.deepEqual([more.length, sent.path, sent.body!.subject, sent.body!.to, sent.key], [0, '/v1/inboxes/local%3Amaumee/messages/send', 'The subject a guardian approved', ['jane@example.org'], 'approved-subject']);
+  assert.deepEqual(await db.query('select provider_message_id, thread_id from outbound_messages where id = $1', [id]), [{ provider_message_id: 's1', thread_id: 't9' }]);
 });
 
 test('agentboxd: a hostile Reply-To cannot redirect an answer', async () => {

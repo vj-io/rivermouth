@@ -183,6 +183,16 @@ test('letters at the same moment get case numbers of their own, in order', async
   assert.deepEqual(ids, [ids[0], ids[0] + 1, ids[0] + 2, ids[0] + 3]);
 });
 
+test('someone who answers our answer is recognised, although that answer began a thread of its own', async () => {
+  const from = 'back-again@example.org', first = await arrive({ ...mails.report_outfall_foam, from });
+  await sendAll();
+  await db.query("update outbound_messages set thread_id = 'lt_ours' where id = $1", [first.reply!.id]);
+  const second = await arrive({ subject: 'Re: Your letter to the Cuyahoga River', body: 'The foam is back below the pipe at Station Road Bridge, 9 am today.', from, threadId: 'lt_ours' });
+  assert.deepEqual([second.r.case_id, !!first.r.case_id], [first.r.case_id, true]);
+  const stranger = await arrive({ ...mails.report_outfall_foam, from: 'stranger2@example.org', threadId: 'lt_ours' });
+  assert.notEqual(stranger.r.case_id, first.r.case_id);
+});
+
 test('more details in the same thread join the case instead of opening another', async () => {
   const from = 'returning@example.org', threadId = 'lt_same';
   const first = await arrive({ ...mails.report_outfall_foam, from, threadId });
@@ -254,7 +264,7 @@ test('nothing a writer wrote is public before a guardian approves it, and the dr
 
 /* ---- the agent channel, one test for each route ---------------------------------------------- */
 
-const agent = (over: Partial<InboundMail>): Partial<InboundMail> => ({ channel: 'agent', agentVerified: true, data: null, ...over });
+const agent = (over: Partial<InboundMail> = {}): Partial<InboundMail> => ({ channel: 'agent', agentVerified: true, data: null, ...over });
 
 test('agent route 1: the sandbox office answers a case we wrote to it about', async () => {
   const { r, complaint } = await arrive(mails.report_outfall_foam);
@@ -283,6 +293,26 @@ test('agent route 1: the sandbox office answers a case we wrote to it about', as
   assert.equal((got[0].payload!.data as Row).reference_number, 'SBX-2026-0001');
   assert.equal((got[1].payload!.data as Row).letter.sandbox, true);
   assert.doesNotMatch(JSON.stringify(got), /@|agency\.example|555-0134/);
+});
+
+test('an office that changes the subject line is still heard, through the thread of what we sent', async () => {
+  const { r, complaint } = await arrive(mails.report_outfall_foam);
+  await approveOutbound(complaint!.id, complaint!.content_sha256, 'Ada Guardian');
+  await sendAll();
+  const [{ thread_id: threadId }] = await rows('select thread_id from outbound_messages where id = $1', [complaint!.id]);
+  const body = 'Our inspector visited on Monday and we took samples.', state = async () => (await rows('select status, last_inbound_kind from cases where id = $1', [r.case_id]))[0];
+  // The thread alone is no proof: the sender still has to be the verified office we wrote to.
+  for (const [over, from] of [[{ agentVerified: false }, SANDBOX], [{}, 'other-agent@homingbox.example']] as const) {
+    const x = await arrive({ subject: 'Site visit', body, from, threadId }, agent(over));
+    assert.equal(x.r.case_id, null, from);
+  }
+  const lost = await arrive({ subject: 'Site visit', body, from: SANDBOX, threadId: 'lt_elsewhere' }, agent());
+  assert.deepEqual([lost.r.status, lost.r.error, await state()], ['held', 'no case', { status: 'sent', last_inbound_kind: null }]);
+  const heard = await arrive({ subject: 'Site visit', body, from: SANDBOX, threadId }, agent());
+  assert.deepEqual([heard.r.status, heard.r.case_id, await state()], ['answered', r.case_id, { status: 'responded', last_inbound_kind: 'substantive' }]);
+  // A number that names another case of ours, or none, does not hide the thread.
+  const odd = await arrive({ subject: 'Your CUY-2026-9999', body, from: SANDBOX, threadId }, agent());
+  assert.equal(odd.r.case_id, r.case_id);
 });
 
 test('agent route 1 needs a verified sender, and the From header does not count', async () => {

@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { db, json, tx, type Db } from '../db/index.ts';
 import { loadRegistryFile } from '../lib/registry-file.ts';
 import { realNow } from '../lib/clock.ts';
-import { MailError, type InboundMail, type MailAdapter, type OutboundMail } from './mail.ts';
+import { MailError, type InboundMail, type MailAdapter, type OutboundMail, type SentMail } from './mail.ts';
 
 const DOMAIN = '@inbox.invalid';
 const inboxId = (username: string) => `local:${username}`;
@@ -31,7 +31,7 @@ const insert = (q: Db, r: Omit<LocalRow, 'at'> & { direction: 'in' | 'out'; key:
   [r.id, r.inbox_id, r.direction, r.from_address, r.to_addresses, clean(r.subject), clean(r.body_text), r.thread_id, r.in_reply_to,
     r.channel, json(r.data), json(r.headers), r.key, realNow().toISOString()]);
 
-async function store(from: string, msg: OutboundMail, key: string, inReplyTo: string | null): Promise<{ id: string }> {
+async function store(from: string, msg: OutboundMail, key: string, inReplyTo: string | null): Promise<SentMail> {
   return tx(async (t) => {
     const [parent] = inReplyTo ? await t.query<LocalRow>('select * from local_mail where id = $1', [inReplyTo]) : [];
     const id = `lm_${randomUUID()}`;
@@ -40,13 +40,13 @@ async function store(from: string, msg: OutboundMail, key: string, inReplyTo: st
       thread_id: parent?.thread_id ?? `lt_${randomUUID()}`, in_reply_to: inReplyTo, data: msg.data ?? null, headers: {},
     };
     const [sent] = await insert(t, { ...row, id, inbox_id: from, direction: 'out', channel: 'email', key });
-    if (!sent) return (await t.query<{ id: string }>('select id from local_mail where idempotency_key = $1', [key]))[0];
+    if (!sent) return (await t.query<{ id: string; threadId: string }>('select id, thread_id as "threadId" from local_mail where idempotency_key = $1', [key]))[0];
     for (const to of msg.to) {
       const inbox = ownInbox(to);
       // Mail between two of our inboxes arrives as a verified agent message, as the real provider delivers it.
       if (inbox) await insert(t, { ...row, id: `lm_${randomUUID()}`, inbox_id: inbox, direction: 'in', channel: 'agent', key: null });
     }
-    return { id };
+    return { id, threadId: row.thread_id };
   });
 }
 

@@ -1,6 +1,6 @@
 /** The only path to a send. Owner: voice. */
 import { createHash } from 'node:crypto';
-import { getMail, MailError, type MailAdapter } from '../adapters/mail.ts';
+import { getMail, MailError, type MailAdapter, type SentMail } from '../adapters/mail.ts';
 import { db, json, tx, type Db } from '../db/index.ts';
 import { now, realNow } from '../lib/clock.ts';
 import { appendEvent, type LedgerKind } from '../lib/ledger.ts';
@@ -236,8 +236,8 @@ export async function dispatchNext(deps: { mail?: MailAdapter } = {}): Promise<{
     const [claimed] = await db.query("update outbound_messages set status = 'sending', maybe_sent = maybe_sent or status = 'sending' where id = $1 and status = $2 and content_sha256 = $3 returning id", [r.id, r.status, r.content_sha256]);
     if (!claimed) return { sent: null, reason: 'the message changed while it was being checked' };
     const delivery = isWeb(r) ? 'web' : mail.kind;
-    const providerId = isWeb(r) ? null : await deliver(mail, r);
-    await settle(r, delivery, providerId);
+    const sent = isWeb(r) ? null : await deliver(mail, r);
+    await settle(r, delivery, sent);
     s.tries.delete(r.id);
     logStep('dispatched', { outbound: r.id, intent: r.intent, delivery });
     return { sent: r.id };
@@ -260,7 +260,7 @@ export async function dispatchNext(deps: { mail?: MailAdapter } = {}): Promise<{
   } finally { s.inFlight.delete(r.id); }
 }
 
-async function deliver(mail: MailAdapter, r: OutRow): Promise<string> {
+async function deliver(mail: MailAdapter, r: OutRow): Promise<SentMail> {
   const inboxId = (await getBody(r.water_body))?.inboxId;
   if (!inboxId) throw new MailError('this water body has no inbox yet', true);
   const msg = {
@@ -268,14 +268,13 @@ async function deliver(mail: MailAdapter, r: OutRow): Promise<string> {
     ...(r.a2a_type ? { type: r.a2a_type, data: r.a2a_data } : {}),
   };
   const key = r.revision ? `${r.idempotency_key}#${r.revision}` : r.idempotency_key;
-  const sent = r.in_reply_to ? await mail.reply(inboxId, r.in_reply_to, msg, key) : await mail.send(inboxId, msg, key);
-  return sent.id;
+  return r.in_reply_to ? mail.reply(inboxId, r.in_reply_to, msg, key) : mail.send(inboxId, msg, key);
 }
 
 const LEDGER: Partial<Record<OutboundIntent, LedgerKind>> = { complaint: 'sent', nudge: 'nudge_sent', escalation: 'escalated', reply_to_reporter: 'note' };
 
 /** Records a send. Safe to run twice: the ledger entry is looked for first and the row update happens once. */
-async function settle(r: OutRow, delivery: 'agentboxd' | 'local' | 'web', providerId: string | null): Promise<void> {
+async function settle(r: OutRow, delivery: 'agentboxd' | 'local' | 'web', sent: SentMail | null): Promise<void> {
   const kind = LEDGER[r.intent];
   if (r.case_id && kind) {
     const [done] = await db.query("select 1 from case_events where case_id = $1 and data->>'message' = $2", [r.case_id, r.id]);
@@ -284,8 +283,8 @@ async function settle(r: OutRow, delivery: 'agentboxd' | 'local' | 'web', provid
   const at = (await now()).toISOString();
   await tx(async (t) => {
     const [row] = await t.query(
-      "update outbound_messages set status = 'sent', delivery = $2, provider_message_id = $3, sent_at = $4, error = null where id = $1 and status = 'sending' returning id",
-      [r.id, delivery, providerId, realNow().toISOString()]);
+      "update outbound_messages set status = 'sent', delivery = $2, provider_message_id = $3, thread_id = $5, sent_at = $4, error = null where id = $1 and status = 'sending' returning id",
+      [r.id, delivery, sent?.id ?? null, realNow().toISOString(), sent?.threadId ?? null]);
     if (!row || !r.case_id) return;
     if (r.intent === 'complaint') {
       await t.query("update cases set status = case when status in ('draft', 'awaiting_approval') then 'sent' else status end, sent_at = coalesce(sent_at, $2), last_outbound_at = $2 where id = $1", [r.case_id, at]);
