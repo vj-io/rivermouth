@@ -4,6 +4,7 @@ import { submitLetter, tokenHash } from '../../../agent/pipeline.ts';
 import { db } from '../../../db/index.ts';
 import { checkSource, Refused } from '../../../guardian/guard.ts';
 import { bodyConfig } from '../../../lib/registry-file.ts';
+import { validSession } from '../../../lib/session.ts';
 import type { LetterView } from '../../../lib/types.ts';
 import { logStep, safeError } from '../../../outbound/desk.ts';
 import { readBody } from './read-body.ts';
@@ -34,7 +35,11 @@ export async function postLetter(request: Request, limit: Limiter, submit = subm
   // Counted only once the letter is good, so a typing mistake does not use up someone's six.
   const over = await limit(request, 'letters', 6, 3600);
   if (over) return over;
-  try { return Response.json(await submit(letter.data), { status: 201, headers: { 'Cache-Control': 'no-store' } }); } catch (e) {
+  try {
+    // A letter from a signed-in guardian is ours, not the public's, and its case has to say so.
+    const demo = await validSession(request.headers.get('cookie'));
+    return Response.json(await submit({ ...letter.data, demo }), { status: 201, headers: { 'Cache-Control': 'no-store' } });
+  } catch (e) {
     logStep('letter_not_stored', { error: safeError(e) });
     return refuse(500, 'failed', 'The letter was not saved. Try again in a minute.');
   }

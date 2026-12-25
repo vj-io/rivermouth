@@ -65,10 +65,10 @@ export async function submitLetter(input: LetterInput, deps: Deps = {}): Promise
   // What the writer picked rather than wrote. Kept apart from their words, which are shown back to them.
   const picked = { place: input.place, lat: input.lat, lon: input.lon, water_colour: input.waterColour };
   const [r] = await db.query<{ id: string }>(
-    `insert into inbound_messages (provider_message_id, water_body, channel, from_address, subject, body_text, headers, received_at, letter_token_hash, attempts)
-     values ($1,$2,'web',$3,$4,$5,$6::jsonb,$7,$8,1) returning id`,
+    `insert into inbound_messages (provider_message_id, water_body, channel, from_address, subject, body_text, headers, received_at, letter_token_hash, is_demo, attempts)
+     values ($1,$2,'web',$3,$4,$5,$6::jsonb,$7,$8,$9,1) returning id`,
     [`web_${id}`, input.to, `letter-${id}@web.invalid`, clean(input.subject), clean(input.body),
-      json(Object.fromEntries(Object.entries(picked).filter(([, v]) => v != null).map(([k, v]) => [k, clean(String(v))]))), realNow().toISOString(), tokenHash(token)]);
+      json(Object.fromEntries(Object.entries(picked).filter(([, v]) => v != null).map(([k, v]) => [k, clean(String(v))]))), realNow().toISOString(), tokenHash(token), input.demo ?? false]);
   run(r.id, deps).catch((e) => logStep('inbound_failed', { inbound: r.id, error: safeError(e) }));
   return { url: `${publicBase()}/letters/${token}` };
 }

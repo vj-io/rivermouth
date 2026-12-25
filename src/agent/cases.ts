@@ -36,6 +36,8 @@ export async function openCase(c: NewCase): Promise<{ id: string; publicId: stri
   const at = await now();
   const citizen = 'inboundId' in c.from ? c.from : null;
   const [table, ref] = citizen ? ['inbound_messages', citizen.inboundId] : ['anomalies', (c.from as { anomalyId: string }).anomalyId];
+  const [demo] = citizen ? await db.query('select 1 from inbound_messages where id = $1 and is_demo', [ref]) : [];
+  const findings: Findings = demo ? { ...c.findings, what_was_reported: c.findings.what_was_reported.replace(/^A member of the public wrote about/, 'A demonstration letter, written by us, was about') } : c.findings;
   const made = await tx(async (t) => {
     // Holding the water body's row makes two new cases on the same river take turns.
     await t.query('select 1 from water_bodies where slug = $1 for update', [c.slug]);
@@ -49,15 +51,15 @@ export async function openCase(c: NewCase): Promise<{ id: string; publicId: stri
     const [row] = await t.query<{ id: string }>(
       `insert into cases (public_id, water_body, title, trigger, summary, findings, location, reporter_hash, opened_at, is_demo, anomaly_id, engine)
        values ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,true,$10,$11) returning id`,
-      [publicId, c.slug, c.findings.headline, citizen ? 'citizen_report' : 'sensor_anomaly', c.findings.what_was_reported, json(c.findings), json(where),
+      [publicId, c.slug, findings.headline, citizen ? 'citizen_report' : 'sensor_anomaly', findings.what_was_reported, json(findings), json(where),
         citizen && reporterHash(citizen.address), at.toISOString(), citizen ? null : ref, c.engine]);
     await t.query(`update ${table} set case_id = $2 where id = $1`, [ref, row.id]);
     return { id: row.id, publicId };
   });
   const trigger = citizen ? 'citizen_report' : 'sensor_anomaly', replayed = 'replayed' in c.from && c.from.replayed;
   await appendOnce({ caseId: made.id, kind: 'opened', actor: 'agent', data: { trigger },
-    summary: citizen ? 'Opened after a letter from a member of the public.' : `${replayed ? 'Replay of archived data. ' : ''}Opened after the gauge recorded something the rain and the flow do not account for.` });
-  await appendOnce({ caseId: made.id, kind: 'evidence_added', actor: 'agent', data: { findings: c.findings }, summary: c.findings.headline });
+    summary: demo ? 'Opened after a demonstration letter that we wrote ourselves.' : citizen ? 'Opened after a letter from a member of the public.' : `${replayed ? 'Replay of archived data. ' : ''}Opened after the gauge recorded something the rain and the flow do not account for.` });
+  await appendOnce({ caseId: made.id, kind: 'evidence_added', actor: 'agent', data: { findings }, summary: findings.headline });
   return made;
 }
 

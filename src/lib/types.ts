@@ -73,6 +73,8 @@ export interface LetterInput {
   /** place picked on the map or typed */
   place?: string | null;
   lat?: number | null; lon?: number | null;
+  /** written by a signed-in guardian to show how a case runs; set by the server, never by the sender */
+  demo?: boolean;
 }
 /** 201 response. The url holds a private token: only the writer has it. */
 export interface LetterCreated { url: string }

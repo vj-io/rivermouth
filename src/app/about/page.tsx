@@ -50,6 +50,7 @@ export default function About() {
             ['The regulator', 'Complaints go to an inbox that we own. Its answers are scripted and marked as a sandbox. No real agency has been written to.'],
             ['Replays', 'A guardian can play back archived USGS data to show the detector at work. A band at the top of every page says so while it runs.'],
             ['The demo clock', 'Follow-ups take days, so a guardian can move the case clock ahead. Entries written that way carry a mark. Sensor times are never changed.'],
+            ['Some letters', 'We wrote some of the letters ourselves, to show how a case runs. The cases they opened say so.'],
             ['The model', 'Without an AI model key, or once the day’s budget is spent, fixed rules do the same steps. Each letter says which of the two wrote it.'],
           ] as const).map(([name, text]) => <div key={name}><dt className="text-21 font-semibold">{name}</dt><dd className="mt-1 measure">{text}</dd></div>)}
         </dl>

@@ -5,10 +5,11 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { deliverLocal } from '../../src/adapters/local-mail.ts';
 import { provisionInboxes } from '../../src/adapters/mail.ts';
-import { ingest, submitLetter } from '../../src/agent/pipeline.ts';
+import { ingest, submitLetter, tokenHash } from '../../src/agent/pipeline.ts';
 import { getLetter, postLetter } from '../../src/app/api/letters/handler.ts';
 import { receive } from '../../src/app/api/webhooks/agentboxd/handler.ts';
 import { closeDb, db } from '../../src/db/index.ts';
+import { issueCookie } from '../../src/lib/session.ts';
 import type { LetterView } from '../../src/lib/types.ts';
 import { dispatchNext } from '../../src/outbound/dispatch.ts';
 import { fixtureTools } from './voice-tools.ts';
@@ -45,6 +46,28 @@ test('a letter is accepted, followed and answered on its own private address', a
   // Nothing about where the letter is kept, or what the agent thought of its writer.
   assert.deepEqual(Object.keys(v).sort(), ['body', 'caseId', 'engine', 'progress', 'receivedAt', 'reply', 'status', 'subject', 'to']);
   assert.equal((await getLetter(token)).headers.get('cache-control'), 'no-store');
+});
+
+test('a letter from a signed-in guardian opens a case that says it was a demonstration', async () => {
+  const opening = async (cookie: string) => {
+    const res = await post({ ...good, demo: true }, open, { ...OURS, cookie });
+    const token = ((await res.json()) as { url: string }).url.split('/letters/')[1];
+    const read = async () => (await db.query<{ summary: string; found: string; first: string }>(
+      `select c.summary, c.findings->>'what_was_reported' as found, e.summary as first from inbound_messages i
+       join cases c on c.id = i.case_id join case_events e on e.case_id = c.id and e.seq = 1 where i.letter_token_hash = $1`, [tokenHash(token)]))[0];
+    let c = await read();
+    for (let i = 0; i < 300 && !c; i++) { await new Promise((f) => setTimeout(f, 20)); c = await read(); }
+    return c;
+  };
+  const ours = await opening(issueCookie().split(';')[0]);
+  assert.equal(ours.first, 'Opened after a demonstration letter that we wrote ourselves.');
+  for (const text of [ours.summary, ours.found]) assert.match(text, /^A demonstration letter, written by us, was about foam/);
+  // Nobody else can claim it, or lose it, by what they send.
+  for (const cookie of ['', 'rivermouth_guardian=9999999999999.forged']) {
+    const theirs = await opening(cookie);
+    assert.equal(theirs.first, 'Opened after a letter from a member of the public.');
+    assert.match(theirs.summary, /^A member of the public wrote about foam/);
+  }
 });
 
 test('a wrong, short or malformed token finds nothing', async () => {

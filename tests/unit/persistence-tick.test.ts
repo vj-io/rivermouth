@@ -203,6 +203,17 @@ test('on Postgres a second process is kept out while the first one runs; the emb
   assert.deepEqual([(await a()).skipped, (await b()).skipped, (await a()).skipped], [false, !usingEmbeddedDb(), false]);
 });
 
+test('a newer process takes the scheduler over at once, and an older one cannot take it back', async () => {
+  await freeLease();
+  assert.equal(await holdLease('old', 30, 1000), true);
+  assert.equal(await holdLease('new', 30, 2000), true, 'a deploy does not wait for the container before it');
+  assert.equal(await holdLease('old', 30, 1000), false);
+  assert.equal(await holdLease('new', 30, 2000), true);
+  await db.query(`update settings set value = value - 'started' where key = 'scheduler_lease'`);
+  assert.equal(await holdLease('newest', 30, 3000), true, 'a lease from before starts were written down');
+  await freeLease();
+});
+
 test('only one process holds the scheduler, until its lease runs out', async () => {
   await freeLease();
   assert.equal(await holdLease('a', 30), true);

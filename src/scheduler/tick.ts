@@ -32,18 +32,20 @@ type Deps = typeof real;
 
 /**
  * Says whether this process may run the scheduler. During a deploy two containers overlap for a
- * while, and only one should poll and send. The embedded database has a single process anyway.
+ * while, and only one should poll and send: the one that started last, because it has the newest code.
+ * The embedded database has a single process anyway.
  */
-export async function holdLease(owner: string, seconds: number): Promise<boolean> {
+export async function holdLease(owner: string, seconds: number, startedAt = 0): Promise<boolean> {
   const rows = await db.query(
-    `insert into settings (key, value) values ('scheduler_lease', jsonb_build_object('owner', $1::text, 'until', extract(epoch from clock_timestamp()) + $2::float8))
+    `insert into settings (key, value) values ('scheduler_lease', jsonb_build_object('owner', $1::text, 'started', $3::float8, 'until', extract(epoch from clock_timestamp()) + $2::float8))
      on conflict (key) do update set value = excluded.value
-       where settings.value->>'owner' = $1 or (settings.value->>'until')::float8 < extract(epoch from clock_timestamp()) returning key`, [owner, seconds]);
+       where settings.value->>'owner' = $1 or (settings.value->>'until')::float8 < extract(epoch from clock_timestamp())
+         or coalesce((settings.value->>'started')::float8, 0) < $3::float8 returning key`, [owner, seconds, startedAt]);
   return rows.length > 0;
 }
 
 export function makeTicker(deps: Deps): () => Promise<TickReport> {
-  const owner = randomUUID();
+  const owner = randomUUID(), startedAt = Date.now();
   /** parts still running, some perhaps from an earlier pass */
   const running = new Set<string>();
   const lastRun = new Map<string, number>();
@@ -102,7 +104,7 @@ export function makeTicker(deps: Deps): () => Promise<TickReport> {
     busy = true;
     try {
       for (const [step, run] of parts) {
-        if (!usingEmbeddedDb() && !(await holdLease(owner, LEASE_SECONDS))) return report;
+        if (!usingEmbeddedDb() && !(await holdLease(owner, LEASE_SECONDS, startedAt))) return report;
         report.skipped = false;
         report.steps.push(await runPart(step, run));
       }
