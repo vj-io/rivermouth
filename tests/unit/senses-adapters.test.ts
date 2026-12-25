@@ -36,7 +36,7 @@ test('USGS series: real rows parse, nulls and -999999 are dropped, pages are fol
   const slice = fixture('usgs.continuous.waterville-63680.slice');
   const extra = (value: string | null) => ({ ...slice.features[0], properties: { ...slice.features[0].properties, value } });
   answer(
-    { ...slice, features: [...slice.features, extra(null), extra('-999999')], links: [{ rel: 'next', href: 'https://x.test/page2' }] },
+    { ...slice, features: [...slice.features, extra(null), extra('-999999')], links: [{ rel: 'next', href: 'https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items?cursor=2' }] },
     { type: 'FeatureCollection', features: [extra('1.5')], links: [] });
   const rows = await getSeries('USGS-04193500', '63680', new Date('2026-12-16Z'), new Date('2026-12-17Z'));
   assert.equal(calls.length, 2);
