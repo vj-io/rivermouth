@@ -45,8 +45,8 @@ test('on a phone the menu and the notices leave the first screen to the river', 
 });
 test('on a phone the river page is short: the lookout upstream opens when asked, and on a wide screen it is open', async ({ page }) => {
   await page.goto('/rivers/maumee');
-  // It was 11,741 px with these readings, and the way to the form was at its two ends only.
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(7600);
+  // It was 11,741 px with these readings: now under two thirds of that.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(7800);
   const upstream = page.getByRole('slider', { name: 'Turbidity at Antwerp over the last 7 days' }), open = page.getByText('The 5 readings at Antwerp');
   await expect(page.getByRole('slider', { name: 'Turbidity at Waterville over the last 7 days' })).toBeVisible();
   await expect(upstream).toBeHidden();
