@@ -1,0 +1,121 @@
+<template>
+  <style>
+    @font-face { font-family: 'Newsreader Italic'; src: url('assets/fonts/Newsreader-Italic-VF.ttf') format('truetype'); font-weight: 200 800; font-style: normal; }
+    @font-face { font-family: 'Archivo'; src: url('assets/fonts/Archivo-VF.ttf') format('truetype'); font-weight: 100 900; font-stretch: 62% 125%; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #fff; color: #10262B; }
+    #titles-world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+    #titles-line { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+    .t { position: absolute; white-space: nowrap; }
+    .t > span { display: inline-block; }
+    .land { font-family: 'Archivo'; font-weight: 500; }
+    .head { font-family: 'Archivo'; font-weight: 600; font-stretch: 110%; letter-spacing: -0.015em; line-height: 1; }
+    .water { font-family: 'Newsreader Italic'; font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
+    .soft { color: #4A5F64; }
+    .before { transform: translateX(-100%); }
+    .before::before { left: auto !important; right: -30px; }
+    .place::before { content: ''; position: absolute; left: -26px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #10262B; }
+  </style>
+  <div id="root" data-hf-id="titles-root" data-composition-id="titles" data-width="1920" data-height="1080">
+    <div id="titles-world" data-hf-id="titles-world" data-layout-allow-overflow>
+      <svg id="titles-line" data-hf-id="titles-line" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <!-- The water, August 2014 -->
+      <div id="t-date" data-hf-id="t-date" class="clip t land soft" style="left:140px;top:236px;font-size:44px" data-in="0.35" data-out="1b@0.7" data-start="0.350" data-duration="10.710" data-track-index="1"><span>2 August 2014, Toledo, Ohio</span></div>
+      <div id="t-warn" data-hf-id="t-warn" class="clip t head" style="left:133px;top:306px;font-size:148px" data-in="0.55" data-out="1b@0.7" data-start="0.550" data-duration="10.510" data-track-index="2"><span>Do not drink</span></div>
+      <div id="t-count" data-hf-id="t-count" class="clip t land" style="left:140px;top:486px;font-size:44px" data-in="1a@0.25" data-out="1b@0.7" data-start="2.982" data-duration="8.078" data-track-index="3"><span>About 400,000 people, a little over two days</span></div>
+
+      <!-- The river: the real course, from the USGS network -->
+      <div id="t-fortwayne" data-hf-id="t-fortwayne" class="clip t land place before" data-place="fortWayne" style="left:0;top:0;font-size:50px" data-in="1b@0.75" data-out="2a@0.35" data-start="11.177" data-duration="6.084" data-track-index="1"><span>Fort Wayne</span></div>
+      <div id="t-toledo" data-hf-id="t-toledo" class="clip t land place" data-place="mouth" style="left:0;top:0;font-size:50px" data-in="1c@0.2" data-out="2a@0.35" data-start="12.477" data-duration="4.784" data-track-index="2"><span>Toledo</span></div>
+      <div id="t-maumee" data-hf-id="t-maumee" class="clip t water" data-place="name" style="left:0;top:0;font-size:300px" data-in="1c@0.0" data-out="2a@0.35" data-start="12.259" data-duration="5.002" data-track-index="3"><span>Maumee</span></div>
+      <div id="t-source" data-hf-id="t-source" class="clip t land soft" data-place="note" style="left:0;top:0;font-size:56px;line-height:1.3" data-in="1b@0.7" data-out="2a@0.35" data-start="11.060" data-duration="6.200" data-track-index="4"><span>Main source of the phosphorus<br>behind the lake’s blooms</span></div>
+      <div id="t-erie" data-hf-id="t-erie" class="clip t water" data-place="lake" style="left:0;top:0;font-size:120px" data-in="1c@0.3" data-out="2a@0.35" data-start="12.586" data-duration="4.675" data-track-index="5"><span>Lake Erie</span></div>
+
+      <!-- The law, 2019 and 2020 -->
+      <div id="t-vote" data-hf-id="t-vote" class="clip t land soft" style="left:4742px;top:-96px;font-size:44px" data-in="2a@0.25" data-out="2d@0.1" data-start="16.785" data-duration="9.261" data-track-index="1"><span>Toledo voters, February 2019: about 61% yes</span></div>
+      <div id="t-rights" data-hf-id="t-rights" class="clip t water" style="left:4730px;top:-10px;font-size:176px" data-in="2a@0.05" data-out="2d@0.1" data-start="15.836" data-duration="10.211" data-track-index="2"><span>Lake Erie Bill of Rights</span></div>
+      <div id="t-struck" data-hf-id="t-struck" class="clip t land" style="left:4742px;top:262px;font-size:44px" data-in="2b@0.45" data-out="2d@0.1" data-start="21.918" data-duration="4.128" data-track-index="3"><span>Declared invalid in federal court, February 2020</span></div>
+
+      <!-- The address -->
+      <div id="t-user" data-hf-id="t-user" class="clip t water" style="left:6910px;top:92px;font-size:330px" data-in="2d@0.05" data-out="3a@0.4" data-start="25.941" data-duration="3.897" data-track-index="1"><span>maumee</span></div>
+
+      <!-- The name -->
+      <div id="t-name" data-hf-id="t-name" class="clip t water" style="left:9500px;top:60px;font-size:330px" data-in="3a@0.1" data-out="end-0.02" data-start="29.428" data-duration="2.519" data-track-index="2"><span>Rivermouth</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const say = window.RIVERMOUTH.titles.say, end = window.RIVERMOUTH.titles.duration;
+      const cue = (id, share = 0) => say[id][0] + (say[id][1] - say[id][0]) * share;
+      const river = window.RIVERMOUTH_COURSE.at(2600, -470, 1380);
+      const [sx, sy] = river.points[0], [mx, my] = river.points[river.points.length - 1];
+      const world = document.getElementById('titles-world');
+
+      // Chart lettering sits beside the course, so it is placed from the course.
+      const spots = {
+        fortWayne: [river.fortWayne[0] - 48, river.fortWayne[1] - 24],
+        mouth: [mx + 52, my + 34],
+        lake: [mx + 40, my - 120],
+        name: [river.box.x + 10, river.box.y - 30],
+        note: [river.box.x + 640, river.box.y + 800],
+      };
+      world.querySelectorAll('[data-place]').forEach((el) => {
+        const [x, y] = spots[el.dataset.place];
+        el.style.left = `${x}px`; el.style.top = `${y}px`;
+      });
+
+      const LAW = { x: 4730, base: 180 }, AT = { x: 8420, y: 260, r: 300 };
+      const { x: ax, y: ay, r } = AT;
+      const at = (cmds) => cmds.map(([c, ...n]) => c + n.map((v, i) => v + (i % 2 ? ay : ax)).join(' ')).join(' ');
+      const strokes = [
+        // Along the table, up the glass, round the rim, down to the water, across it and out.
+        { d: 'M-120 806 L1170 806 C1202 806 1212 798 1208 772', t: [-0.35, cue('1a', 0.06)], w: 11 },
+        { d: 'M1208 772 L1166 316 C1162 262 1262 238 1350 238 C1452 238 1538 264 1534 314 C1530 364 1440 384 1350 384 C1254 384 1170 362 1166 316 C1168 266 1262 238 1350 238 C1452 238 1538 264 1534 314 L1518 494',
+          t: [cue('1a', 0.06), cue('1a', 0.6)], w: 11 },
+        { d: 'M1518 494 C1500 540 1420 548 1350 548 C1268 548 1186 536 1186 496 C1186 462 1270 444 1350 444 C1440 444 1524 462 1518 494',
+          t: [cue('1a', 0.6), cue('1a', 0.8)], w: 11 },
+        // The bloom, then the base and the far side, and off along the table.
+        { d: window.OneLine.through([[1518, 494], [1500, 566], [1452, 612], [1398, 588], [1412, 552], [1458, 566], [1440, 634], [1372, 648], [1326, 606], [1344, 566], [1388, 586], [1368, 660], [1300, 672], [1262, 628], [1284, 588], [1324, 612], [1300, 686], [1254, 700], [1236, 664], [1262, 646], [1290, 690], [1340, 726], [1400, 690], [1376, 656], [1340, 690], [1330, 752], [1290, 786], [1240, 776], [1212, 792], [1250, 806], [1350, 806], [1452, 806], [1484, 792], [1496, 740], [1517, 500]]),
+          t: [cue('1a', 0.8), cue('1b', 0.02)], w: 9 },
+        { d: 'M1517 500 L1496 740 C1490 790 1500 806 1540 806 L1700 812', t: [cue('1b', 0.02), cue('1b', 0.14)], w: 10 },
+        // Down to the source of the river, and then the river as it is.
+        { d: `M1700 812 C2100 830 2300 ${sy + 62} 2720 ${sy + 62} L${sx - 90} ${sy + 62} C${sx - 20} ${sy + 62} ${sx} ${sy + 40} ${sx} ${sy}`, t: [cue('1b', 0.14), cue('1b', 0.42)], w: [10, 8] },
+        { d: window.OneLine.through(river.points), t: [cue('1b', 0.42), cue('1c', 0.35)], w: [8, 21] },
+        { d: `M${mx} ${my} C${mx + 170} ${my - 120} ${mx + 330} ${LAW.base + 20} ${LAW.x - 20} ${LAW.base + 10}`, t: [cue('1c', 1) + 0.8, cue('2a', 0.3)], w: [20, 12] },
+        // Underline the law, turn, strike it out, turn, carry on.
+        { d: `M${LAW.x - 20} ${LAW.base + 10} C${LAW.x + 500} ${LAW.base + 2} ${LAW.x + 1200} ${LAW.base + 16} ${LAW.x + 1720} ${LAW.base + 6}`, t: [cue('2a', 0.3), cue('2a', 1)], w: 12 },
+        { d: `M${LAW.x + 1720} ${LAW.base + 6} C${LAW.x + 1880} ${LAW.base} ${LAW.x + 1890} ${LAW.base - 116} ${LAW.x + 1740} ${LAW.base - 114}`, t: [cue('2a', 1), cue('2b', 0.42)], w: 12 },
+        { d: `M${LAW.x + 1740} ${LAW.base - 114} C${LAW.x + 1200} ${LAW.base - 112} ${LAW.x + 500} ${LAW.base - 88} ${LAW.x - 40} ${LAW.base - 98}`, t: [cue('2b', 0.42), cue('2b', 0.95)], w: 15 },
+        { d: `M${LAW.x - 40} ${LAW.base - 98} C${LAW.x - 220} ${LAW.base - 104} ${LAW.x - 220} ${LAW.base + 240} ${LAW.x - 20} ${LAW.base + 250} C${LAW.x + 700} ${LAW.base + 280} ${LAW.x + 1500} ${LAW.base + 300} 7000 460 C7500 440 7900 640 ${ax + 120} ${ay + r + 60}`,
+          t: [cue('2b', 0.95), cue('2d', 0.06)], w: 12 },
+        // In through the gap, round the bowl, down the stem and right round: an at sign, in the film's one accent.
+        { d: at([['M', 120, r + 60], ['C', 380, r + 60, 330, 186, 190, 184], ['C', 120, 182, 60, 142, 0, 142]]), t: [cue('2d', 0.06), cue('2d', 0.18)], w: [12, 20] },
+        { d: at([['M', 0, 142], ['C', -80, 142, -136, 80, -134, 0], ['C', -132, -84, -70, -138, 10, -138], ['C', 90, -138, 132, -90, 130, -20], ['L', 118, 46], ['C', 112, 112, 150, 138, 192, 128], ['C', 262, 110, r, 40, r, -20],
+          ['C', r, -190, 170, -r, 0, -r], ['C', -170, -r, -r, -165, -r, 0], ['C', -r, 165, -165, r, 10, r], ['C', 90, r, 150, r - 22, 205, r - 62]]),
+          t: [cue('2d', 0.18), cue('2d', 0.94)], w: 22, accent: true },
+        // Out, and flat: the pose every piece of the film starts and ends on.
+        { d: `M${ax + 205} ${ay + r - 62} C${ax + 310} ${ay + r - 138} ${ax + 560} ${ay + 240} ${ax + 900} ${ay + 230} C${ax + 1300} ${ay + 212} ${ax + 1800} ${ay + 270} ${ax + 2400} ${ay + 240} C${ax + 2700} ${ay + 226} ${ax + 2900} ${ay + 240} ${ax + 3200} ${ay + 240} L${ax + 6400} ${ay + 240}`,
+          t: [cue('2d', 0.94), end - 0.2], w: 12, even: true },
+      ];
+      const line = window.OneLine.line(strokes, { line: '#0B5563', accent: '#A3195B' }).mount(document.getElementById('titles-line'));
+      const cam = window.OneLine.camera([
+        { t: [0, 0], x: 960, y: 540, z: 1, push: 0.06 },
+        { t: [cue('1b', 0.05), cue('1b', 0.8)], x: river.box.x + river.box.w / 2 + 60, y: river.box.y + river.box.h / 2 + 36, z: 0.73, push: 0.03 },
+        { t: [cue('1c', 1) + 1.1, cue('2a', 0.3)], x: LAW.x + 860, y: 190, z: 0.96, push: 0.06 },
+        { t: [cue('2c', 0.3), cue('2d', 0.1)], x: 7850, y: 310, z: 0.86, push: 0.07 },
+        { t: [cue('2d', 0.96), cue('3a', 0.35)], x: 10300, y: 330, z: 1, push: 0.04 },
+        { t: [cue('3a', 1) + 0.35, end - 0.1], x: 13200, y: ay + 240, z: 1, push: 0 },
+      ]);
+      window.OneLine.titles = { line, cam };
+
+      const clock = { set t(v) { this.v = v; line.draw(v, cam.view(v)); world.style.transform = cam.css(v); }, get t() { return this.v || 0; } };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: end, duration: end, ease: 'none' }, 0);
+      world.querySelectorAll('.t').forEach((el) => {
+        tl.fromTo(el.firstElementChild, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, +el.dataset.start);
+      });
+      window.__timelines = window.__timelines || {};
+      window.__timelines.titles = tl;
+    })();
+  </script>
+</template>

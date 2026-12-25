@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rivermouth film: the middle</title>
+  <link rel="stylesheet" href="../../design/openmotion/assets/type.css">
+  <script src="../../design/openmotion/assets/line.js"></script>
+  <!-- Written by video/build.py: times, boards and gauge readings. -->
+  <script src="../work/middle.js"></script>
+  <style>
+    html, body { margin: 0; background: #fff; }
+    #view { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #fff; color: #10262B; font-family: 'Archivo'; font-weight: 500; }
+    #world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+    #line { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+    .board { position: absolute; width: 1500px; height: 844px; overflow: hidden; border-radius: 14px; background: #D9ECEE; }
+    .board img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; transform-origin: 0 0; background: #fff; }
+    .cut { position: absolute; z-index: 1; transform: translate(-100%, -58%); padding: 8px 18px; border-radius: 8px; background: #10262B; color: #fff; font-size: 28px; line-height: 1.2; font-weight: 600; white-space: nowrap; opacity: 0; }
+    .card { position: absolute; left: 110px; right: 110px; top: 92px; margin: 0; }
+    .card div { display: grid; grid-template-columns: 620px 1fr; align-items: baseline; padding: 36px 0; border-bottom: 3px solid #10262B; }
+    .card dt { font-size: 84px; font-weight: 600; font-stretch: 110%; letter-spacing: -0.015em; line-height: 1; }
+    .card dd { margin: 0; font-size: 44px; }
+    .shot { position: absolute; left: 110px; top: 214px; margin: 0; font-size: 84px; font-weight: 600; font-stretch: 110%; letter-spacing: -0.015em; line-height: 1; white-space: nowrap; }
+    .shows { position: absolute; left: 110px; top: 366px; margin: 0; padding: 0; list-style: none; width: 1280px; }
+    .shows li { position: relative; padding: 15px 28px; margin: 0 0 12px -28px; font-size: 40px; line-height: 1.25; }
+    .shows i { position: absolute; inset: 0; background: #fff; transform-origin: 0 50%; }
+    .shows span { position: relative; }
+    .standin { color: #8A5A12; font-size: 40px; font-weight: 600; }
+    .board .standin { position: absolute; left: 110px; top: 116px; }
+    #mark { position: absolute; left: 40px; top: 5px; font-size: 24px; }
+  </style>
+</head>
+<body>
+  <div id="view">
+    <div id="world"><svg id="line" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="mark" class="standin" data-pass hidden>Stand-in: the app is not filmed yet</div>
+  </div>
+  <script src="page.js"></script>
+</body>
+</html>

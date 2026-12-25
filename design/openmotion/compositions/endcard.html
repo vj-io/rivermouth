@@ -1,0 +1,61 @@
+<template>
+  <style>
+    @font-face { font-family: 'Newsreader Italic'; src: url('assets/fonts/Newsreader-Italic-VF.ttf') format('truetype'); font-weight: 200 800; font-style: normal; }
+    @font-face { font-family: 'Archivo'; src: url('assets/fonts/Archivo-VF.ttf') format('truetype'); font-weight: 100 900; font-stretch: 62% 125%; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #fff; color: #10262B; }
+    #endcard-world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+    #endcard-line { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+    .t { position: absolute; white-space: nowrap; }
+    .t > span { display: inline-block; }
+    .water { font-family: 'Newsreader Italic'; font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
+    .land { font-family: 'Archivo'; font-weight: 500; }
+    .head { font-family: 'Archivo'; font-weight: 600; font-stretch: 110%; letter-spacing: -0.01em; line-height: 1; }
+    .soft { color: #4A5F64; }
+  </style>
+  <div id="root" data-hf-id="endcard-root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <div id="endcard-world" data-hf-id="endcard-world" data-layout-allow-overflow>
+      <svg id="endcard-line" data-hf-id="endcard-line" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="e-mouth" data-hf-id="e-mouth" class="clip t water" style="left:2960px;top:196px;font-size:94px" data-in="13a@0.1" data-out="end" data-start="1.055" data-duration="6.678" data-track-index="1"><span>Every river has a mouth.</span></div>
+      <div id="e-voice" data-hf-id="e-voice" class="clip t water" style="left:2960px;top:300px;font-size:94px" data-in="13b@0.05" data-out="end" data-start="3.006" data-duration="4.727" data-track-index="2"><span>Now it has a voice.</span></div>
+      <div id="e-name" data-hf-id="e-name" class="clip t head" style="left:2968px;top:836px;font-size:60px" data-in="13b@0.9" data-out="end" data-start="4.024" data-duration="3.710" data-track-index="3"><span>Rivermouth</span></div>
+      <div id="e-where" data-hf-id="e-where" class="clip t land soft" style="left:2968px;top:914px;font-size:34px" data-in="13b@1+0.2" data-out="end" data-start="4.343" data-duration="3.390" data-track-index="4"><span>An inbox and an agent for a river. Open source, MIT.</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const say = window.RIVERMOUTH.endcard.say, end = window.RIVERMOUTH.endcard.duration;
+      const cue = (id, share = 0) => say[id][0] + (say[id][1] - say[id][0]) * share;
+      const river = window.RIVERMOUTH_COURSE.at(2130, 250, 640);
+      const [sx, sy] = river.points[0], [mx, my] = river.points[river.points.length - 1];
+      // "Maumee", drawn by hand as one stroke: humps, cups and loops, the way water would write it.
+      const S = 1.08, ox = 2976, oy = 690;
+      const sign = [[0, 0], [20, -62], [46, -146], [64, -186], [80, -150], [88, -74], [98, -8], [114, -66], [140, -150], [158, -184], [174, -148], [182, -72], [194, -14], [212, -2], [236, -20], [270, -66], [300, -86],
+        [276, -94], [250, -66], [250, -22], [272, -2], [296, -28], [310, -84], [308, -30], [320, -4], [340, -14], [362, -50], [372, -88], [370, -34], [386, -4], [410, -22], [430, -88], [428, -32], [440, -4], [458, -20], [476, -70], [490, -90], [500, -66], [500, -6],
+        [508, -52], [528, -90], [542, -66], [542, -6], [550, -52], [570, -90], [586, -64], [590, -20], [606, -4], [628, -22], [656, -56], [664, -82], [648, -94], [632, -70], [634, -26], [656, -4], [686, -22], [714, -56], [722, -82], [706, -94], [690, -70], [692, -26], [716, -4], [756, -22],
+        [830, -70], [880, -60], [860, 6], [700, 44], [440, 52], [200, 44], [60, 58]].map(([x, y]) => [ox + x * S, oy + y * S]);
+      const T = (p) => p.map((n) => n.toFixed(1)).join(' ');
+      const strokes = [
+        { d: 'M-2400 540 L1100 540', t: [-1.2, 0], w: 12, even: true },
+        { d: `M1100 540 L1300 540 C1500 540 1640 ${sy + 130} ${sx - 230} ${sy + 130} C${sx - 80} ${sy + 130} ${sx} ${sy + 90} ${sx} ${sy}`, t: [0, cue('13a', 0.02)], w: [12, 5] },
+        { d: window.OneLine.through(river.points), t: [cue('13a', 0.02), cue('13a', 1)], w: [5, 14] },
+        { d: `M${T([mx, my])} C${mx + 60} ${my - 60} ${mx + 116} ${my + 40} ${mx + 96} ${my + 230} C${mx + 70} ${my + 480} ${ox - 60} ${oy + 190} ${T(sign[0])}`, t: [cue('13a', 1), cue('13b', 0.2)], w: [14, 10] },
+        { d: window.OneLine.through(sign), t: [cue('13b', 0.2), cue('13b', 1) + 1.1], w: 12, slow: 'out' },
+      ];
+      const line = window.OneLine.line(strokes, { line: '#0B5563', accent: '#A3195B' }).mount(document.getElementById('endcard-line'));
+      const cam = window.OneLine.camera([
+        { t: [0, 0], x: 0, y: 540, z: 1, push: 0 },
+        { t: [0.1, cue('13a', 0.35)], x: 3050, y: 570, z: 0.97, push: 0.03 },
+      ]);
+      const world = document.getElementById('endcard-world');
+      window.OneLine.endcard = { line, cam };
+      const clock = { set t(v) { this.v = v; line.draw(v, cam.view(v)); world.style.transform = cam.css(v); }, get t() { return this.v || 0; } };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: end, duration: end, ease: 'none' }, 0);
+      world.querySelectorAll('.t').forEach((el) => {
+        tl.fromTo(el.firstElementChild, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, +el.dataset.start);
+      });
+      window.__timelines = window.__timelines || {};
+      window.__timelines.endcard = tl;
+    })();
+  </script>
+</template>

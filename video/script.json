@@ -1,0 +1,84 @@
+{
+  "about": "The film's only script. A sentence is a list of parts: plain text is said and printed alike, a [spoken, printed] pair differs. 'pause' adds silence before a line, 'hold' keeps its board after the last word. Delete a line of piece 'middle' and everything after it moves.",
+  "voice": "af_heart",
+  "speed": 0.85,
+  "lines": [
+    { "id": "1", "piece": "titles", "say": [
+      ["In August 2014, four hundred thousand people around ", ["Tulleedo", "Toledo"], ", Ohio, were told not to drink their water."],
+      ["The bloom that did it was fed by this river."],
+      ["The ", ["Maw-mee", "Maumee"], " River."] ] },
+    { "id": "2", "piece": "titles", "pause": 0.9, "say": [
+      ["In 2019 the city voted to give Lake Erie legal rights."],
+      ["A year later, a judge struck that down."],
+      ["So we tried something smaller."],
+      ["We gave the river an email address."] ] },
+    { "id": "3", "piece": "titles", "say": [
+      ["This is ", ["River-mouth", "Rivermouth"], "."] ] },
+    { "id": "4", "piece": "middle", "motif": "letter", "shot": "Writing to the river",
+      "shows": ["The river page, then the letter form", "Two lines about foam below a pipe, water colour picked", "Send is pressed and the page answers"], "hold": 0.6,
+      "footage": { "take": "letter",
+        "warp": [["4a@0.25", "river"], ["4a@0.8", "ready"], ["4c@0.1", "typed"], ["4c@0.55", "button"], ["4c@1+0.1", "sent"]] }, "say": [
+      ["Say I'm walking by the river, and I see foam below a pipe."],
+      ["I don't know who to tell."],
+      ["So I write to the river."] ] },
+    { "id": "5", "piece": "middle", "motif": "gauge", "shot": "The river answers",
+      "shows": ["Live readings from the Waterville gauge", "Upstream trace and public permit records", "The reply: known, not known, next"], "hold": 1.2,
+      "footage": { "take": "letter",
+        "warp": [["5a@0", "sent"], ["5a@0.35", "steps"], ["5a@0.45", "rain"], ["5b@0.1", "permits"], ["5c@0.1", "answered"], ["5c@0.1+0.6", "top"], ["5d@0.35", "reading"], ["5d@1+0.6", "read"]],
+        "look": [["5a@0", null], ["5a@1", "permits"], ["5c@0.1", null]] }, "say": [
+      ["Its agent checks the government gauge, the flow and the rain."],
+      ["It walks the river network upstream and reads the public permit records."],
+      ["Then it writes back."],
+      ["What it knows, what it doesn't, and what happens next."] ] },
+    { "id": "6", "piece": "middle", "motif": "sign", "shot": "The guardian's desk",
+      "shows": ["The drafted report as a letter", "Recipients marked as coming from the registry", "Approve and send, with the sandbox stamp in view"], "hold": 0.6,
+      "footage": { "take": "approve",
+        "warp": [["6a@0", "desk"], ["6a@0.5", "draft"], ["6b@0.3", "context"], ["6b@0.9", "register"], ["6c@0.5", "pressing"], ["6c@1", "approved"], ["6d@0", "case"], ["6d@0.3", "sandbox"]] }, "say": [
+      ["If it deserves attention, it drafts a report."],
+      ["It never names a culprit, and the model never chooses who gets it."],
+      ["The report goes nowhere until a human guardian approves it."],
+      ["Here, the regulator is a sandbox: an inbox we own."] ] },
+    { "id": "7", "piece": "middle", "motif": "loop", "shot": "Three days of silence",
+      "shows": ["The demo clock moves three days, its band stays on screen", "The follow-up goes out", "The answer is read and the guardian decides how the case ends"], "hold": 2.7,
+      "footage": { "take": "silence",
+        "warp": [["7a@0", "row"], ["7b@0.6", "allowed"], ["7b@0.95", "clock"], ["7c@0.3", "moved"], ["7c@0.65", "asked"], ["7d@0.15", "answered"], ["7d@0.83", "entry"], ["7d@0.93", "desk"], ["7d@1+1", "answer"], ["7d@1+1.85", "finish"], ["7d@1+2.2", "rest"]],
+        "look": [["7a@0", null], ["7b@1", "clock"], ["7c@0.6", null]] }, "say": [
+      ["A complaint can die in silence."],
+      ["Here, the guardian lets the river ask again."],
+      ["We move a demo clock three days, and it does."],
+      ["When an answer comes, it reads it, and leaves the rest to the guardian."] ] },
+    { "id": "8", "piece": "middle", "motif": "chain", "shot": "The public ledger",
+      "shows": ["The sealed entries of one case", "One word changed, the chain breaks there", "The check runs in the visitor's browser"], "hold": 0.8,
+      "footage": { "take": "ledger",
+        "warp": [["8a@0", "ledger"], ["8a@0.7", "held"], ["8b@0", "held"], ["8b@0.45", "form"], ["8b@1", "changed"], ["8c@0", "broke"], ["8c@0.7", "chain"]] }, "say": [
+      ["Every step is sealed into a public ledger."],
+      ["Change one word and the chain breaks."],
+      ["Your own browser checks it."] ] },
+    { "id": "9", "piece": "middle", "motif": "storm", "shot": "A storm, not a spill",
+      "shows": ["The replay band with its dates", "Turbidity and flow rising together", "The label: weather-linked, no case"], "hold": 0.4,
+      "footage": { "take": "storm",
+        "warp": [["9a@0", "band"], ["9b@0.22", "before"], ["9b@0.32", "brown"], ["9b@0.8", "label"]] }, "say": [
+      ["It knows a storm from a spill."],
+      ["This is real archived data: the water turns brown, but the river was rising after rain, so nobody is bothered."] ] },
+    { "id": "10", "piece": "middle", "motif": "wave", "shot": "Warning the water downstream",
+      "shows": ["The network page, river to lake", "The alert card with its verified sender"], "hold": 0.6,
+      "footage": { "take": "warning",
+        "warp": [["10a@0.1", "event"], ["10a@0.45", "network"], ["10a@0.6", "map"], ["10a@1", "warned"]] }, "say": [
+      ["When the weather doesn't explain it, the river warns the water downstream."] ] },
+    { "id": "11", "piece": "middle", "motif": "wave", "shot": "Your river",
+      "shows": ["A place is typed in", "The nearest live gauge and its readings"], "hold": 0.8,
+      "footage": { "take": "yours",
+        "warp": [["11a@0", "page"], ["11a@1", "map"], ["11b@0.35", "typed"], ["11b@0.6", "found"], ["11b@1", "gauge"]] }, "say": [
+      ["And it isn't only this river."],
+      ["Put in a place in the United States, and it looks for the nearest live gauge."] ] },
+    { "id": "12", "piece": "middle", "motif": "wave", "shot": "What it is built with", "hold": 0.6,
+      "card": [["Agentboxd", "the rivers’ inboxes"], ["Claude", "the reasoning in this film"], ["Deployxa", "the hosting"], ["OpenMotion", "the titles"]], "say": [
+      ["On the live site, real inboxes from ", ["agent-boxed", "Agentboxd"], "."],
+      ["In this film, Claude does the reasoning."],
+      ["Hosted on ", "Deployxa."],
+      ["Titles built with ", ["Open Motion", "OpenMotion"], "."] ] },
+    { "id": "13", "piece": "end", "burn": false, "say": [
+      ["Every river has a mouth."],
+      ["Now it has a voice."] ] }
+  ]
+}

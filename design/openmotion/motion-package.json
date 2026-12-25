@@ -1,0 +1,127 @@
+{
+  "specVersion": "0.2",
+  "name": "rivermouth-titles",
+  "version": "0.1.0",
+  "description": "Title sequence and end card of the Rivermouth demo film: one unbroken line that is a glass of water, the real course of the Maumee, an at sign and a signature.",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "motion": "MOTION.md",
+  "design": {
+    "path": "DESIGN.md",
+    "format": "markdown"
+  },
+  "tags": [
+    "title-sequence",
+    "end-card",
+    "one-line-drawing"
+  ],
+  "dependencies": [
+    {
+      "name": "hyperframes",
+      "kind": "tool",
+      "version": "0.9.7",
+      "source": "https://www.npmjs.com/package/hyperframes/v/0.9.7"
+    },
+    {
+      "name": "gsap",
+      "kind": "library",
+      "version": "3.15.0",
+      "source": "https://www.npmjs.com/package/gsap/v/3.15.0",
+      "path": "assets/gsap.min.js"
+    }
+  ],
+  "files": [
+    {
+      "path": "MOTION.md",
+      "role": "motion",
+      "sha256": "778ca8ff730eac75dacd9055181db65cf007862f83cbf16ff687f452866976ec"
+    },
+    {
+      "path": "DESIGN.md",
+      "role": "design",
+      "sha256": "8b054c35f399f50f502c8820b97d0d5160014b8a81a7ce7d1b1795df2e4b0a8b"
+    },
+    {
+      "path": "LICENSE",
+      "role": "license",
+      "sha256": "1bc6e047d706dcd962eb8711644c6cd9afca0ec25d711ea2ee9f766ef3a279f9"
+    },
+    {
+      "path": "index.html",
+      "role": "source",
+      "sha256": "7203ba4743f6833e9061bdd955e7824e503f9b6af6aa78bfacb95e25850adc94"
+    },
+    {
+      "path": "hyperframes.json",
+      "role": "source",
+      "sha256": "8317a62d1300ae6fa08800e00f425a5211ab61f1311ab76504fdec90085525dd"
+    },
+    {
+      "path": "compositions/titles.html",
+      "role": "source",
+      "sha256": "70bb99ef2568677639bad04cceb07118c9f1238b1389e563389f4036b09cb9ad"
+    },
+    {
+      "path": "compositions/endcard.html",
+      "role": "source",
+      "sha256": "59c67fefbcffb31c8b8629897a0bdbdc1ca28646658befb3c1c6d93f942f77d0"
+    },
+    {
+      "path": "assets/line.js",
+      "role": "source",
+      "sha256": "26251c99c71d6434c895f4fc7bde62847b581dc3b88212aa89f7e7f2732597b6"
+    },
+    {
+      "path": "assets/course.js",
+      "role": "source",
+      "sha256": "85d6053208e3e506931b0f789b0c271307e6df7fd45164e02686920b28c5d8b6",
+      "source": "https://api.water.usgs.gov/nldi/linked-data/nwissite/USGS-04193500/navigation/UM/flowlines"
+    },
+    {
+      "path": "assets/timing.js",
+      "role": "source",
+      "sha256": "4c2740756a16ceefb6e3e7c53fb8d693cf1cfc1d1df3f80d6f469855395fd825"
+    },
+    {
+      "path": "assets/type.css",
+      "role": "source",
+      "sha256": "1135bc645638183e40a43e63444bdfe187134d491b8755c1e5fbc5fcb96b1142"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "role": "dependency",
+      "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "license": "LicenseRef-GSAP-Standard-No-Charge",
+      "source": "https://www.npmjs.com/package/gsap/v/3.15.0"
+    },
+    {
+      "path": "assets/GSAP-NOTICE.txt",
+      "role": "license",
+      "sha256": "8593fa6b59e2e25c950b1580432baa0ca60a7e9ed2ef043ca72db9c297f58d1b"
+    },
+    {
+      "path": "assets/fonts/Archivo-VF.ttf",
+      "role": "asset",
+      "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
+      "license": "OFL-1.1",
+      "source": "https://github.com/Omnibus-Type/Archivo"
+    },
+    {
+      "path": "assets/fonts/OFL-Archivo.txt",
+      "role": "license",
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b"
+    },
+    {
+      "path": "assets/fonts/Newsreader-Italic-VF.ttf",
+      "role": "asset",
+      "sha256": "796668611f80b64d5adf182fde3b6f29ed83b4e7cbec7b96937e84ac01364792",
+      "license": "OFL-1.1",
+      "source": "https://github.com/productiontype/Newsreader"
+    },
+    {
+      "path": "assets/fonts/OFL-Newsreader.txt",
+      "role": "license",
+      "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8"
+    }
+  ]
+}

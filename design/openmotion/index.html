@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rivermouth: titles and end card</title>
+  <script src="assets/gsap.min.js"></script>
+  <script src="assets/line.js"></script>
+  <script src="assets/course.js"></script>
+  <script src="assets/timing.js"></script>
+  <link rel="stylesheet" href="assets/type.css">
+  <style>
+    body { margin: 0; background: #fff; }
+    #film { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #fff; }
+  </style>
+</head>
+<body>
+  <div id="film" data-hf-id="film" data-composition-id="film" data-start="0" data-duration="39.7" data-width="1920" data-height="1080" data-fps="30">
+    <!-- Lines 1 to 3 of the narration: the water, the river, the law, the address, the name. -->
+    <div id="titles" data-hf-id="titles" class="clip" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="31.966" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <!-- Line 13: the river again, and its signature. -->
+    <div id="endcard" data-hf-id="endcard" class="clip" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="31.966" data-duration="7.734" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines.film = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>

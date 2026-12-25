@@ -1,0 +1,3 @@
+/* Newsreader Italic is for water. Archivo is for everything on land. */
+@font-face { font-family: 'Newsreader Italic'; src: url('fonts/Newsreader-Italic-VF.ttf') format('truetype'); font-weight: 200 800; font-style: normal; }
+@font-face { font-family: 'Archivo'; src: url('fonts/Archivo-VF.ttf') format('truetype'); font-weight: 100 900; font-stretch: 62% 125%; }
