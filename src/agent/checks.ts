@@ -1,7 +1,7 @@
 /** Checks on every text before it becomes a message, whoever wrote it: the model, the rules or both. Pure. */
 import { redactPublic } from '../lib/mail-safety.ts';
-import type { Findings } from '../lib/schemas.ts';
-import { LINK } from './words.ts';
+import type { Cited, Findings } from '../lib/schemas.ts';
+import { LINK, tidy } from './words.ts';
 
 export const NOT_ASSERTING = 'For context only. We are not asserting a source.';
 
@@ -89,11 +89,16 @@ export function checkFindings(f: Findings, sources: Map<string, string>, facilit
   const free = [f.headline, f.what_was_reported, f.photo_description ?? '', ...f.plausible_explanations.flatMap((p) => [p.explanation, p.support]), ...f.what_we_do_not_know];
   if (free.some((t) => blames(t, facilityNames) || named(t, facilityNames).length)) throw new Error('the findings name or blame a facility outside the public record');
   if (free.some((t) => t.includes('@') || t.search(LINK) >= 0)) throw new Error('the findings carry an address or a link outside a citation');
+  // These go on the public ledger, so what the prompt asks to leave out is also taken out here.
+  const cite = (s: Cited): Cited => ({ statement: tidy(s.statement), source_url: s.source_url });
   const findings: Findings = {
     ...f,
-    what_the_sensors_show: f.what_the_sensors_show.filter(keep),
-    weather_context: f.weather_context && keep(f.weather_context) ? f.weather_context : null,
-    public_record: f.public_record.filter(keep),
+    headline: tidy(f.headline), what_was_reported: tidy(f.what_was_reported), photo_description: f.photo_description && tidy(f.photo_description),
+    what_the_sensors_show: f.what_the_sensors_show.filter(keep).map(cite),
+    weather_context: f.weather_context && keep(f.weather_context) ? cite(f.weather_context) : null,
+    public_record: f.public_record.filter(keep).map(cite),
+    plausible_explanations: f.plausible_explanations.map((p) => ({ ...p, explanation: tidy(p.explanation), support: tidy(p.support) })),
+    what_we_do_not_know: f.what_we_do_not_know.map(tidy),
   };
   if (emergency) findings.recommended_action = 'emergency_referral';
   // With nothing checked there is no evidence to put in a complaint.

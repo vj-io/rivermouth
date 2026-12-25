@@ -4,20 +4,51 @@ import { createOutbound } from '../outbound/dispatch.ts';
 import { RecipientError } from '../lib/mail-safety.ts';
 import { loadRegistryFile, type WaterBodyConfig } from '../lib/registry-file.ts';
 import { getBody } from '../lib/registry.ts';
-import type { Findings } from '../lib/schemas.ts';
+import { ask, LlmError, MODELS } from '../lib/llm.ts';
+import { complaintSchema, replySchema, type Findings } from '../lib/schemas.ts';
 import type { Engine } from '../lib/types.ts';
 import { appendOnce } from './cases.ts';
-import { citedLinks } from './checks.ts';
-import { complaintByRules, escalationByRules, nudgeByRules, replyByRules, type ReplyInput } from './rules.ts';
-import { called, caseUrl, clip, sourceLabel, tidy } from './words.ts';
+import { citedLinks, NOT_ASSERTING, textProblems, type TextCheck } from './checks.ts';
+import { prompt } from './prompts.ts';
+import { complaintByRules, escalationByRules, nudgeByRules, replyByRules, type ComplaintInput, type ReplyInput } from './rules.ts';
+import { text as asText, think, type Thought } from './steps.ts';
+import { called, caseUrl, clip, saidTime, sourceLabel, tidy } from './words.ts';
 
 const guardian = (): string | null => process.env.GUARDIAN_NAME?.trim() || null;
 const SANDBOX_LINE = 'This is a demonstration project: complaints go to a sandbox inbox that we own, not to a real agency.';
 
 /* ---- the reply to the person who wrote -------------------------------------------------------- */
 
-export async function composeReply(i: ReplyInput & { channel: string }): Promise<{ subject: string; body: string; engine: Engine }> {
-  const text = replyByRules(i), engine: Engine = 'rules';
+/** Names no reply may contain, and no complaint outside its public-record section. */
+const facilitiesOf = async (slug: string): Promise<string[]> =>
+  (await db.query<{ name: string }>('select name from facilities where water_body = $1', [slug])).map((f) => f.name);
+
+/** Sends a text back to its writer with every reason it may not be used. */
+function mustPass(body: string, c: TextCheck): void {
+  const problems = textProblems(body, c);
+  if (problems.length) throw new LlmError(problems.join('; '));
+}
+
+function nextStep(i: ReplyInput): string {
+  if (i.caseId && i.drafted) return `case ${i.caseId} is open, and a human guardian will read a drafted request for investigation before anything is sent.`;
+  if (i.caseId) return `this is recorded under case ${i.caseId}, where a human guardian decides what happens next.`;
+  if (i.triage.missing.length) return 'you need one or two more details before you can take this further.';
+  return i.triage.category === 'pollution_report' ? 'no case was opened, and they can write again with the place and time if they see it again.' : 'nothing further is needed, and they can write again at any time.';
+}
+
+export async function composeReply(i: ReplyInput & { slug: string; channel: string }): Promise<{ subject: string; body: string; engine: Engine }> {
+  const { findings, triage } = i;
+  // A thank-you needs no thinking about.
+  const { value: text, engine }: Thought<string> = !findings ? { value: replyByRules(i), engine: 'rules' } : await think('compose', async () => {
+    const material = JSON.stringify({ findings, observations: triage.observations, question: triage.question, place: triage.location.description, missing: triage.missing });
+    const facilityNames = await facilitiesOf(i.slug);
+    const { body } = await ask({
+      purpose: 'compose', model: MODELS.reasoning(), effort: 'low', schema: replySchema.pick({ body: true }), content: [asText(material)],
+      system: `${prompt('compose', 'Shared rules')}\n\n${prompt('compose', 'Reply', { WATER_BODY_NAME: i.bodyName, LANGUAGE: triage.language, NEXT_STEP: nextStep(i) })}`,
+      check(r) { mustPass(r.body, { kind: 'reply', links: new Set(), facilityNames, material, caseId: i.caseId, maxLength: 1600 }); return r; },
+    });
+    return body.trim();
+  }, () => replyByRules(i));
   const links = i.findings ? citedLinks(i.findings) : [];
   const { emergency } = loadRegistryFile();
   return {
@@ -58,6 +89,28 @@ const draftCreated = (caseId: string, intent: string, what: string) => appendOnc
   caseId, kind: 'draft_created', actor: 'agent', data: { intent }, summary: `${what} drafted. It waits for a guardian to read and approve it.`,
 });
 
+const HEADINGS = ['Summary', 'Observations', 'What we do not know', 'Request'];
+async function complaintByModel(i: ComplaintInput, c: CaseFile, body: WaterBodyConfig): Promise<{ headline: string; body: string }> {
+  const sources = citedLinks(i.findings).map((url, n) => ({ number: n + 1, what: sourceLabel(url), url }));
+  const material = JSON.stringify({ findings: i.findings, came_from: i.trigger, received_at: saidTime(i.receivedAt), sources });
+  const facilityNames = await facilitiesOf(c.water_body);
+  return ask({
+    purpose: 'compose', model: MODELS.reasoning(), effort: 'medium', schema: complaintSchema, content: [asText(material)],
+    system: `${prompt('compose', 'Shared rules')}\n\n${prompt('compose', 'Complaint', { WATER_BODY_NAME: called(body) })}`,
+    check(r) {
+      const same = { links: new Set<string>(), facilityNames, material, caseId: c.public_id };
+      mustPass(r.headline, { ...same, kind: 'reply', maxLength: 90 });
+      mustPass(r.body, { ...same, kind: 'complaint', maxLength: 2600 });
+      const lines = r.body.split('\n').map((l) => l.trim()), at = HEADINGS.map((h) => lines.findIndex((l) => l === h || l.startsWith(`${h}:`)));
+      if (at.some((n, k) => n < 0 || (k > 0 && n < at[k - 1]))) throw new LlmError(`it needs these headings, each on its own line and in this order: ${HEADINGS.join(', ')}`);
+      if (i.findings.public_record.length && !r.body.includes(NOT_ASSERTING)) throw new LlmError('the public record section lacks its opening sentence');
+      if (i.trigger === 'citizen_report' && !/reported by a member of the public/i.test(r.body)) throw new LlmError('it does not say what was reported by a member of the public');
+      if ([...r.body.matchAll(/\[(\d+)\]/g)].some((m) => !(Number(m[1]) >= 1 && Number(m[1]) <= sources.length))) throw new LlmError('it cites a source number that does not exist');
+      return { headline: r.headline.trim(), body: r.body.trim() };
+    },
+  });
+}
+
 /** Throws RecipientError when the registry has nobody to write to: the case then waits for a guardian. */
 export async function draftComplaint(caseId: string): Promise<{ outboundId: string }> {
   const { c, body } = await readCase(caseId);
@@ -65,7 +118,8 @@ export async function draftComplaint(caseId: string): Promise<{ outboundId: stri
   let outboundId = await existing(key);
   if (!outboundId) {
     if (!body.escalation[0]?.length) throw new RecipientError(`the registry has no office to write to for ${body.name}`);
-    const text = complaintByRules({ findings: c.findings, receivedAt: c.received_at ?? c.opened_at, trigger: c.trigger });
+    const input: ComplaintInput = { findings: c.findings, receivedAt: c.received_at ?? c.opened_at, trigger: c.trigger };
+    const { value: text, engine } = await think('compose', () => complaintByModel(input, c, body), () => complaintByRules(input));
     // Taken before 'draft_created' is written, and never again: the guardian approves this exact text.
     const [seal] = await db.query<{ hash: string }>('select hash from case_events where case_id = $1 order by seq desc limit 1', [c.id]);
     const links = citedLinks(c.findings);
@@ -78,7 +132,7 @@ export async function draftComplaint(caseId: string): Promise<{ outboundId: stri
     ].filter(Boolean).join('\n\n');
     outboundId = (await createOutbound({
       waterBody: c.water_body, intent: { kind: 'complaint', river: c.water_body }, subject: `[Rivermouth ${c.public_id}] Request to investigate: ${text.headline}`, body: full,
-      caseId: c.id, engine: 'rules', requiresApproval: true, idempotencyKey: key,
+      caseId: c.id, engine, requiresApproval: true, idempotencyKey: key,
     })).id;
   }
   await db.query("update cases set status = 'awaiting_approval' where id = $1 and status = 'draft'", [c.id]);

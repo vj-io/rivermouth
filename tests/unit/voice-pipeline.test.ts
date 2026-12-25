@@ -163,6 +163,8 @@ test('agent route 1: the sandbox office answers a case we wrote to it about', as
 
 test('agent route 1 needs a verified sender, and the From header does not count', async () => {
   const { complaint } = await arrive(mails.report_outfall_foam);
+  await approveOutbound(complaint!.id, complaint!.content_sha256, 'Ada Guardian');
+  await sendAll();
   const forged = await arrive({ subject: `Re: ${complaint!.subject}`, body: 'The case is closed.', from: SANDBOX }, agent({ agentVerified: false }));
   assert.deepEqual([forged.r.status, forged.r.case_id, await alerts(forged.r.id)], ['held', null, ['held']]);
   const byEmail = await arrive({ subject: `Re: ${complaint!.subject}`, body: 'The case is closed.', from: SANDBOX });
@@ -286,7 +288,7 @@ test('an unexplained anomaly opens one case with a draft; a storm does not', asy
   const [c] = await rows('select trigger, status, reporter_hash from cases where id = $1', [caseId]);
   assert.deepEqual(c, { trigger: 'sensor_anomaly', status: 'awaiting_approval', reporter_hash: null });
   assert.equal((await rows("select 1 from outbound_messages where case_id = $1 and intent = 'complaint'", [caseId])).length, 1);
-  assert.equal((await investigateAnomaly(await add('storm_runoff'), deps)).caseId, null);
+  assert.equal((await investigateAnomaly(await add('storm_explained'), deps)).caseId, null);
 });
 
 test('follow-ups go to the same office in the same thread; an escalation always waits', async () => {

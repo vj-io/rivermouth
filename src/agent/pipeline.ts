@@ -176,7 +176,7 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
 
   let triage = r.triage, triageEngine = r.engine ?? 'rules';
   if (!triage) {
-    ({ value: triage, engine: triageEngine } = await triageLetter(r));
+    ({ value: triage, engine: triageEngine } = await triageLetter(r, body));
     await db.query("update inbound_messages set triage = $2::jsonb, engine = $3, status = 'triaged' where id = $1", [r.id, json(triage), triageEngine]);
     await step(r.id, 'Read the letter', triage.emergency ? 'It describes something urgent. The human guardians have been alerted.' : READ_AS[triage.category]);
   }
@@ -185,7 +185,7 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
 
   const answer = async (findings: Findings | null, found: Engine, publicId: string | null, drafted: boolean) => {
     const text = await composeReply({
-      bodyName: called(body), hasGauge: !!body.site, triage, findings, caseId: publicId, drafted, subject: r.subject ?? '', channel: r.channel,
+      slug: r.water_body, bodyName: called(body), hasGauge: !!body.site, triage, findings, caseId: publicId, drafted, subject: r.subject ?? '', channel: r.channel,
     });
     await createOutbound({
       waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, subject: text.subject, body: text.body, inboundId: r.id,
@@ -213,12 +213,12 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   if (!findings) {
     const asOf = realNow();
     const box = new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), (what, detail) => step(r.id, what, detail));
-    ({ value: findings, engine: found } = await investigateLetter({ row: r, body, triage, asOf, box, mail: deps.mail }));
+    ({ value: findings, engine: found } = await investigateLetter({ row: r, body, triage, asOf, box, mail: deps.mail ?? await getMail() }));
     await db.query("update inbound_messages set findings = $2::jsonb, engine = $3, status = 'investigated' where id = $1", [r.id, json(findings), found]);
   }
 
   const report = triage.category === 'pollution_report';
-  if ((report && !citedLinks(findings).length) || triage.language !== 'en') {
+  if ((report && !citedLinks(findings).length) || (triage.language !== 'en' && found === 'rules')) {
     await deskAlert('held', r.water_body, triage.language === 'en' ? 'A report could not be checked against any source. Read it yourself.' : 'A letter is not in English. Read it yourself.', { table: 'inbound_messages', id: r.id });
   }
 
@@ -238,9 +238,9 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   return answer(findings, found, publicId, drafted);
 }
 
-/** Something dangerous needs a record as much as something quiet, once there is a place to send an inspector. The reply still puts the phone first. */
+/** An emergency needs a record as much as anything else, and its reply still puts the phone first. No case without a place to inspect and one checked fact. */
 function deservesCase(f: Findings, t: Triage): boolean {
-  return f.recommended_action === 'open_case' || (f.recommended_action === 'emergency_referral' && !t.missing.includes('location') && citedLinks(f).length > 0);
+  return f.recommended_action !== 'reply_only' && !t.missing.includes('location') && citedLinks(f).length > 0;
 }
 
 /** Someone adding details to a letter that already opened a case gets that case, not a second one. */
