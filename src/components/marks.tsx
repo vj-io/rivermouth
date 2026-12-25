@@ -29,7 +29,8 @@ export function Standing({ vitals }: { vitals: Vital[] }) {
   // Of the measures outside their range, those above it are named first.
   const top = ORDER.map((s) => all.find((x) => x.state === s && x.word !== 'Below usual') ?? all.find((x) => x.state === s)).find(Boolean);
   if (!top) return <State state="unavailable" />;
-  if (top.state === 'normal' || !top.word) return <State state={top.state} />;
+  if (top.state === 'normal') return <State state="normal" word={all.some((x) => x.state === 'normal' && !x.word) ? undefined : 'Reporting'} />;
+  if (!top.word) return <State state={top.state} />;
   const names = [...new Set(all.filter((x) => x.word === top.word).map((x) => plainName(x.v.code, x.v.name)))];
   return <State state={top.state} word={`${names[0]}${names.slice(1).map((n) => ` and ${n === 'pH' ? n : n.toLowerCase()}`).join('')} ${top.word.toLowerCase()}`} />;
 }
