@@ -19,12 +19,16 @@ export interface InboundMail {
   data: unknown;
   /** the provider is still holding it back for screening */
   withheld: boolean;
+  /** the provider's own check says the From address is not to be believed */
+  authFailed?: boolean;
 }
 export interface OutboundMail {
   to: string[]; subject: string; text: string; html?: string;
   /** agent-to-agent only */
   type?: 'message' | 'task' | 'event'; data?: unknown;
 }
+/** `threadId`: where an answer to this message will arrive, if the provider said. */
+export interface SentMail { id: string; threadId?: string | null }
 export interface MailAdapter {
   kind: 'agentboxd' | 'local';
   ensureInbox(clientId: string, username: string, displayName: string): Promise<{ id: string; address: string }>;
@@ -33,9 +37,9 @@ export interface MailAdapter {
   listRecent(inboxId: string, since: Date): Promise<string[]>;
   fetchAttachment(messageId: string, attachmentId: string): Promise<{ bytes: Uint8Array; contentType: string }>;
   /** Called only from src/outbound/dispatch.ts and src/scheduler/sandbox.ts. A static test enforces it. */
-  send(inboxId: string, msg: OutboundMail, idempotencyKey: string): Promise<{ id: string }>;
-  /** Stays in the thread when it can. Only ever reaches msg.to, whatever Reply-To the other side set. */
-  reply(inboxId: string, inReplyTo: string, msg: OutboundMail, idempotencyKey: string): Promise<{ id: string }>;
+  send(inboxId: string, msg: OutboundMail, idempotencyKey: string): Promise<SentMail>;
+  /** Goes out exactly as given: to msg.to, under msg.subject. Stays in the thread only where that is possible as well. */
+  reply(inboxId: string, inReplyTo: string, msg: OutboundMail, idempotencyKey: string): Promise<SentMail>;
 }
 
 /** What a failed send means: try the same message again later, or stop and tell a person. */

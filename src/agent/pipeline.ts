@@ -9,16 +9,16 @@ import { getBodies, getSandboxInbox } from '../lib/registry.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { Findings, Triage } from '../lib/schemas.ts';
 import type { AnomalyRow, Engine, InboundStatus, LetterCreated, LetterInput } from '../lib/types.ts';
-import { autoReplyCheck } from '../outbound/budget.ts';
+import { autoReplyCheck, PHONE_LINE, takePlace } from '../outbound/budget.ts';
 import { deskAlert, logStep, safeError } from '../outbound/desk.ts';
 import { createOutbound } from '../outbound/dispatch.ts';
 import { sensorTools, type SensorTools } from '../sensing/tools.ts';
 import { handleAgentMessage } from './a2a.ts';
 import { appendOnce, openCase } from './cases.ts';
 import { citedLinks } from './checks.ts';
-import { composeReply, draftComplaint } from './compose.ts';
+import { composeReply, draftComplaint, phoneLine } from './compose.ts';
 import { Toolbox } from './facts.ts';
-import { triageByRules } from './rules.ts';
+import { anomalyFindingsByRules, answerLine, findingsByRules, publicFindings, triageByRules } from './rules.ts';
 import { investigateEvent, investigateLetter, letterText, readAnswer, triageLetter } from './steps.ts';
 import { called, clip, publicBase, tidy } from './words.ts';
 
@@ -143,6 +143,13 @@ async function work(id: string, deps: Deps): Promise<void> {
   const row = await load(id);
   if (mail.withheld) return hold(row, 'withheld', 'The mail provider is holding a message back for screening.');
 
+  const doubt = await doubtful(mail, from);
+  if (doubt) {
+    // An answer could reach someone who never wrote, so a person hears of it and nobody else.
+    if (triageByRules(letterText(row)).emergency) await urgent(row);
+    return hold(row, ...doubt);
+  }
+
   if (mail.channel === 'agent') {
     const sandbox = await getSandboxInbox();
     if (mail.agentVerified && from === sandbox?.address) return officeAnswered(row, mail);
@@ -156,7 +163,18 @@ async function work(id: string, deps: Deps): Promise<void> {
   return letter(row, deps);
 }
 /** The bare address, or a marker that no reply can be sent to. */
-function addressOf(from: string): string { try { return bareAddress(from); } catch { return 'unknown sender'; } }
+const NOBODY = 'unknown sender';
+function addressOf(from: string): string { try { return bareAddress(from); } catch { return NOBODY; } }
+
+/** Why the sender may not be who the message says, or null. */
+async function doubtful(mail: InboundMail, from: string): Promise<[code: string, summary: string] | null> {
+  if (mail.authFailed) return ['sender not proven', 'A letter failed the mail provider\'s check of its sender. It was not answered. Read it yourself.'];
+  if (from === NOBODY) return ['no single sender', 'A letter does not name exactly one sender. It was not answered. Read it yourself.'];
+  // Anyone can write an office's name in a From header. The sandbox office itself arrives as a verified agent.
+  const offices = [(await getSandboxInbox())?.address, ...loadRegistryFile().rivers.flatMap((b) => b.escalation.flat().map((o) => o.email.toLowerCase()))];
+  if (mail.channel === 'email' && offices.includes(from)) return ['claims to be an office', 'A letter says it comes from an office in our registry, and nothing proves it. It was not answered. Read it yourself.'];
+  return null;
+}
 
 const urgent = (r: InboundRow) => deskAlert('emergency', r.water_body, 'A letter describes something urgent. Read it now.', { table: 'inbound_messages', id: r.id });
 
@@ -174,20 +192,28 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
 
   // Robots are not answered. People past the daily limit wait for a guardian, with nothing lost.
   const may = await autoReplyCheck({ from: r.from_address, headers: r.channel === 'web' ? {} : r.headers, channel: r.channel });
-  if (may.overLimit) {
-    if (triageByRules(letterText(r)).emergency) await urgent(r);
-    return hold(r, 'limit', `A letter waits for a guardian: ${may.reason}.`);
+  if (!may.reply && !may.overLimit) return finish(r.id, 'ignored', null, may.reason);
+
+  // Danger comes before every limit, every category and every model.
+  const danger = triageByRules(letterText(r)).emergency;
+  if (danger) await urgent(r);
+  const full = may.overLimit ? may.reason : r.channel === 'web' ? null : await takePlace(r.id, r.from_address);
+  if (full) {
+    if (danger) await sendPhoneLine(r, body);
+    return hold(r, 'limit', `A letter waits for a guardian: ${full}.`);
   }
-  if (!may.reply) return finish(r.id, 'ignored', null, may.reason);
 
   let triage = r.triage, triageEngine = r.engine ?? 'rules';
   if (!triage) {
     ({ value: triage, engine: triageEngine } = await triageLetter(r, body));
     await db.query("update inbound_messages set triage = $2::jsonb, engine = $3, status = 'triaged' where id = $1", [r.id, json(triage), triageEngine]);
+    if (triage.category !== 'pollution_report' && triageByRules(letterText(r)).category === 'pollution_report') {
+      await deskAlert('held', r.water_body, 'The fixed rules read a letter as a pollution report and the model did not. Read it yourself.', { table: 'inbound_messages', id: r.id });
+    }
     await step(r.id, 'Read the letter', triage.emergency ? 'It describes something urgent. The human guardians have been alerted.' : READ_AS[triage.category]);
   }
   if (triage.injection_suspected) await deskAlert('injection', r.water_body, 'A letter tried to give the agent orders. None were followed.', { table: 'inbound_messages', id: r.id });
-  if (triage.emergency) await urgent(r);
+  if (triage.emergency && !danger) await urgent(r);
 
   let emergency = triage.emergency;
   const answer = async (findings: Findings | null, found: Engine, publicId: string | null, drafted: boolean) => {
@@ -207,9 +233,15 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   switch (triage.category) {
     case 'abusive_or_spam':
     case 'out_of_scope':
+      if (emergency) {
+        await sendPhoneLine(r, body);
+        await step(r.id, 'Sent the emergency numbers', 'A human guardian has been alerted.');
+        return finish(r.id, 'answered', 'rules');
+      }
       await step(r.id, 'Set it aside', 'No reply was written.');
       return finish(r.id, 'ignored', triageEngine);
     case 'recipient_reply':
+      if (emergency) await sendPhoneLine(r, body);
       // An office's answer counts only when it comes from the inbox we wrote to. This one did not.
       return hold(r, 'not the recipient', 'Someone wrote about a case from an address we did not write to. It changes nothing on the case.');
     case 'appreciation':
@@ -217,8 +249,8 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   }
 
   let findings = r.findings, found = r.engine ?? triageEngine;
+  const asOf = realNow();
   if (!findings) {
-    const asOf = realNow();
     const box = new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), (what, detail) => step(r.id, what, detail));
     ({ value: findings, engine: found } = await investigateLetter({ row: r, body, triage, asOf, box, mail: deps.mail ?? await getMail() }));
     await db.query("update inbound_messages set findings = $2::jsonb, engine = $3, status = 'investigated' where id = $1", [r.id, json(findings), found]);
@@ -242,7 +274,14 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
     await db.query('update inbound_messages set case_id = $2 where id = $1', [r.id, earlier.id]);
     await appendOnce({ caseId: earlier.id, kind: 'note', actor: 'reporter', summary: 'The person who reported this wrote again with more details.', data: { message: r.id } });
   } else if (report && deservesCase(findings, triage) && !triage.injection_suspected) {
-    const c = await openCase({ slug: r.water_body, findings, engine: found, from: { inboundId: r.id, address: r.from_address, triage } });
+    const written = letterText(r);
+    // The uncited half of the public version is always the fixed rules' own text, so they look as well.
+    const rules = found === 'rules' ? findings
+      : await findingsByRules({ body, triage, letter: written, asOf, photos: 0 }, new Toolbox(toolsFor(deps, { slug: r.water_body, source: 'live', asOf }), async () => {}));
+    const c = await openCase({
+      slug: r.water_body, findings: publicFindings(findings, rules, { body, triage }), engine: found,
+      from: { inboundId: r.id, address: r.from_address, point: written.lat != null && written.lon != null ? { lat: written.lat, lon: written.lon } : null },
+    });
     publicId = c.publicId;
     await step(r.id, 'Opened a case', `${c.publicId}, on the public ledger.`);
     drafted = await complain(c.id, body);
@@ -251,17 +290,28 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   return answer(findings, found, publicId, drafted);
 }
 
+/** One a day for each writer, whatever their letters are like: the key is the same for the second. */
+async function sendPhoneLine(r: InboundRow, body: WaterBodyConfig): Promise<void> {
+  const writer = createHash('sha256').update(r.from_address).digest('hex').slice(0, 32);
+  await createOutbound({
+    waterBody: r.water_body, intent: { kind: 'reply_to_reporter', inboundFrom: r.from_address }, ...phoneLine(body), inboundId: r.id,
+    inReplyTo: r.channel === 'web' ? undefined : r.provider_message_id, engine: 'rules', requiresApproval: false,
+    idempotencyKey: `${PHONE_LINE}${realNow().toISOString().slice(0, 10)}:${writer}`,
+  });
+}
+
 /** An emergency needs a record as much as anything else, and its reply still puts the phone first. No case without a place to inspect and one checked fact. */
 function deservesCase(f: Findings, t: Triage): boolean {
   return f.recommended_action !== 'reply_only' && !t.missing.includes('location') && citedLinks(f).length > 0;
 }
 
-/** Someone adding details to a letter that already opened a case gets that case, not a second one. */
+/** Someone adding details to a letter that already opened a case gets that case, not a second one. Our own answer may have begun a new thread. */
 async function caseOfThread(r: InboundRow): Promise<{ id: string; publicId: string } | null> {
   if (r.case_id) return null;
   const [c] = r.thread_id ? await db.query<{ id: string; publicId: string }>(
     `select c.id, c.public_id as "publicId" from inbound_messages i join cases c on c.id = i.case_id
-     where i.thread_id = $1 and i.from_address = $2 and i.water_body = $3 and i.id <> $4 limit 1`, [r.thread_id, r.from_address, r.water_body, r.id]) : [];
+     where i.from_address = $2 and i.water_body = $3 and i.id <> $4
+       and (i.thread_id = $1 or exists (select 1 from outbound_messages o where o.inbound_id = i.id and o.thread_id = $1)) limit 1`, [r.thread_id, r.from_address, r.water_body, r.id]) : [];
   return c ?? null;
 }
 
@@ -286,11 +336,13 @@ function toolsFor(deps: Deps, ctx: Parameters<typeof sensorTools>[0]): SensorToo
 const noAddress = (s: string): string => redactPublic(s).replaceAll('@', ' at ');
 
 async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
-  const publicId = r.subject?.match(/\b[A-Z]{3}-\d{4}-\d{4}\b/)?.[0] ?? null;
-  const [c] = await db.query<{ id: string }>(
-    `select c.id from cases c where c.public_id = $1 and c.water_body = $2
-       and exists (select 1 from outbound_messages o where o.case_id = c.id and o.status = 'sent' and $3 = any(o.to_addresses))`, [publicId, r.water_body, r.from_address]);
-  if (!c) return hold(r, 'no case', 'An answer from an office names no case that we wrote to it about.');
+  // By the number in the subject, or else by the thread: people do change subject lines.
+  const number = r.subject?.match(/\b[A-Z]{3}-\d{4}-\d{4}\b/)?.[0] ?? '';
+  const [c] = await db.query<{ id: string; public_id: string }>(
+    `select c.id, c.public_id from cases c join outbound_messages o on o.case_id = c.id
+     where c.water_body = $2 and o.status = 'sent' and $3 = any(o.to_addresses) and (c.public_id = $1 or o.thread_id = $4)
+     order by c.public_id = $1 desc limit 1`, [number, r.water_body, r.from_address, r.thread_id]);
+  if (!c) return hold(r, 'no case', 'An answer from an office belongs to no case that we wrote to it about.');
 
   const { value: a, engine } = await readAnswer(r);
   const at = (await now()).toISOString();
@@ -305,7 +357,8 @@ async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
   });
   const { sandboxRegulator } = loadRegistryFile();
   await appendOnce({
-    caseId: c.id, kind: 'reply_received', actor: 'recipient', summary: a.summary,
+    // A model's own summary cites nothing, so the ledger gets our fixed line. Their letter is below it, as they wrote it.
+    caseId: c.id, kind: 'reply_received', actor: 'recipient', summary: answerLine(a.kind, a.reference_number),
     data: {
       letter: { from: sandboxRegulator.name, to: bodyConfig(r.water_body)!.name, subject: noAddress(r.subject ?? ''), body: noAddress(clean(mail.text)), sandbox: true },
       kind: a.kind, reference_number: a.reference_number, message: r.id,
@@ -313,7 +366,7 @@ async function officeAnswered(r: InboundRow, mail: InboundMail): Promise<void> {
   });
   if (a.referred_to || a.requests.length) {
     // Shown to a person as a suggestion. Never turned into a recipient.
-    await deskAlert('held', r.water_body, `An office answered case ${publicId}. ${a.referred_to ? `It names another office: ${tidy(a.referred_to)}. ` : ''}${a.requests.length ? `It asks: ${tidy(a.requests.join('; '))}` : ''}`, { table: 'inbound_messages', id: r.id });
+    await deskAlert('held', r.water_body, `An office answered case ${c.public_id}. ${a.summary} ${a.referred_to ? `It names another office: ${tidy(a.referred_to)}. ` : ''}${a.requests.length ? `It asks: ${tidy(a.requests.join('; '))}` : ''}`, { table: 'inbound_messages', id: r.id });
   }
   return finish(r.id, 'answered', engine);
 }
@@ -331,8 +384,10 @@ export async function investigateAnomaly(anomalyId: string, deps: Deps = {}): Pr
     const { replay } = await getSettings();
     const asOf = a.source === 'replay' ? new Date(replay?.cursor ?? a.peak_at) : realNow();
     const box = new Toolbox(toolsFor(deps, { slug: a.water_body, source: a.source, asOf }), async () => {});
-    const { value: findings, engine } = await investigateEvent({ anomaly: a, body, asOf, box });
-    if (findings.recommended_action === 'reply_only') return { caseId: null };
+    const { value: full, engine } = await investigateEvent({ anomaly: a, body, asOf, box });
+    if (full.recommended_action === 'reply_only') return { caseId: null };
+    // No letter, so no private row either: the draft is written from the public version too.
+    const findings = publicFindings(full, engine === 'rules' ? full : await anomalyFindingsByRules(a, body, asOf, box), null);
     const replayed = a.source === 'replay';
     if (replayed) {
       // Said by code, so that no writer can leave it out.

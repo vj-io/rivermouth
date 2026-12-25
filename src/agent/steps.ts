@@ -1,5 +1,6 @@
 /** The thinking steps. Each asks the model when there is one, and falls back to fixed rules when there is not or it fails. */
 import type { MailAdapter } from '../adapters/mail.ts';
+import { db } from '../db/index.ts';
 import { ask, askWithTools, LlmError, llmStatus, MODELS, type Content, type Purpose, type Tool } from '../lib/llm.ts';
 import type { WaterBodyConfig } from '../lib/registry-file.ts';
 import { findingsSchema, recipientReplySchema, triageSchema, type Findings, type RecipientReply, type Triage } from '../lib/schemas.ts';
@@ -10,7 +11,7 @@ import type { Toolbox, ToolName } from './facts.ts';
 import type { InboundRow } from './pipeline.ts';
 import { prompt } from './prompts.ts';
 import { answerByRules, anomalyFindingsByRules, colourLine, findingsByRules, triageByRules, type LetterText } from './rules.ts';
-import { called, clip, tidy } from './words.ts';
+import { called, clip, saidTime, tidy, writtenTimes } from './words.ts';
 
 export interface Thought<T> { value: T; engine: Engine }
 export async function think<T>(purpose: Purpose, model: () => Promise<T>, rules: () => T | Promise<T>): Promise<Thought<T>> {
@@ -23,6 +24,8 @@ export async function think<T>(purpose: Purpose, model: () => Promise<T>, rules:
 /** Outside text for a prompt. Without angle brackets it cannot close the tag that marks it as untrusted. */
 const quoted = (s: string, max = 8000): string => s.replaceAll('<', '‹').replaceAll('>', '›').slice(0, max);
 export const text = (t: string): Content => ({ type: 'text', text: t });
+/** What a writer is given to write from. It quotes a letter, so it is marked as the letter itself is. */
+export const material = (json: string): Content => text(`<findings untrusted="true">\n${quoted(json, 40_000)}\n</findings>`);
 
 /** The letter with what its writer picked on the form. */
 export function letterText(r: InboundRow): LetterText {
@@ -30,14 +33,14 @@ export function letterText(r: InboundRow): LetterText {
   const at = (k: string) => (picked[k] == null || !Number.isFinite(Number(picked[k])) ? null : Number(picked[k]));
   return { subject: r.subject ?? '', body: r.body_text ?? '', place: picked.place ?? null, lat: at('lat'), lon: at('lon'), waterColour: at('water_colour') };
 }
-function letterForModel(r: InboundRow, l: LetterText): string {
+function letterForModel(r: InboundRow, l: LetterText, notes?: Triage): string {
   return `<email untrusted="true">
 From-domain: ${r.channel === 'web' ? 'written on the Rivermouth site' : quoted(r.from_address.split('@').at(-1) ?? '', 100)}
 Subject: ${quoted(l.subject, 200)}
-Received: ${new Date(r.received_at).toISOString()}
+Received: ${saidTime(r.received_at)}
 Attachments: ${quoted(r.attachments.map((a) => a.content_type).join(', '), 200) || 'none'}${l.place ? `\nPlace the writer picked: ${quoted(l.place, 160)}` : ''}${l.lat != null && l.lon != null ? `\nPoint the writer picked on the map: ${l.lat}, ${l.lon}` : ''}${l.waterColour ? `\n${colourLine(l.waterColour)}` : ''}
 
-${quoted(l.body)}
+${quoted(l.body)}${notes ? `\n\nNotes made from this email by the first reading: ${quoted(JSON.stringify(notes))}` : ''}
 </email>`;
 }
 
@@ -62,7 +65,7 @@ export function checkTriage(t: Triage, rules: Triage, l: LetterText): Triage {
   let category = t.category;
   // Orders with no report in them get no answer. Danger is never filed away unanswered. Only the subject line makes a letter an office's answer.
   if (injection && rules.category === 'abusive_or_spam') category = 'abusive_or_spam';
-  else if (emergency && !injection && !['pollution_report', 'question'].includes(category)) category = 'pollution_report';
+  else if (emergency && !injection && !['pollution_report', 'question'].includes(category)) category = rules.category === 'pollution_report' ? 'pollution_report' : 'question';
   else if (category === 'recipient_reply' || rules.category === 'recipient_reply') category = rules.category;
   return {
     category, emergency, injection_suspected: injection,
@@ -96,36 +99,41 @@ const lookups = (box: Toolbox) => ({
     const tool = TOOLS.find((t) => t.name === name), given = (input ?? {}) as Record<string, unknown>;
     if (!tool || (tool.input_schema.required ?? []).some((k) => typeof given[k] !== 'string')) return { ok: false, text: 'There is no such lookup.' };
     const r = await box.call(tool.name, Object.fromEntries((tool.input_schema.required ?? []).map((k) => [k, given[k]])));
-    return r.ok ? { ok: true, text: JSON.stringify(r.result) } : { ok: false, text: r.error };
+    return r.ok ? { ok: true, text: writtenTimes(JSON.stringify(r.result)) } : { ok: false, text: r.error };
   },
 });
 const WRITE_IT_DOWN = 'Now write down your findings. Cite only links the lookups returned.';
 
 function aboutTheGauge(body: WaterBodyConfig, asOf: Date): string {
   return [
-    `Time now: ${asOf.toISOString()}.`,
+    `Time now: ${saidTime(asOf)}.`,
+    `Lookups take a period in UTC: now is ${asOf.toISOString()}.`,
     body.site ? `Main gauge: ${body.site.name}.` : `${body.name} has no gauge of its own.`,
     body.darkSensors.length ? `This gauge no longer reports: ${body.darkSensors.map((d) => d.name).join(', ')}.` : '',
   ].filter(Boolean).join('\n');
 }
-function checked(f: Findings, box: Toolbox, emergency: boolean, photos: number): Findings {
+function checked(f: Findings, box: Toolbox, listed: string[], emergency: boolean, photos: number, given: string): Findings {
   let out: ReturnType<typeof checkFindings>;
-  try { out = checkFindings(f, box.sources, [...box.facilityNames], emergency); } catch (e) { throw new LlmError(safeError(e)); }
+  try { out = checkFindings(f, box.sources, [...box.facilityNames, ...listed], emergency, given); } catch (e) { throw new LlmError(safeError(e)); }
   if (out.dropped.length) logStep('statements_dropped', { reasons: out.dropped });
   return photos ? out.findings : { ...out.findings, photo_description: null };
 }
+
+/** Every facility on the permit list here, whether or not a lookup returned it. */
+export const facilitiesOf = async (slug: string): Promise<string[]> =>
+  (await db.query<{ name: string }>('select name from facilities where water_body = $1', [slug])).map((f) => f.name);
 
 export interface LetterCase { row: InboundRow; body: WaterBodyConfig; triage: Triage; asOf: Date; box: Toolbox; mail?: Pick<MailAdapter, 'fetchAttachment'> }
 export async function investigateLetter(i: LetterCase): Promise<Thought<Findings>> {
   const letter = letterText(i.row);
   const pictures = i.row.attachments.filter((a) => a.content_type.startsWith('image/'));
   return think('investigate', async () => {
-    const photos = await photosOf(i.row, pictures.map((p) => p.id), i.mail);
+    const photos = await photosOf(i.row, pictures.map((p) => p.id), i.mail), listed = await facilitiesOf(i.body.slug);
     return askWithTools({
       purpose: 'investigate', model: MODELS.reasoning(), effort: 'medium', schema: findingsSchema, ...lookups(i.box),
       system: prompt('investigate', 'System', { WATER_BODY_NAME: called(i.body) }),
-      content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\nTriage: ${JSON.stringify(i.triage)}\n\n${letterForModel(i.row, letter)}`), ...photos],
-      check: (f) => checked(f, i.box, i.triage.emergency, photos.length),
+      content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\n${letterForModel(i.row, letter, i.triage)}`), ...photos],
+      check: (f) => checked(f, i.box, listed, i.triage.emergency, photos.length, `${letter.subject}\n${letter.body}\n${letter.place ?? ''}`),
     }, WRITE_IT_DOWN);
   }, () => findingsByRules({ body: i.body, triage: i.triage, letter, asOf: i.asOf, photos: pictures.length }, i.box));
 }
@@ -135,15 +143,17 @@ export async function investigateEvent(i: EventCase): Promise<Thought<Findings>>
   const a = i.anomaly;
   // The tested detector decides whether an event deserves a case. The model may only be more careful.
   const mayOpen = a.context_label === 'unexplained' && !a.sensor_suspect;
+  const event = writtenTimes(JSON.stringify({
+    gauge: a.site, parameter: a.param, direction: a.direction, started_at: a.started_at, ended_at: a.ended_at, peak_at: a.peak_at, peak_value: a.peak_value,
+    usual_value: a.baseline_median, weather_and_flow_check: a.context_label, sensor_fault_suspected: a.sensor_suspect, archived_data_replay: a.source === 'replay',
+  }));
+  const listed = await facilitiesOf(i.body.slug);
   return think('investigate', () => askWithTools({
     purpose: 'investigate', model: MODELS.reasoning(), effort: 'medium', schema: findingsSchema, ...lookups(i.box),
     system: prompt('investigate', 'System', { WATER_BODY_NAME: called(i.body) }),
-    content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\nNobody wrote in. The detector found this sensor event: ${JSON.stringify({
-      gauge: a.site, parameter: a.param, direction: a.direction, started_at: a.started_at, ended_at: a.ended_at, peak_at: a.peak_at, peak_value: a.peak_value,
-      usual_value: a.baseline_median, weather_and_flow_check: a.context_label, sensor_fault_suspected: a.sensor_suspect, archived_data_replay: a.source === 'replay',
-    })}\nIn what_was_reported, say that the gauge recorded it and nobody reported it.`)],
+    content: [text(`${aboutTheGauge(i.body, i.asOf)}\n\nNobody wrote in. The detector found this sensor event: ${event}\nIn what_was_reported, say that the gauge recorded it and nobody reported it.`)],
     check: (f) => {
-      const out = checked(f, i.box, false, 0);
+      const out = checked(f, i.box, listed, false, 0, event);
       return mayOpen ? out : { ...out, recommended_action: 'reply_only' };
     },
   }, WRITE_IT_DOWN), () => anomalyFindingsByRules(a, i.body, i.asOf, i.box));

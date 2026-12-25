@@ -5,9 +5,8 @@ import { now } from '../lib/clock.ts';
 import { appendEvent, type AppendInput } from '../lib/ledger.ts';
 import { redactPublic } from '../lib/mail-safety.ts';
 import { bodyConfig } from '../lib/registry-file.ts';
-import type { Findings, Triage } from '../lib/schemas.ts';
+import type { Findings } from '../lib/schemas.ts';
 import type { Engine } from '../lib/types.ts';
-import { tidy } from './words.ts';
 
 const g = globalThis as { __rivermouthSalt?: string };
 /** Tells two letters from one person apart from two people, without keeping who it was. */
@@ -22,12 +21,15 @@ export async function appendOnce(e: AppendInput): Promise<void> {
   if (!seen) await appendEvent(e);
 }
 
-/** About 100 metres: close enough to inspect, not close enough to point at a front door. */
-const coarse = (v: number | null): number | null => (v == null ? null : Math.round(v * 1000) / 1000);
+/** About a kilometre: enough to say which stretch of the river, not whose front door. */
+const coarse = (v: number): number => Math.round(v * 100) / 100;
 
 export interface NewCase {
-  slug: string; findings: Findings; engine: Engine;
-  from: { inboundId: string; address: string; triage: Triage } | { anomalyId: string; replayed: boolean };
+  slug: string; engine: Engine;
+  /** Public from the moment the case opens, so only ever what publicFindings() made. */
+  findings: Findings;
+  /** `point` is one the writer picked on the map. A place they typed stays in their letter. */
+  from: { inboundId: string; address: string; point: { lat: number; lon: number } | null } | { anomalyId: string; replayed: boolean };
 }
 /** One case per letter or anomaly, whatever is retried. Numbers follow on without gaps or repeats. */
 export async function openCase(c: NewCase): Promise<{ id: string; publicId: string }> {
@@ -42,7 +44,8 @@ export async function openCase(c: NewCase): Promise<{ id: string; publicId: stri
     const prefix = `${bodyConfig(c.slug)!.caseprefix}-${at.getUTCFullYear()}-`;
     const [last] = await t.query<{ n: number }>('select coalesce(max(substring(public_id from 10)::int), 0) as n from cases where public_id like $1', [`${prefix}%`]);
     const publicId = prefix + String(last.n + 1).padStart(4, '0');
-    const where = citizen && { description: citizen.triage.location.description && tidy(citizen.triage.location.description), lat: coarse(citizen.triage.location.lat), lon: coarse(citizen.triage.location.lon) };
+    const lat = coarse(citizen?.point?.lat ?? 0), lon = coarse(citizen?.point?.lon ?? 0);
+    const where = citizen?.point ? { description: `near ${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon } : null;
     const [row] = await t.query<{ id: string }>(
       `insert into cases (public_id, water_body, title, trigger, summary, findings, location, reporter_hash, opened_at, is_demo, anomaly_id, engine)
        values ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,true,$10,$11) returning id`,

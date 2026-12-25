@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { submitLetter, tokenHash } from '../../../agent/pipeline.ts';
 import { db } from '../../../db/index.ts';
+import { checkSource, Refused } from '../../../guardian/guard.ts';
 import { bodyConfig } from '../../../lib/registry-file.ts';
 import type { LetterView } from '../../../lib/types.ts';
 import { logStep, safeError } from '../../../outbound/desk.ts';
@@ -19,6 +20,11 @@ export type Limiter = (request: Request, name: string, max: number, windowSecond
 const refuse = (status: number, error: string, message: string) => Response.json({ error, message }, { status });
 
 export async function postLetter(request: Request, limit: Limiter, submit = submitLetter): Promise<Response> {
+  // The same check as on the guardian desk: only our own pages may post, and only JSON.
+  try { checkSource(request); } catch (e) {
+    if (e instanceof Refused) return refuse(e.status, e.code, e.message);
+    throw e;
+  }
   const raw = await readBody(request, 16 * 1024);
   if (raw === null) return refuse(413, 'too_large', 'The letter is too large.');
   let input: unknown;

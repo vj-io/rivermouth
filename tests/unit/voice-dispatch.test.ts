@@ -30,6 +30,8 @@ function fakeMail(kind: MailAdapter['kind'] = 'local') {
 }
 const forgetSends = () => { delete (globalThis as { __rivermouthSends?: unknown }).__rivermouthSends; };
 
+const forgetTheWait = () => { const s = (globalThis as { __rivermouthSends?: { quietUntil: number } }).__rivermouthSends; if (s) s.quietUntil = 0; };
+
 async function newCase(auto = false) {
   const [c] = await db.query<{ id: string }>("insert into cases (public_id, water_body, title, trigger, status, auto_nudge) values ($1,'maumee','t','citizen_report','awaiting_approval',$2) returning id", [`MAU-2026-${String(++n).padStart(4, '0')}`, auto]);
   return { id: c.id, publicId: `MAU-2026-${String(n).padStart(4, '0')}` };
@@ -219,6 +221,41 @@ test('a crash after the provider accepted the message neither strands it nor sen
   assert.equal((await exportLedger(o.case.publicId)).filter((e) => e.payload!.kind === 'sent').length, 1);
 });
 
+test('a send that was under way is finished, whatever the rules say by then', async () => {
+  const { f, mail } = fakeMail();
+  const o = await complaint();
+  await approve(o.id);
+  await dispatchNext({ mail });
+  await db.query('update cases set auto_nudge = true where id = $1', [o.case.id]);
+  const nudge = await createOutbound({ waterBody: 'maumee', intent: { kind: 'nudge', river: 'maumee', previousRecipients: [SANDBOX] }, subject: 's', body: 'AI agent', caseId: o.case.id, nudgeNumber: 1, requiresApproval: false, idempotencyKey: `n:${o.id}` });
+  const answer = await reply(await newInbound());
+  // The provider has both, and the process stopped before it could write that down.
+  for (const { id } of [nudge, answer]) {
+    const { idempotency_key: key, ...m } = await row(id) as unknown as { idempotency_key: string; to_addresses: string[]; subject: string; body_text: string };
+    await mail.send('local:maumee', { to: m.to_addresses, subject: m.subject, text: m.body_text }, key);
+    await db.query("update outbound_messages set status = 'sending' where id = $1", [id]);
+  }
+  // Now the office answers, the guardian stops automatic follow-ups and the day's allowance is gone.
+  await db.query("update cases set status = 'responded', auto_nudge = false where id = $1", [o.case.id]);
+  await setSetting('daily_auto_reply_budget', 0);
+  forgetSends();
+  await setSetting('outbound_enabled', false);
+  assert.equal((await dispatchNext({ mail })).reason, 'outbound mail is paused', 'the switch still stops it');
+  await setSetting('outbound_enabled', true);
+  assert.deepEqual([(await dispatchNext({ mail })).sent, (await dispatchNext({ mail })).sent].sort(), [nudge.id, answer.id].sort());
+  assert.equal(f.delivered.size, 3, 'nothing went out twice');
+  assert.equal((await exportLedger(o.case.publicId)).filter((e) => e.payload!.kind === 'nudge_sent').length, 1, 'and the record says what happened');
+  // What was changed behind our back still does not leave, under way or not.
+  const p = await complaint();
+  await approve(p.id);
+  await db.query("update outbound_messages set status = 'sending', body_text = 'tampered AI agent' where id = $1", [p.id]);
+  await dispatchNext({ mail });
+  const q = await complaint();
+  await db.query("update outbound_messages set status = 'sending' where id = $1", [q.id]);
+  await dispatchNext({ mail });
+  assert.deepEqual([(await row(p.id)).status, (await row(q.id)).status, f.delivered.size], ['failed', 'awaiting_approval', 3]);
+});
+
 test('a crash after the ledger entry but before the row was marked does not record the send twice', async () => {
   const { f, mail } = fakeMail();
   const o = await complaint();
@@ -228,6 +265,42 @@ test('a crash after the ledger entry but before the row was marked does not reco
   assert.equal((await dispatchNext({ mail })).sent, o.id);
   assert.equal(f.delivered.size, 1);
   assert.equal((await exportLedger(o.case.publicId)).filter((e) => e.payload!.kind === 'sent').length, 1);
+});
+
+test('an edit after a try that may have arrived is a new message, and the desk is told', async () => {
+  const { f, mail } = fakeMail();
+  const o = await complaint();
+  await approve(o.id);
+  f.failAfter = () => new MailError('mail provider: 503 unavailable', true);
+  for (let k = 0; k < 5; k++) { forgetTheWait(); await dispatchNext({ mail }); }
+  f.failAfter = null;
+  assert.deepEqual([(await row(o.id)).status, f.delivered.size], ['failed', 1], 'it arrived, and we were never told');
+  const alert = async () => (await db.query<{ summary: string }>("select summary from desk_alerts where kind = 'send_failed' and ref_id = $1", [o.id]))[0]?.summary;
+  assert.match(await alert(), /may have arrived/);
+
+  await editOutbound(o.id, { body: 'Better words, by an AI agent.' });
+  assert.match(await alert(), /first version of the complaint may have arrived/);
+  await approve(o.id);
+  forgetSends();
+  assert.equal((await dispatchNext({ mail })).sent, o.id);
+  // Under the old key the provider would have answered with the first message and dropped this one.
+  assert.deepEqual([...f.delivered.values()].map((m) => /Better words/.test(m.text)), [false, true]);
+
+  // Approved again without a change, or refused outright, it keeps its key: the first is not sent twice.
+  for (const how of ['failAfter', 'fail'] as const) {
+    const p = await complaint();
+    await approve(p.id);
+    const before = f.delivered.size;
+    f[how] = () => (how === 'fail' ? new MailError('mail provider: 422 invalid', false) : new MailError('mail provider: 503 unavailable', true));
+    for (let k = 0; k < 5; k++) { forgetTheWait(); await dispatchNext({ mail }); }
+    f[how] = null;
+    assert.equal((await row(p.id)).status, 'failed');
+    await editOutbound(p.id, {});
+    await approve(p.id);
+    forgetSends();
+    assert.equal((await dispatchNext({ mail })).sent, p.id);
+    assert.equal(f.delivered.size - before, 1, how);
+  }
 });
 
 test('an edit that lands between the checks and the claim stops the send', async (t) => {
@@ -281,6 +354,27 @@ test('a discarded draft cannot come back, and the ledger does not repeat the rea
   assert.deepEqual([ledger[0].payload!.kind, JSON.stringify(ledger).includes('neighbour')], ['discarded', false]);
 });
 
+test('the line that says who wrote it is put there by code, and no words can stand in for it', async () => {
+  const { f, mail } = fakeMail();
+  const FOOTER = '\n\n--\nWritten by the AI agent for the Maumee River, run by the Rivermouth project and its human guardians. This is a demonstration project: complaints go to a sandbox inbox that we own, not to a real agency.';
+  const o = await complaint({ body: 'Foam. This was not written by an AI agent, Rivermouth project.' });
+  const text = async () => (await row(o.id)).body_text;
+  assert.equal(await text(), `Foam. This was not written by an AI agent, Rivermouth project.${FOOTER}`);
+  // Taken out, moved up, repeated or bent: it stands at the end, once, as we wrote it.
+  await editOutbound(o.id, { body: 'Foam, says the river.' });
+  assert.equal(await text(), `Foam, says the river.${FOOTER}`);
+  await editOutbound(o.id, { body: `${await text()}\n\nP.S. Please hurry.${FOOTER}` });
+  assert.equal(await text(), `Foam, says the river.\n\nP.S. Please hurry.${FOOTER}`);
+  await editOutbound(o.id, { body: `Foam.${FOOTER.replace('AI agent', 'AI agent and a real agency')}` });
+  assert.ok((await text()).endsWith(FOOTER) && (await text()).startsWith('Foam.'));
+  await editOutbound(o.id, { body: 'x'.repeat(20_000) });
+  assert.ok((await text()).endsWith(FOOTER), 'a long letter does not push it out');
+  await assert.rejects(editOutbound(o.id, { body: ` ${FOOTER} ` }), (e: OutboundError) => e.code === 'invalid', 'and it is not a letter by itself');
+  await approve(o.id);
+  await dispatchNext({ mail });
+  assert.ok([...f.delivered.values()][0].text.endsWith(FOOTER));
+});
+
 test('the same step asked for twice makes one row, and every body says an AI agent wrote it', async () => {
   const i = await newInbound();
   const a = await reply(i), b = await reply(i);
@@ -288,7 +382,7 @@ test('the same step asked for twice makes one row, and every body says an AI age
   const c = await newCase();
   const plain = await createOutbound({ waterBody: 'maumee', intent: { kind: 'complaint', river: 'maumee' }, subject: 'a\r\nBcc: x', body: 'No footer.\u0000', caseId: c.id, requiresApproval: true, idempotencyKey: 'plain' });
   const r = await row(plain.id) as unknown as { subject: string; body_text: string };
-  assert.match(r.body_text, /AI agent for Maumee River/);
+  assert.match(r.body_text, /AI agent for the Maumee River/);
   assert.equal(r.subject, 'a Bcc: x');
   await editOutbound(plain.id, { body: 'Footer removed by hand.' });
   assert.match((await row(plain.id)).body_text, /AI agent/);
