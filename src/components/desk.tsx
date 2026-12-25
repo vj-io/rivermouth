@@ -33,7 +33,7 @@ export function Desk({ drafts, alerts, cases, names, site, status }: Props) {
       <section aria-labelledby="drafts" className="mt-10">
         <h2 id="drafts" className="text-40">Letters to approve</h2>
         {drafts.length === 0 && <p className="mt-3 measure">No drafts. When a report holds up, the agent&rsquo;s complaint appears here, and goes nowhere until you approve it.</p>}
-        <div className="mt-6 space-y-12">{drafts.map((d) => <Draft key={`${d.id}${d.contentHash}`} d={d} river={names[d.slug] ?? d.slug} />)}</div>
+        <div className="mt-6 space-y-12">{drafts.map((d) => <Draft key={d.id} d={d} river={names[d.slug] ?? d.slug} />)}</div>
       </section>
 
       <section aria-labelledby="alerts" className="mt-16">
@@ -57,7 +57,7 @@ export function Desk({ drafts, alerts, cases, names, site, status }: Props) {
 function Draft({ d, river }: { d: DeskDraft; river: string }) {
   const { busy, said, call } = useGuardian();
   const [mode, setMode] = useState<'read' | 'edit' | 'discard'>('read');
-  const [subject, setSubject] = useState(d.subject), [body, setBody] = useState(d.body), [reason, setReason] = useState('');
+  const [subject, setSubject] = useState(''), [body, setBody] = useState(''), [reason, setReason] = useState('');
   const open = d.status === 'awaiting_approval' || d.status === 'failed';
   return (
     <article aria-label={`${INTENT[d.intent]}: ${d.subject}`} className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -68,10 +68,10 @@ function Draft({ d, river }: { d: DeskDraft; river: string }) {
           {mode !== 'edit' && <><dt>Subject</dt><dd className="font-semibold wrap-anywhere">{d.subject}</dd></>}
         </dl>
         {mode === 'edit' ? (
-          <form className="mt-4 space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await call('PATCH', `outbound/${d.id}`, { subject, body }, 'Saved. Read it once more, then approve.')) setMode('read'); }}>
+          <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); void call('PATCH', `outbound/${d.id}`, { subject, body }, 'Saved. Read it once more, then approve.', () => setMode('read')); }}>
             <label className="block font-semibold">Subject<input className="field mt-1 font-normal" value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} required /></label>
             <label className="block font-semibold">Letter<textarea className="field mt-1 font-normal" rows={18} value={body} onChange={(e) => setBody(e.target.value)} required /></label>
-            <p className="flex flex-wrap gap-3"><button type="submit" className="btn" disabled={busy}>Save the changes</button><button type="button" className="btn btn-quiet" onClick={() => { setSubject(d.subject); setBody(d.body); setMode('read'); }}>Leave it as it was</button></p>
+            <p className="flex flex-wrap gap-3"><button type="submit" className="btn" disabled={busy}>Save the changes</button><button type="button" className="btn btn-quiet" onClick={() => setMode('read')}>Leave it as it was</button></p>
           </form>
         ) : <div className="mt-5 max-w-[66ch] whitespace-pre-line wrap-anywhere">{d.body}</div>}
       </div>
@@ -87,7 +87,7 @@ function Draft({ d, river }: { d: DeskDraft; river: string }) {
           <>
             {PUBLISHES.includes(d.intent) && <p className="font-semibold">Approving publishes this text on the case&rsquo;s public ledger.</p>}
             <button type="button" className="btn w-full" disabled={busy} onClick={() => call('POST', `outbound/${d.id}/approve`, { contentHash: d.contentHash }, 'Approved and on its way.')}>{busy ? 'Working…' : 'Approve and send to the sandbox'}</button>
-            <p className="flex flex-wrap gap-3"><button type="button" className="btn btn-quiet" onClick={() => setMode('edit')}>Change it</button><button type="button" className="btn btn-quiet" onClick={() => setMode('discard')}>Throw it away</button></p>
+            <p className="flex flex-wrap gap-3"><button type="button" className="btn btn-quiet" onClick={() => { setSubject(d.subject); setBody(d.body); setMode('edit'); }}>Change it</button><button type="button" className="btn btn-quiet" onClick={() => setMode('discard')}>Throw it away</button></p>
             <p className="text-15 text-ink-soft">Your approval covers exactly these words. Your name goes on the letter and in the public ledger.</p>
           </>
         )}
