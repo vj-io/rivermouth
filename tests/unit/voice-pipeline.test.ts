@@ -142,14 +142,15 @@ test('a burst from one writer is counted on arrival, before anything is spent on
 });
 
 test('the daily limit counts letters from everyone, a second try counts once, and the site is not counted', async () => {
-  await setSetting('daily_auto_reply_budget', 2);
+  await setSetting('daily_auto_reply_budget', 1);
   try {
     const broken: Deps = { ...deps, tools: () => { throw new Error('down'); } };
     const one = await arrive(mails.question_paddling, {}, broken);
     await db.query("update inbound_messages set status = 'received', triage = null, created_at = created_at - interval '5 minutes', progress = '[]' where id = $1", [one.r.id]);
     await db.query('delete from outbound_messages where inbound_id = $1', [one.r.id]);
     assert.equal(await sweep(deps), 1);
-    assert.equal((await rows('select status from inbound_messages where id = $1', [one.r.id]))[0].status, 'answered', 'its place was already taken');
+    assert.equal((await rows('select status from inbound_messages where id = $1', [one.r.id]))[0].status, 'answered', 'the only place of the day is still its own');
+    await setSetting('daily_auto_reply_budget', 2);
     assert.equal((await arrive(mails.appreciation)).r.status, 'answered');
     const third = await arrive(mails.appreciation);
     assert.deepEqual([third.r.status, third.r.error, third.r.triage], ['held', 'limit', null]);
