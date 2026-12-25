@@ -2,7 +2,7 @@
 /** Seven days of one measure, with the band it usually keeps to. The table under it says the same in words. */
 import { useState } from 'react';
 import type { Vital, VitalState } from '@/lib/types';
-import { num, shortDay, when } from './format';
+import { levels, num, shortDay, when } from './format';
 
 const W = 600, H = 150, HOUR = 3_600_000;
 export interface Mark { from: string; to: string; state: VitalState }
@@ -12,6 +12,8 @@ export function VitalChart({ vital: v, name, from, to, marks }: { vital: Vital; 
   const s = v.series;
   const values = s.map((p) => p[1]).concat(v.baseline ? [v.baseline.low, v.baseline.high] : []);
   const [lo, hi] = [Math.min(...values), Math.max(...values)], pad = (hi - lo) * 0.08 || 1;
+  // A measure that is never below zero gets no level below zero.
+  const axis = levels(lo < 0 ? lo - pad : Math.max(0, lo - pad), hi + pad);
   const X = (t: string | number) => +(((typeof t === 'number' ? t : Date.parse(t)) - from) / (to - from) * W).toFixed(1);
   const Y = (n: number) => +(H - ((n - lo + pad) / (hi - lo + 2 * pad)) * H).toFixed(1);
   // A silence of more than three hours is shown as a gap, never drawn across.
@@ -22,7 +24,10 @@ export function VitalChart({ vital: v, name, from, to, marks }: { vital: Vital; 
   const nearest = (x: number) => s.reduce((best, p, j) => (Math.abs(X(p[0]) - x) < Math.abs(X(s[best][0]) - x) ? j : best), 0);
   const text = `${num(n, v.code)} ${v.unit}, ${when(t)}`;
   return (
-    <div>
+    <div className="grid grid-cols-[3rem_minmax(0,1fr)]">
+      <div className="relative text-13 text-ink-soft" aria-hidden="true">
+        {axis.map((l) => <span key={l.v} data-level={l.v} className="absolute right-1.5 -translate-y-1/2 leading-none" style={{ top: `${(Y(l.v) / H) * 100}%` }}>{l.label}</span>)}
+      </div>
       <div
         role="slider" tabIndex={0} aria-label={`${name} over the last 7 days`} aria-valuemin={0} aria-valuemax={s.length - 1} aria-valuenow={i} aria-valuetext={text}
         className="relative cursor-crosshair border-b border-ink"
@@ -33,9 +38,10 @@ export function VitalChart({ vital: v, name, from, to, marks }: { vital: Vital; 
           if (to !== undefined) { e.preventDefault(); setAt(Math.max(0, Math.min(s.length - 1, to))); }
         }}
       >
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-32 w-full" aria-hidden="true">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-24 w-full md:h-32" aria-hidden="true">
           {v.baseline && <rect x="0" width={W} y={Y(v.baseline.high)} height={Math.max(1, Y(v.baseline.low) - Y(v.baseline.high))} fill="var(--color-shoal)" />}
           {v.baseline && <line x1="0" x2={W} y1={Y(v.baseline.median)} y2={Y(v.baseline.median)} stroke="var(--color-river)" strokeWidth="1" strokeDasharray="2 5" vectorEffect="non-scaling-stroke" />}
+          {axis.map((l) => <line key={l.v} x1="0" x2={W} y1={Y(l.v)} y2={Y(l.v)} stroke="var(--color-shoal-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           {midnights.map((m) => <line key={m} x1={X(m)} x2={X(m)} y1="0" y2={H} stroke="var(--color-shoal-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           <path d={d} fill="none" stroke="var(--color-river)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           {marks.map((m) => <rect key={m.from} x={Math.max(0, X(m.from))} width={Math.max(4, X(m.to) - Math.max(0, X(m.from)))} y={H - 7} height="7" fill={m.state === 'unexplained' ? 'var(--color-magenta)' : 'var(--color-silt)'} />)}
@@ -43,10 +49,10 @@ export function VitalChart({ vital: v, name, from, to, marks }: { vital: Vital; 
         </svg>
         <span aria-hidden="true" className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-ink" style={{ left: `${(X(t) / W) * 100}%`, top: `${(Y(n) / H) * 100}%` }} />
       </div>
-      <div className="relative h-5 overflow-hidden text-13 text-ink-soft" aria-hidden="true">
+      <div className="relative col-start-2 h-5 overflow-hidden text-13 text-ink-soft" aria-hidden="true">
         {midnights.map((m, j) => <span key={m} className={`absolute whitespace-nowrap pl-1 ${j % 2 ? 'max-sm:hidden' : ''}`} style={{ left: `${(X(m) / W) * 100}%` }}>{X(m) < W * 0.86 && shortDay(new Date(m).toISOString())}</span>)}
       </div>
-      <p className="flex flex-wrap justify-between gap-x-6 text-15" aria-hidden="true"><span>{text}</span><span className="text-ink-soft">This week {num(Math.min(...s.map((p) => p[1])), v.code)} to {num(Math.max(...s.map((p) => p[1])), v.code)}</span></p>
+      <p className="col-start-2 flex flex-wrap justify-between gap-x-6 text-15" aria-hidden="true"><span>{text}</span><span className="text-ink-soft max-md:hidden">This week {num(Math.min(...s.map((p) => p[1])), v.code)} to {num(Math.max(...s.map((p) => p[1])), v.code)}</span></p>
     </div>
   );
 }
@@ -56,7 +62,7 @@ export function DayTable({ vital: v, name }: { vital: Vital; name: string }) {
   const days = new Map<string, number[]>();
   for (const [t, n] of v.series) { const k = t.slice(0, 10); days.set(k, [...(days.get(k) ?? []), n]); }
   return (
-    <details className="text-15">
+    <details className="ml-12 text-15">
       <summary className="text-river underline underline-offset-2">Day by day</summary>
       <table className="mt-2 w-full max-w-sm text-left">
         <caption className="sr-only">{name}, lowest and highest hourly reading each day, in {v.unit}</caption>

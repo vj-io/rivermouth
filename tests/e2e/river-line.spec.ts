@@ -36,6 +36,27 @@ test('a chart on a river page answers the arrow keys', async ({ page }) => {
   await page.keyboard.press('Home');
   await expect(chart).not.toHaveAttribute('aria-valuetext', /^331 FNU/);
 });
+test('every chart has two or three labelled levels, and the readings sit where the levels say', async ({ page }) => {
+  await page.goto('/rivers/maumee');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const charts = await page.getByRole('slider', { name: /over the last 7 days$/ }).filter({ visible: true }).all();
+    expect(charts.length).toBeGreaterThanOrEqual(5);
+    for (const chart of charts) {
+      const name = await chart.getAttribute('aria-label');
+      const levels = await chart.locator('..').locator('[data-level]').evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return { v: Number((e as HTMLElement).dataset.level), text: e.textContent!, y: r.top + r.height / 2, right: r.right }; }));
+      expect(levels.length, name!).toBeGreaterThanOrEqual(2);
+      expect(levels.length, name!).toBeLessThanOrEqual(3);
+      for (const l of levels) expect(Number(l.text.replaceAll(',', '')), name!).toBe(l.v);
+      // The newest reading's dot, read off against the outer two levels, gives the reading itself.
+      const [a, b] = [levels[0], levels.at(-1)!], box = (await chart.boundingBox())!;
+      const dot = await chart.locator('span').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
+      const read = a.v + ((dot - a.y) / (b.y - a.y)) * (b.v - a.v), said = Number((await chart.getAttribute('aria-valuetext'))!.split(' ')[0].replaceAll(',', ''));
+      expect(Math.abs(read - said) / Math.abs(b.v - a.v), `${name}: ${read} read off, ${said} said`).toBeLessThan(0.06);
+      expect(Math.max(...levels.map((l) => l.right)), `${name}: labels beside the plot, not on it`).toBeLessThanOrEqual(box.x + 1);
+    }
+  }
+});
 test('the map draws our own layers under the content security policy', async ({ page, complaints }) => {
   await page.goto('/rivers/cuyahoga');
   await page.locator('[data-map]').scrollIntoViewIfNeeded();

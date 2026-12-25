@@ -4,6 +4,15 @@ export function num(v: number, code = ''): string {
   const d = DIGITS[code] ?? (Math.abs(v) >= 100 ? 0 : 1);
   return v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: code === '00300' || code === '00400' ? d : 0 });
 }
+/** Two or three round values between lo and hi, for a chart's value axis, each written with the digits its step needs. */
+export function levels(lo: number, hi: number): { v: number; label: string }[] {
+  for (let p = Math.ceil(Math.log10(hi - lo)); ; p--) for (const m of [5, 2.5, 2, 1]) {
+    const step = m * 10 ** p, first = Math.ceil(lo / step), n = Math.floor(hi / step) - first + 1;
+    if (n < 2) continue;
+    const digits = Math.max(0, (m === 2.5 ? 1 : 0) - p);
+    return Array.from({ length: n }, (_, i) => { const v = +((first + i) * step).toFixed(digits); return { v, label: v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) }; });
+  }
+}
 const part = (t: string, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleString('en-GB', { timeZone: 'UTC', ...o });
 /** 25 Dec, 14:30 UTC */
 export const when = (t: string) => `${part(t, { day: 'numeric', month: 'short' })}, ${part(t, { hour: '2-digit', minute: '2-digit' })} UTC`;
@@ -27,6 +36,12 @@ export const PLAIN: Record<string, { name: string; gloss: string }> = {
 export const plainName = (code: string, fallback = code) => PLAIN[code]?.name ?? fallback;
 /** "Maumee River at Waterville OH" -> Waterville */
 export const placeOf = (gauge: string) => gauge.replace(/^.* (?:at|near) /, '').replace(/ [A-Z]{2}$/, '');
+const SOURCES: [host: string, name: string][] = [['usgs.gov', 'USGS'], ['echo.epa.gov', 'EPA ECHO'], ['epa.gov', 'EPA'], ['open-meteo.com', 'Open-Meteo']];
+/** The name of a source we read, judged by its host; null for every other address, whatever words it holds. */
+export function sourceName(url: string): string | null {
+  const u = URL.canParse(url) ? new URL(url) : null;
+  return u?.protocol === 'https:' ? SOURCES.find(([h]) => u.hostname === h || u.hostname.endsWith(`.${h}`))?.[1] ?? null : null;
+}
 export const CASE_STATUS: Record<string, string> = {
   draft: 'Being drafted', awaiting_approval: 'Waiting for the guardian', sent: 'Waiting for an answer', acknowledged: 'Acknowledged, no answer yet',
   responded: 'Answered', resolved: 'Resolved', closed: 'Closed',

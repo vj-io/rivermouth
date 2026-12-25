@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { levels, sourceName } from '../../src/components/format.ts';
 import { DRIFT_KM_PER_HOUR, kmBetween, layLine, placeSoundings, soundings, tint, type Course } from '../../src/components/river-geo.ts';
 
 const lines = JSON.parse(readFileSync('config/river-lines.json', 'utf8')) as Record<string, Course>;
@@ -50,4 +51,26 @@ test('muddier water is browner', () => {
   assert.equal(tint(4000), 'rgb(138 90 18)');
   const red = (s: string) => Number(s.match(/\d+/)![0]);
   assert.ok(red(tint(40)) < red(tint(98)) && red(tint(98)) < red(tint(331)));
+});
+
+test('a value axis has two or three round levels inside its range, written with the digits they need', () => {
+  const texts = (lo: number, hi: number) => levels(lo, hi).map((l) => l.label);
+  assert.deepEqual(texts(0, 640), ['0', '500']);
+  assert.deepEqual(texts(4880, 22200), ['5,000', '10,000', '15,000', '20,000'].filter((_, i) => i % 2));
+  assert.deepEqual(texts(7.4, 8.6), ['7.5', '8.0', '8.5']);
+  assert.deepEqual(texts(7.9, 8.14), ['7.9', '8.0', '8.1']);
+  let checked = 0;
+  for (let i = 0; i < 600; i++) {
+    const lo = (i % 97) * 1.37 ** (i % 13), hi = lo + 10 ** ((i % 41) / 8 - 1), got = levels(lo, hi);
+    assert.ok(got.length === 2 || got.length === 3, `${lo} to ${hi}: ${got.length}`);
+    for (const l of got) { assert.ok(l.v >= lo - 1e-9 && l.v <= hi + 1e-9, `${l.v} in ${lo} to ${hi}`); assert.equal(Number(l.label.replaceAll(',', '')), l.v); checked++; }
+    assert.equal(new Set(got.map((l) => l.label)).size, got.length);
+  }
+  assert.ok(checked > 1200);
+});
+test('only the hosts we read from are named as a source', () => {
+  for (const [url, name] of [
+    ['https://waterdata.usgs.gov/monitoring-location/USGS-04193500/', 'USGS'], ['https://api.water.usgs.gov/nldi/linked-data/x', 'USGS'], ['https://echo.epa.gov/detailed-facility-report?fid=1', 'EPA ECHO'], ['https://open-meteo.com/', 'Open-Meteo'],
+    ['https://evil.example/a', null], ['https://usgs.gov.evil.example/', null], ['https://evil.example/waterdata.usgs.gov/', null], ['https://notusgs.gov/', null], ['https://usgs.gov@evil.example/', null], ['javascript:alert(1)//usgs.gov', null], ['http://usgs.gov/', null], ['usgs.gov', null], ['', null],
+  ] as const) assert.equal(sourceName(url), name, url);
 });
