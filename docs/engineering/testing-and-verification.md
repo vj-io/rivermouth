@@ -78,7 +78,7 @@ If any step fails, fix it before adding anything new.
 |---|---|
 | A burst of judges emailing | Daily auto-reply budget; per-sender limit; "resting" notice; inbound still stored |
 | Model bill | Daily cap in `settings`; a spending limit in the Claude Console as a second guard |
-| Agentboxd quota | Redeem the Builder perk if eligible; the free plan's 100 sends a day is otherwise the ceiling |
+| Agentboxd quota | The plan's daily send limit is the ceiling; `daily_auto_reply_budget` stays below it |
 | The container restarts | Idempotent pipeline; sweeper; scheduler restarts with the process |
 | A data source changes shape | Adapters fail to "unavailable"; the page stays up |
 | Nobody is watching | An uptime pinger on `/api/health` that emails you. Look at `/guardian` once a day |

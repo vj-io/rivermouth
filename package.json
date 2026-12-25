@@ -13,6 +13,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test 'src/**/*.test.ts' 'tests/unit/**/*.test.ts'",
+    "test:integration": "node --test 'tests/integration/**/*.test.ts'",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm test",
     "river-lines": "node scripts/build-river-lines.mjs"
