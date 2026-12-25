@@ -44,7 +44,7 @@ export function VitalChart({ vital: v, name, from, to, marks }: { vital: Vital; 
         <span aria-hidden="true" className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-ink" style={{ left: `${(X(t) / W) * 100}%`, top: `${(Y(n) / H) * 100}%` }} />
       </div>
       <div className="relative h-5 overflow-hidden text-13 text-ink-soft" aria-hidden="true">
-        {midnights.map((m, j) => <span key={m} className={`absolute whitespace-nowrap pl-1 ${j % 2 ? 'max-sm:hidden' : ''}`} style={{ left: `${(X(m) / W) * 100}%` }}>{X(m) < W * 0.89 && shortDay(new Date(m).toISOString())}</span>)}
+        {midnights.map((m, j) => <span key={m} className={`absolute whitespace-nowrap pl-1 ${j % 2 ? 'max-sm:hidden' : ''}`} style={{ left: `${(X(m) / W) * 100}%` }}>{X(m) < W * 0.86 && shortDay(new Date(m).toISOString())}</span>)}
       </div>
       <p className="flex flex-wrap justify-between gap-x-6 text-15" aria-hidden="true"><span>{text}</span><span className="text-ink-soft">This week {num(Math.min(...s.map((p) => p[1])), v.code)} to {num(Math.max(...s.map((p) => p[1])), v.code)}</span></p>
     </div>
