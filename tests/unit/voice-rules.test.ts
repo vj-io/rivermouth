@@ -69,7 +69,7 @@ test('danger is seen whatever else the letter is, and look-alikes are left alone
   assert.equal(say('it is by the dam', 'Someone is drowning').emergency, true, 'the subject line counts');
   const calm = [
     'I live next to the fire station by the river and love the view', 'I am drowning in paperwork but the river calms me down', 'The river is drowning in litter', 'My grandfather fell in the river in 1950',
-    'My grandfather fell in the river in 1950 and we still talk about it. The water looks brown right now.', 'Is it true that the river caught fire in 1969?', 'The river was on fire in 1969 and people still talk about it', 'Years ago a man drowned here',
+    'My grandfather fell in the river in 1950 and we still talk about it. The water looks brown right now.', 'Is it true that the river caught fire in 1969?', 'The river was on fire in 1969 and people still talk about it', 'Years ago a man drowned here', 'A man drowned here in 1987', 'A boy fell in the river in 1950 and we still talk about it',
     'Our kids fell in the river yesterday while playing, is the water clean?', 'I am sick of the smell from that pipe', 'My phone fell in the river', 'A tree fell in the water by the bridge', 'No one is drowning, but the water looks brown', 'We had a camp fire on the beach',
     'Is the oil spill from last summer cleaned up?', 'A tanker overturned yesterday, and it was cleaned up', 'Two dead fish by the pier', 'The bank collapsed below the trail', 'How deep is the river? We want to go swimming in the water with the kids', 'I saw a few drops of oil near the dock',
   ];
