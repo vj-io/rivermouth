@@ -110,7 +110,8 @@ const HOUR = 3_600_000;
 
 export function median(xs: number[]): number {
   if (xs.length === 0) return NaN;
-  const s = [...xs].sort((a, b) => a - b);
+  // A typed array sorts numbers several times faster, and this runs once or twice per reading.
+  const s = Float64Array.from(xs).sort();
   const mid = s.length >> 1;
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }

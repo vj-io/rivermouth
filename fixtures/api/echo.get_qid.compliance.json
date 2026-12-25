@@ -1,0 +1,50 @@
+{
+ "_url": "https://echodata.epa.gov/echo/cwa_rest_services.get_qid?output=JSON&qid=256&pageno=1&qcolumns=1,2,53,100,103,104,105",
+ "Results": {
+  "Message": "Working",
+  "QueryRows": "3",
+  "QueryID": "256",
+  "PageNo": "1",
+  "Facilities": [
+   {
+    "CWPName": "AURORA SHORES WWTP NO 29",
+    "SourceID": "OH0033871",
+    "RegistryID": "110006699901",
+    "CWPSICDescs": "4952: Sewerage Systems",
+    "CWPNAICSCodes": null,
+    "CWPPermitStatusDesc": "Terminated",
+    "CWPSNCStatus": null,
+    "CWPQtrsWithNC": "0",
+    "CWPViolStatus": "No",
+    "CWPQtrsWithSNC": "0",
+    "ElectrRptWaiverTypeCode": null
+   },
+   {
+    "CWPName": "HOLGATE WWTP",
+    "SourceID": "OH0021865",
+    "RegistryID": "110039782937",
+    "CWPSICDescs": "4952: Sewerage Systems",
+    "CWPNAICSCodes": null,
+    "CWPPermitStatusDesc": "Effective",
+    "CWPSNCStatus": null,
+    "CWPQtrsWithNC": "12",
+    "CWPViolStatus": "Yes",
+    "CWPQtrsWithSNC": "0",
+    "ElectrRptWaiverTypeCode": null
+   },
+   {
+    "CWPName": "VILLAGE OF WOODVILLE",
+    "SourceID": "OH0020591",
+    "RegistryID": "110020794461",
+    "CWPSICDescs": "4952: Sewerage Systems",
+    "CWPNAICSCodes": null,
+    "CWPPermitStatusDesc": "Effective",
+    "CWPSNCStatus": null,
+    "CWPQtrsWithNC": "12",
+    "CWPViolStatus": "Yes",
+    "CWPQtrsWithSNC": "4",
+    "ElectrRptWaiverTypeCode": null
+   }
+  ]
+ }
+}

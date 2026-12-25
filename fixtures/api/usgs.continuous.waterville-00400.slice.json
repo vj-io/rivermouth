@@ -1,0 +1,151 @@
+{
+ "_source": "first 6 rows of a real response, 2026-12-25",
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9bc30d3589e04e7ab9e6b12785420643",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "00400",
+    "statistic_id": "00011",
+    "time": "2026-12-16T05:45:00+00:00",
+    "value": "8.0",
+    "unit_of_measure": "pH Units",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "last_modified": "2026-12-16T06:15:20.460713+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "f0b0e8a1-dec3-4733-8b2c-1a03b5b36d30",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9bc30d3589e04e7ab9e6b12785420643",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "00400",
+    "statistic_id": "00011",
+    "time": "2026-12-16T06:00:00+00:00",
+    "value": "8.0",
+    "unit_of_measure": "pH Units",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "last_modified": "2026-12-16T06:15:20.460713+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "022b643c-98b8-4d45-869e-d744292b1a3f",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9bc30d3589e04e7ab9e6b12785420643",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "00400",
+    "statistic_id": "00011",
+    "time": "2026-12-16T06:15:00+00:00",
+    "value": "8.0",
+    "unit_of_measure": "pH Units",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "last_modified": "2026-12-16T07:15:20.460181+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "f72af640-f222-4c8e-b9c4-7e94c7ee4a62",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9bc30d3589e04e7ab9e6b12785420643",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "00400",
+    "statistic_id": "00011",
+    "time": "2026-12-16T06:30:00+00:00",
+    "value": "8.0",
+    "unit_of_measure": "pH Units",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "last_modified": "2026-12-16T07:15:20.460181+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "3ed9adf6-9bcb-4b4d-a5b2-3495a3a65ece",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9bc30d3589e04e7ab9e6b12785420643",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "00400",
+    "statistic_id": "00011",
+    "time": "2026-12-16T06:45:00+00:00",
+    "value": "8.0",
+    "unit_of_measure": "pH Units",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "last_modified": "2026-12-16T07:15:20.460181+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "9cba7871-d588-4ccd-bd3b-acdee838f455",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "time_series_id": "9bc30d3589e04e7ab9e6b12785420643",
+    "monitoring_location_id": "USGS-04193500",
+    "parameter_code": "00400",
+    "statistic_id": "00011",
+    "time": "2026-12-16T07:00:00+00:00",
+    "value": "8.0",
+    "unit_of_measure": "pH Units",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "last_modified": "2026-12-16T07:15:20.460181+00:00",
+    "method_category": "STNRD"
+   },
+   "id": "1bcb2780-0e8c-4a82-9681-a7bd2ccafae9",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.7127144549445,
+     41.5000526040668
+    ]
+   }
+  }
+ ],
+ "links": []
+}
