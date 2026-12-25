@@ -71,6 +71,11 @@ test('a draft is changed, refused when it is out of date, and thrown away, throu
 test('a changed draft can be approved at once, by the hash of its new words', async ({ page, request }) => {
   await page.goto('/guardian');
   const draft = draftFor(page, 'ERI-2026-0001');
+  // However long the writer's letter is, it scrolls in its own frame and the button stays in view.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await draft.evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(draft.getByRole('region', { name: 'What the person wrote' })).toContainText('goes on and on');
+  await expect(draft.getByRole('button', { name: 'Approve and send to the sandbox' })).toBeInViewport({ ratio: 1 });
   // A slow line: saved on the server a while before the new words are back on the desk.
   await page.route('**/guardian?_rsc=*', async (r) => { await new Promise((done) => setTimeout(done, 1000)); await r.fallback(); });
   await draft.getByRole('button', { name: 'Change it' }).click();

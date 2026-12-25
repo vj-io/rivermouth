@@ -150,7 +150,7 @@ async function seed(): Promise<void> {
     await db.query(
       `insert into inbound_messages (provider_message_id, water_body, channel, from_address, subject, body_text, headers, received_at, engine, status, case_id)
        values ($1, $2, 'web', $3, $4, $5, $6::jsonb, $7, 'rules', 'answered', $8)`,
-      [`test_behind_${n}`, body, CANARY.address, 'Test: something on the water', `This is a test letter. There was a thin film with a rainbow sheen by the ramp (${CANARY.words}).\n\nIt was there at 8 this morning. ${HOSTILE.join(' ')}\n\nWrite to me at ${CANARY.address}`, json({ place: CANARY.place, 'x-test': CANARY.header }), ago(3.1), ids[id]]);
+      [`test_behind_${n}`, body, CANARY.address, 'Test: something on the water', `This is a test letter. There was a thin film with a rainbow sheen by the ramp (${CANARY.words}).\n\nIt was there at 8 this morning. ${HOSTILE.join(' ')}\n\nWrite to me at ${CANARY.address}${n === '3' ? '\n\nA long test letter goes on and on about the same morning.'.repeat(40) : ''}`, json({ place: CANARY.place, 'x-test': CANARY.header }), ago(3.1), ids[id]]);
   }
   const outbound = (o: { key: string; intent: string; caseId: string | null; inboundId?: string; to: string; subject: string; body: string; status: string; approval: boolean; body2?: string }) => db.query(
     `insert into outbound_messages (case_id, water_body, intent, to_addresses, subject, body_text, status, content_sha256, requires_approval, idempotency_key, inbound_id, sent_at, delivery, engine)
