@@ -71,6 +71,8 @@ test('a value axis has two or three round levels inside its range, written with 
 test('only the hosts we read from are named as a source', () => {
   for (const [url, name] of [
     ['https://waterdata.usgs.gov/monitoring-location/USGS-04193500/', 'USGS'], ['https://api.water.usgs.gov/nldi/linked-data/x', 'USGS'], ['https://echo.epa.gov/detailed-facility-report?fid=1', 'EPA ECHO'], ['https://open-meteo.com/', 'Open-Meteo'],
+    // Every host whose address the adapters give as a source, so that no real one falls through.
+    ['https://api.waterdata.usgs.gov/a', 'USGS'], ['https://api.water.usgs.gov/nldi/a', 'USGS'], ['https://echodata.epa.gov/a', 'EPA'], ['https://api.open-meteo.com/v1', 'Open-Meteo'], ['https://archive-api.open-meteo.com/v1', 'Open-Meteo'],
     ['https://evil.example/a', null], ['https://usgs.gov.evil.example/', null], ['https://evil.example/waterdata.usgs.gov/', null], ['https://notusgs.gov/', null], ['https://usgs.gov@evil.example/', null], ['javascript:alert(1)//usgs.gov', null], ['http://usgs.gov/', null], ['usgs.gov', null], ['', null],
   ] as const) assert.equal(sourceName(url), name, url);
 });
