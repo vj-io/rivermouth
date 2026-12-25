@@ -40,7 +40,7 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
     const facilityNames = await facilitiesOf(i.slug);
     const { body } = await ask({
       purpose: 'compose', model: MODELS.reasoning(), effort: 'low', schema: replySchema.pick({ body: true }), content: [asMaterial(material)],
-      system: `${prompt('compose', 'Shared rules')}\n\n${prompt('compose', 'Reply', { WATER_BODY_NAME: i.bodyName, LANGUAGE: triage.language, NEXT_STEP: nextStep(i) })}`,
+      system: `${prompt('compose', 'Shared rules')}\n\n${prompt('compose', 'Reply', { WATER_BODY_NAME: i.bodyName, LANGUAGE: triage.language, NEXT_STEP: nextStep(i) + (alsoTell(i) && ' The offices they can tell themselves are named below your reply.') })}`,
       check(r) { mustPass(r.body, { kind: 'reply', links: new Set(), facilityNames, material, caseId: i.caseId, maxLength: 1600 }); return r; },
     });
     return writtenTimes(body.trim());
@@ -58,10 +58,14 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
       i.caseId ? `Case ${i.caseId}: ${caseUrl(i.caseId)}` : null,
       links.length ? `What I checked:\n${links.map((u) => `- ${sourceLabel(u)}: ${u}`).join('\n')}` : null,
       // Who wrote it and where complaints go is added to every message by dispatch.
-      `Nothing is sent to any authority without a guardian's approval.${i.triage.emergency || i.caseId ? ' If you want an agency to act, please report it to them as well.' : ''} Sensor readings are provisional USGS data. ${i.channel === 'web' ? 'To add details, write another letter.' : 'Reply to this email to add details.'}`,
+      `Nothing is sent to any authority without a guardian's approval.${alsoTell(i)} Sensor readings are provisional USGS data. ${i.channel === 'web' ? 'To add details, write another letter.' : 'Reply to this email to add details.'}`,
     ].filter(Boolean).join('\n\n'),
   };
 }
+
+/** Danger has the phone numbers at the top already. */
+const alsoTell = (i: ReplyInput): string => i.triage.emergency ? ' If you want an agency to act, please report it to them as well.'
+  : i.caseId || i.triage.category === 'pollution_report' ? " If you want an agency to act, please report it to them as well: an oil or chemical spill to the U.S. National Response Center at 1-800-424-8802 (24 hours), anything else to your state's environmental agency." : '';
 
 const ownSubject = (bodyName: string): string => `Your letter to ${bodyName}`;
 

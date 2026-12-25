@@ -7,7 +7,7 @@ import { toInbound } from '../../src/adapters/agentboxd.ts';
 import { deliverLocal, localMail } from '../../src/adapters/local-mail.ts';
 import { provisionInboxes, type InboundMail } from '../../src/adapters/mail.ts';
 import { reporterLetterFor } from '../../src/agent/cases.ts';
-import { draftEscalation, draftNudge } from '../../src/agent/compose.ts';
+import { composeReply, draftEscalation, draftNudge } from '../../src/agent/compose.ts';
 import { ingest, investigateAnomaly, submitLetter, sweep, type Deps } from '../../src/agent/pipeline.ts';
 import { closeDb, db } from '../../src/db/index.ts';
 import { verifyLedger } from '../../src/lib/ledger-hash.ts';
@@ -66,6 +66,14 @@ test('a located report gets a reply, one case and one complaint that waits for a
   // The seal is the ledger as it stood when the letter was written, so anyone can check it.
   assert.ok(complaint!.body_text.includes(`Ledger seal: ${c.public_id}-${ledger[1].hash.slice(0, 16)}\n\n--\nWritten by the AI agent`));
   assert.ok(r.progress.length >= 6 && r.progress.every((p: Row) => p.step && p.at && !/@/.test(p.detail)));
+});
+
+test('whoever reports something is told, by code, where else to report it; a question is not', async () => {
+  const mail = (category: string, emergency = false) => composeReply({ slug: 'maumee', channel: 'web', bodyName: 'the Maumee River', subject: '', findings: null, caseId: null, drafted: false,
+    triage: { category, emergency, missing: [], observations: [], question: null, location: { description: null }, language: 'en' } } as unknown as Parameters<typeof composeReply>[0]);
+  assert.match((await mail('pollution_report')).body, /National Response Center at 1-800-424-8802 \(24 hours\).*state's environmental agency/);
+  assert.doesNotMatch((await mail('question')).body, /National Response Center/);
+  assert.equal((await mail('pollution_report', true)).body.match(/1-800-424-8802/g)?.length, 1, 'danger has the number at the top already');
 });
 
 test('the injection letter gets nobody written to, no case, and a warning on the desk', async () => {

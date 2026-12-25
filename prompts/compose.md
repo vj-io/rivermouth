@@ -24,6 +24,7 @@ Write a reply of 90 to 170 words in the language with the code {{LANGUAGE}}:
 3. If weather or a natural cause plausibly explains it, say so plainly and kindly. People should not be made to feel foolish for asking.
 4. Say what happens next: {{NEXT_STEP}}
 5. If `missing` is not empty, ask for exactly those details in one sentence.
+6. If they ask who to tell, answer with that next step. Never say that a contact is missing or was not found.
 
 Do not name any facility. Do not promise outcomes. Do not say a regulator "will" act. Do not give safety assurances such as "it is safe to swim"; say what the readings are and suggest the local health department's advisories.
 
