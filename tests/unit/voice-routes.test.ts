@@ -25,8 +25,9 @@ after(closeDb);
 
 const open = async () => null;
 const good = { to: 'maumee', subject: 'Foam', body: 'Thick foam and a smell of detergent below a pipe, 8 am.', place: 'Side Cut Metropark', waterColour: 14, lat: 41.56, lon: -83.67 };
-const post = (body: unknown, limit = open as Parameters<typeof postLetter>[1]) =>
-  postLetter(new Request('http://x/api/letters', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }), limit, (l) => submitLetter(l, deps));
+const OURS = { host: 'rivermouth.example', origin: 'https://rivermouth.example', 'content-type': 'application/json' };
+const post = (body: unknown, limit = open as Parameters<typeof postLetter>[1], headers: Record<string, string> = OURS) =>
+  postLetter(new Request('http://x/api/letters', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) }), limit, (l) => submitLetter(l, deps));
 const stored = async () => Number((await db.query<{ n: string }>("select count(*) as n from inbound_messages where channel = 'web'"))[0].n);
 
 test('a letter is accepted, followed and answered on its own private address', async () => {
@@ -58,6 +59,23 @@ test('bad letters are refused and not stored', async () => {
   for (const [b, status] of bad) assert.equal((await post(b)).status, status, JSON.stringify(b).slice(0, 80));
   assert.equal(await stored(), n);
   assert.equal((await post({ ...good, body: 'x'.repeat(4000) })).status, 201, 'the longest letter allowed');
+});
+
+test('another site cannot make its visitors post letters, and only JSON is read', async () => {
+  const n = await stored(), never = async () => assert.fail('it must not use up the visitor\'s letters');
+  const { origin, ...noOrigin } = OURS;
+  const cases: [string, Record<string, string>, number][] = [
+    ['another site', { ...OURS, origin: 'https://evil.example' }, 403], ['a sandboxed frame', { ...OURS, origin: 'null' }, 403], ['no origin', noOrigin, 403],
+    // The types a page may send across sites without asking first.
+    ...['text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data; boundary=x', ''].map((t): [string, Record<string, string>, number] => [t || 'no type', { ...OURS, 'content-type': t }, 415]),
+  ];
+  for (const [name, headers, status] of cases) {
+    const res = await post(good, never, headers);
+    assert.equal(res.status, status, name);
+    assert.ok(((await res.json()) as { message: string }).message, 'the form can show why');
+  }
+  assert.equal(await stored(), n);
+  assert.equal((await post(good, open, { ...OURS, 'content-type': 'application/json; charset=utf-8' })).status, 201);
 });
 
 test('the limiter is asked about six an hour, and its refusal is final', async () => {
