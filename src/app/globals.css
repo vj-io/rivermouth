@@ -32,11 +32,15 @@
   --radius-press: 6px;
 }
 
+/* On shoal-2 and land-2 only ink and river reach 4.5:1. Do not set any other text colour there. */
+
 @layer base {
   html { background: var(--color-deep); color: var(--color-ink); font-family: var(--font-land); font-size: 100%; }
   body { font-size: var(--text-17); line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { font-weight: 600; font-stretch: 110%; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
-  a { color: var(--color-river); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  h1, h2, h3, h4 { font-weight: 600; font-stretch: 110%; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
+  a { color: var(--color-river); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  summary { cursor: pointer; padding-block: 0.25rem; }
   :focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 2px; border-radius: 2px; }
   ::selection { background: var(--color-shoal-2); }
 }
@@ -44,7 +48,86 @@
 /* Water is lettered in italic, as on a chart. */
 @utility water { font-family: var(--font-water); font-style: italic; font-optical-sizing: auto; }
 @utility narrow { font-stretch: 88%; }
+@utility page { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+@utility measure { max-width: 68ch; }
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1.1rem;
+  border-radius: var(--radius-press); border: 1.5px solid var(--color-river); background: var(--color-river); color: #fff;
+  font-weight: 600; text-decoration: none; cursor: pointer;
+  &:hover { background: var(--color-ink); border-color: var(--color-ink); text-decoration: none; }
+  &:disabled { background: transparent; color: var(--color-ink-soft); border-color: var(--color-ink-soft); cursor: not-allowed; }
+}
+@utility btn-quiet {
+  background: transparent; color: var(--color-river);
+  &:hover { background: var(--color-river); color: #fff; border-color: var(--color-river); }
+}
+@utility field {
+  width: 100%; background: #fff; color: var(--color-ink); border: 1px solid var(--color-ink-soft); border-radius: var(--radius-press); padding: 0.6rem 0.75rem; font: inherit;
+}
+
+/* The black and white minute scale that frames a chart. */
+@utility neatline {
+  height: 7px; border-block: 1px solid var(--color-ink);
+  background: repeating-linear-gradient(90deg, var(--color-ink) 0 28px, #fff 28px 56px);
+}
+
+/* The hero's one moment: a single mask draws line, shoals and soundings together. */
+.river-draw { stroke-dasharray: 1; animation: river-draw 1.6s cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes river-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.river-late { animation: river-late 0.3s 1.5s both; }
+@keyframes river-late { from { opacity: 0; } }
+.chart-halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.sounding-on { font-weight: 700; }
+.river-range { accent-color: var(--color-river); height: 1.75rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* MapLibre's stylesheet is outside every layer, so these must be too. */
+.maplibregl-map { font: inherit; }
+.maplibregl-ctrl-attrib { font-size: 0.75rem; }
+.maplibregl-ctrl-attrib a { color: var(--color-ink); }
+.maplibregl-popup-content { border-radius: 0; box-shadow: none; border: 1.5px solid var(--color-ink); padding: 0.75rem 1.75rem 0.75rem 0.9rem; font-size: var(--text-15); line-height: 1.4; }
+.maplibregl-canvas:focus-visible, .maplibregl-ctrl-group button:focus-visible { outline: 3px solid var(--color-magenta); outline-offset: -3px; }
+
+/* The case ledger: water bank, river, land bank. Narrow screens keep the river at the left edge. */
+.ledger > li { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding-bottom: 1.75rem; }
+.ledger-line { position: relative; grid-column: 1; grid-row: 1 / span 2; margin-bottom: -1.75rem; }
+.ledger-line svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ledger-node {
+  position: absolute; left: 50%; top: 0; translate: -50% 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; border: 2px solid var(--color-ink); font-size: 0.85rem; font-weight: 700; line-height: 1; color: #fff;
+}
+[data-seal='ok'] .ledger-node { background: var(--color-kelp); border-color: var(--color-kelp); }
+[data-seal='bad'] .ledger-node { background: var(--color-magenta); border-color: var(--color-magenta); }
+.ledger-time, .ledger-entry { grid-column: 2; margin-left: 1rem; }
+.ledger-entry { padding: 1rem 1.25rem; background: var(--color-shoal); }
+[data-bank='land'] .ledger-entry { background: var(--color-land); }
+[data-seal='bad'] .ledger-entry { outline: 3px solid var(--color-magenta); }
+@media (width >= 48rem) {
+  .ledger > li { grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 1fr); padding-bottom: 2.25rem; }
+  .ledger-line { grid-column: 2; grid-row: 1; margin-bottom: -2.25rem; }
+  .ledger-time { grid-row: 1; margin: 0.15rem 0 0; }
+  .ledger-entry { grid-row: 1; margin: 0; padding: 1.1rem 1.5rem; }
+  [data-bank='water'] .ledger-entry, [data-bank='land'] .ledger-time { grid-column: 1; }
+  [data-bank='land'] .ledger-entry, [data-bank='water'] .ledger-time { grid-column: 3; }
+  [data-bank='land'] .ledger-time { text-align: right; }
+}
+
+/* A case prints as a paper evidence pack: every letter opened, controls left out. */
+@media print {
+  html { font-size: 80%; }
+  .page { max-width: none; padding-inline: 0; }
+  header nav { display: none; }
+  details::details-content { content-visibility: visible; block-size: auto; }
+  /* A step stays in one piece, except one that carries a whole letter. */
+  .ledger > li:not(:has(details)) { break-inside: avoid; }
+  .ledger-time, h2, h3 { break-after: avoid; }
+  * { print-color-adjust: exact; }
+  a[href^='http']:not(.wrap-anywhere)::after { content: ' (' attr(href) ')'; font-size: 0.8em; overflow-wrap: anywhere; }
+}
+
+/* On the network chart, light dashes run the way the water does. */
+.flowing { animation: flowing 1.6s linear infinite; }
+@keyframes flowing { to { stroke-dashoffset: -46; } }
