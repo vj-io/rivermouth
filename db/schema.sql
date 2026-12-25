@@ -94,6 +94,8 @@ create table if not exists inbound_messages (
   error                 text,
   created_at            timestamptz not null default now()
 );
+-- Added as separate statements, so that a database made before them gets them too.
+alter table inbound_messages add column if not exists accepted_at timestamptz;  -- took one of the day's places, before anything was spent on it
 create index if not exists inbound_pending on inbound_messages (status, created_at) where status in ('received', 'triaged');
 
 create table if not exists cases (
@@ -151,6 +153,9 @@ create table if not exists outbound_messages (
   error                  text,
   created_at             timestamptz not null default now()
 );
+alter table outbound_messages add column if not exists thread_id  text;                            -- the provider's thread it went out in
+alter table outbound_messages add column if not exists maybe_sent boolean not null default false;  -- a try ended without an answer: this text may have arrived
+alter table outbound_messages add column if not exists revision   integer not null default 0;      -- raised by an edit after such a try; part of the key the provider sees
 create index if not exists outbound_queue on outbound_messages (status, created_at);
 
 -- The public ledger: every step on a case, in order. `public = false` rows are guardian-only.
