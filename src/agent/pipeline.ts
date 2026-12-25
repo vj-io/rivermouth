@@ -9,7 +9,7 @@ import { getBodies, getSandboxInbox } from '../lib/registry.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { Findings, Triage } from '../lib/schemas.ts';
 import type { AnomalyRow, Engine, InboundStatus, LetterCreated, LetterInput } from '../lib/types.ts';
-import { autoReplyCheck, PHONE_LINE } from '../outbound/budget.ts';
+import { autoReplyCheck, PHONE_LINE, takePlace } from '../outbound/budget.ts';
 import { deskAlert, logStep, safeError } from '../outbound/desk.ts';
 import { createOutbound } from '../outbound/dispatch.ts';
 import { sensorTools, type SensorTools } from '../sensing/tools.ts';
@@ -197,9 +197,10 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
   // Danger comes before every limit, every category and every model.
   const danger = triageByRules(letterText(r)).emergency;
   if (danger) await urgent(r);
-  if (may.overLimit) {
+  const full = may.overLimit ? may.reason : r.channel === 'web' ? null : await takePlace(r.id, r.from_address);
+  if (full) {
     if (danger) await sendPhoneLine(r, body);
-    return hold(r, 'limit', `A letter waits for a guardian: ${may.reason}.`);
+    return hold(r, 'limit', `A letter waits for a guardian: ${full}.`);
   }
 
   let triage = r.triage, triageEngine = r.engine ?? 'rules';

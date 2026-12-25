@@ -44,6 +44,7 @@ before(provisionInboxes);
 beforeEach(async () => {
   await db.query("update outbound_messages set status = 'cancelled' where status = 'approved'");
   await db.query("update outbound_messages set sent_at = sent_at - interval '2 days' where sent_at is not null");
+  await db.query("update inbound_messages set accepted_at = accepted_at - interval '2 days' where accepted_at is not null");
 });
 after(closeDb);
 
@@ -124,6 +125,37 @@ test('past the daily limit the phone numbers still go out, once a day for each s
     // A machine is not answered, not even now.
     const robot = await arrive({ ...mails.emergency_fish_kill, headers: { 'auto-submitted': 'auto-replied' } });
     assert.equal(robot.out.length, 0);
+  } finally { await setSetting('daily_auto_reply_budget', 60); }
+});
+
+test('a burst from one writer is counted on arrival, before anything is spent on it', async () => {
+  const from = 'burst@example.org', ids: string[] = [];
+  for (let i = 0; i < 8; i++) ids.push(await deliverLocal({ to: 'cuyahoga@inbox.invalid', from, ...{ subject: `Letter ${i}`, text: mails.appreciation.body } }));
+  // None of the answers has been sent yet, so counting sent mail would let all eight through.
+  await Promise.all(ids.map((id) => ingest(id, 'local:cuyahoga', deps)));
+  const got = await rows('select id, status, error, triage from inbound_messages where from_address = $1', [from]);
+  const held = got.filter((r) => r.status === 'held');
+  assert.deepEqual([got.length, got.filter((r) => r.status === 'answered').length, held.length], [8, 5, 3]);
+  assert.ok(held.every((r) => r.error === 'limit' && r.triage === null), 'nobody read them, not even the fixed rules');
+  assert.equal((await rows('select 1 from outbound_messages where $1 = any(to_addresses)', [from])).length, 5);
+  assert.deepEqual(await alerts(held[0].id), ['held']);
+});
+
+test('the daily limit counts letters from everyone, a second try counts once, and the site is not counted', async () => {
+  await setSetting('daily_auto_reply_budget', 2);
+  try {
+    const broken: Deps = { ...deps, tools: () => { throw new Error('down'); } };
+    const one = await arrive(mails.question_paddling, {}, broken);
+    await db.query("update inbound_messages set status = 'received', triage = null, created_at = created_at - interval '5 minutes', progress = '[]' where id = $1", [one.r.id]);
+    await db.query('delete from outbound_messages where inbound_id = $1', [one.r.id]);
+    assert.equal(await sweep(deps), 1);
+    assert.equal((await rows('select status from inbound_messages where id = $1', [one.r.id]))[0].status, 'answered', 'its place was already taken');
+    assert.equal((await arrive(mails.appreciation)).r.status, 'answered');
+    const third = await arrive(mails.appreciation);
+    assert.deepEqual([third.r.status, third.r.error, third.r.triage], ['held', 'limit', null]);
+    const { url } = await submitLetter({ to: 'cuyahoga', subject: 'Hello', body: mails.appreciation.body }, deps);
+    for (let i = 0; i < 100 && !(await rows("select 1 from inbound_messages where channel = 'web' and status = 'answered' and body_text = $1", [mails.appreciation.body])).length; i++) await new Promise((ok) => setTimeout(ok, 50));
+    assert.ok(url && (await rows("select 1 from inbound_messages where channel = 'web' and status = 'answered' and body_text = $1", [mails.appreciation.body])).length);
   } finally { await setSetting('daily_auto_reply_budget', 60); }
 });
 
