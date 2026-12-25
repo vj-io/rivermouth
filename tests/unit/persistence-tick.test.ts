@@ -7,10 +7,18 @@ import type { Detected } from '../../src/sensing/detect.ts';
 process.env.PGLITE_DIR = 'memory://';
 delete process.env.DATABASE_URL;
 process.env.SANDBOX_REGULATOR_AUTOREPLY = 'true';
-const { closeDb, db } = await import('../../src/db/index.ts');
+const { closeDb, db, usingEmbeddedDb } = await import('../../src/db/index.ts');
 const { getSettings, setSetting } = await import('../../src/lib/settings.ts');
 const { setSandboxInbox } = await import('../../src/lib/registry.ts');
-const { holdLease, makeTicker } = await import('../../src/scheduler/tick.ts');
+const { holdLease, makeTicker: newTicker } = await import('../../src/scheduler/tick.ts');
+
+const freeLease = () => db.query("delete from settings where key = 'scheduler_lease'");
+/** On real Postgres each ticker is a process of its own and waits for the lease of the one before. Here that one has gone. */
+const makeTicker: typeof newTicker = (d) => {
+  const tick = newTicker(d);
+  let started = false;
+  return async () => { if (!started) { started = true; await freeLease(); } return tick(); };
+};
 
 let calls: string[] = [];
 let errors: string[] = [];
@@ -189,7 +197,14 @@ test('an event that already has a case is not investigated again', async () => {
   assert.ok(!calls.some((c) => c.startsWith('investigate')));
 });
 
+test('on Postgres a second process is kept out while the first one runs; the embedded database has only one', async () => {
+  await freeLease();
+  const [a, b] = [newTicker(deps()), newTicker(deps())];
+  assert.deepEqual([(await a()).skipped, (await b()).skipped, (await a()).skipped], [false, !usingEmbeddedDb(), false]);
+});
+
 test('only one process holds the scheduler, until its lease runs out', async () => {
+  await freeLease();
   assert.equal(await holdLease('a', 30), true);
   assert.equal(await holdLease('b', 30), false);
   assert.equal(await holdLease('a', 30), true, 'the holder renews');
