@@ -37,15 +37,20 @@ const clean = (s: string) => s.replaceAll('\u0000', '');
 /** Kept on globalThis because Next bundles routes separately. The attempts column covers a second process. */
 const running = (): Set<string> => ((globalThis as { __rivermouthRuns?: Set<string> }).__rivermouthRuns ??= new Set());
 
-/** Stores a message once and processes it. Safe to call twice with the same id. */
-export async function ingest(providerMessageId: string, inboxId: string, deps: Deps = {}): Promise<void> {
+/** Writes down that a message exists, before anything is done with it. A crash from here on leaves a row for the sweep to pick up. */
+export async function noteArrival(providerMessageId: string, inboxId: string): Promise<boolean> {
   // Only a water body's inbox has letters for the pipeline: the sandbox regulator answers its own.
   const body = (await getBodies()).find((b) => b.inboxId === inboxId);
-  if (!body) return;
-  // The bare row comes first, so a crash from here on leaves something for the sweep to pick up.
+  if (!body) return false;
   await db.query(
     "insert into inbound_messages (provider_message_id, water_body, channel, from_address, received_at) values ($1,$2,'email','',$3) on conflict (provider_message_id) do nothing",
     [providerMessageId, body.slug, realNow().toISOString()]);
+  return true;
+}
+
+/** Stores a message once and processes it. Safe to call twice with the same id. */
+export async function ingest(providerMessageId: string, inboxId: string, deps: Deps = {}): Promise<void> {
+  if (!await noteArrival(providerMessageId, inboxId)) return;
   // A first arrival, or one the provider was holding back and may have released.
   const [r] = await db.query<{ id: string }>(
     `update inbound_messages set attempts = attempts + 1, status = 'received'
@@ -63,7 +68,7 @@ export async function submitLetter(input: LetterInput, deps: Deps = {}): Promise
      values ($1,$2,'web',$3,$4,$5,$6::jsonb,$7,$8,1) returning id`,
     [`web_${id}`, input.to, `letter-${id}@web.invalid`, clean(input.subject), clean(input.body),
       json(Object.fromEntries(Object.entries(picked).filter(([, v]) => v != null).map(([k, v]) => [k, clean(String(v))]))), realNow().toISOString(), tokenHash(token)]);
-  void run(r.id, deps);
+  run(r.id, deps).catch((e) => logStep('inbound_failed', { inbound: r.id, error: safeError(e) }));
   return { url: `${publicBase()}/letters/${token}` };
 }
 export const tokenHash = (token: string): string => createHash('sha256').update(token).digest('hex');
