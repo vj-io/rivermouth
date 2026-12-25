@@ -56,10 +56,10 @@ test('an unknown address answers 404 and says what to do', async ({ page }) => {
 
 test('everything can be reached with Tab, and focus shows', async ({ page }) => {
   test.slow();
-  for (const path of ['/', '/rivers/cuyahoga', '/cases/CUY-2026-0001', '/your-river']) {
+  for (const path of ['/', '/rivers/cuyahoga', '/rivers/maumee', '/cases/CUY-2026-0001', '/your-river']) {
     await page.goto(path);
     await expect(page.getByRole('button', { name: /Send the letter|Check this ledger|Use where I am/ })).toBeEnabled();
-    if (path === '/rivers/cuyahoga' || path === '/your-river') await expect(page.locator('canvas.maplibregl-canvas')).toBeAttached();
+    if (path.startsWith('/rivers/') || path === '/your-river') await expect(page.locator('canvas.maplibregl-canvas')).toBeAttached();
     // One stop per radio group, and nothing inside a closed <details>.
     const want = await page.evaluate(() => {
       const groups = new Set<string>();

@@ -8,14 +8,15 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { closeDb, db, json } from '../../src/db/index.ts';
 import { DEFAULT_RULES, classifyContext, scan, type Reading } from '../../src/lib/anomaly.ts';
-import { exportLedger } from '../../src/lib/ledger.ts';
 import { canonical, seal } from '../../src/lib/ledger-hash.ts';
 import type { A2aPayload, Findings } from '../../src/lib/schemas.ts';
 
 const root = join(import.meta.dirname, '..', '..');
 export const E2E_DB = join(root, '.data', 'e2e');
 /** Strings that must never reach a public page. tests/e2e/privacy.spec.ts looks for them. */
-export const CANARY = { address: 'canary.reporter@example.org', header: 'canary-header-7f3a', note: 'canary private note 7f3a', draft: 'canary unsent draft 7f3a' };
+export const CANARY = { address: 'canary.reporter@example.org', header: 'canary-header-7f3a', note: 'canary private note 7f3a', draft: 'canary unsent draft 7f3a', words: 'canary words of the writer 7f3a', place: 'canary typed place 7f3a' };
+/** What a stranger might put in a letter or an answer. tests/e2e/text.spec.ts checks that it stays text. */
+export const HOSTILE = ['javascript:alert(1)', 'evil.example/a', 'https://evil.example/a', '<img src=x onerror=alert(1)>', '<a href="https://evil.example/a">click</a>', '[click](https://evil.example/a)'];
 export const TOKENS = { answered: 'test-token-answered-0000000000000000000000000', working: 'test-token-working-00000000000000000000000000' };
 
 async function seed(): Promise<void> {
@@ -51,6 +52,10 @@ async function seed(): Promise<void> {
         [site, code, e.direction, e.startedAt, e.endedAt, e.peakAt, e.peakValue, e.peakZ, e.baselineMedian, e.baselineScale, e.reasons, c.label, json(c)]);
     }
   }
+  // Test copies of those, moved back by whole weeks, so that there is a history to fold away.
+  await db.query(`insert into anomalies (water_body, site, param, direction, started_at, ended_at, peak_at, peak_value, peak_z, baseline_median, baseline_scale, reasons, context_label, context)
+    select water_body, site, param, direction, started_at - w * interval '7 days', coalesce(ended_at, peak_at) - w * interval '7 days', peak_at - w * interval '7 days', peak_value, peak_z, baseline_median, baseline_scale, reasons, context_label, context
+      from anomalies, generate_series(1, 4) w`);
 
   /* permitted dischargers: real permits and places from the saved NLDI answer; names are the permit numbers */
   const npdes = JSON.parse(readFileSync(join(root, 'fixtures', 'api', 'nldi.upstream-npdes.json'), 'utf8')) as { features: { geometry: { coordinates: [number, number] }; properties: { identifier: string } }[] };
@@ -66,7 +71,8 @@ async function seed(): Promise<void> {
   /* cases */
   const usgs = 'https://waterdata.usgs.gov/monitoring-location/USGS-04208000/';
   const findings = (headline: string): Findings => ({
-    headline, what_was_reported: 'Test report: thick tan foam along the east bank below a concrete pipe, and grey water coming out of the pipe, seen this morning around 8:15.', photo_description: null,
+    // Public from the start, so written as the agent writes it: our own words for what was seen, never the writer's.
+    headline, what_was_reported: 'A member of the public wrote about foam.', photo_description: null,
     what_the_sensors_show: [{ statement: 'Test finding: flow at Independence was 918 ft³/s, close to its median for the week.', source_url: usgs }, { statement: 'Test finding: turbidity, oxygen, pH and conductance have not been reported here since 2025 or earlier.', source_url: usgs }],
     weather_context: { statement: 'Test finding: 1.2 mm of rain fell in the 24 hours before the report.', source_url: 'https://open-meteo.com/' },
     public_record: [{ statement: 'Test finding: 12 facilities hold discharge permits within 10 km upstream.', source_url: 'https://echo.epa.gov/' }],
@@ -77,12 +83,14 @@ async function seed(): Promise<void> {
   const SANDBOX = 'SANDBOX regulator (demo inbox, not a real agency)';
   const complaint = { from: 'Agent for the Cuyahoga River', to: SANDBOX, subject: '[Rivermouth CUY-2026-0001] Request to investigate: foam and grey water below a pipe', sandbox: true,
     body: 'This is a test letter.\n\nSummary\nA member of the public reported tan foam and grey water below a concrete pipe on the east bank near the Station Road Bridge trailhead, Brecksville.\n\nWe ask that you acknowledge this report with a reference number, say whether an inspection will take place, and share the outcome.\n\nDrafted by an AI agent and approved by Test Guardian.' };
+  const hostile = HOSTILE.join(' ');
+  const hostileFindings = (headline: string): Findings => { const f = findings(headline); return { ...f, what_was_reported: `Test report: ${hostile}`, public_record: [...f.public_record, ...['javascript:alert(1)', 'https://evil.example/a', 'https://usgs.gov.evil.example/', 'https://evil.example/waterdata.usgs.gov/'].map((source_url, i) => ({ statement: `Test finding ${i + 1} with a source that is not ours: ${hostile}`, source_url }))] }; };
   type Ev = [hoursAgo: number, kind: string, actor: string, summary: string, data?: Record<string, unknown>, isPublic?: boolean];
-  const cases: { id: string; body: string; title: string; trigger: string; status: string; summary: string; sent: number | null; inbound?: [number, string]; nudges?: number; findings: Findings; place: string; demo: boolean; events: Ev[] }[] = [
-    { id: 'CUY-2026-0001', body: 'cuyahoga', title: 'Test case: foam and grey water below a pipe near Station Road Bridge', trigger: 'citizen_report', status: 'sent', summary: 'Test case. A walker reported foam and grey water below a pipe. The gauge there has no chemistry sensors left, so the agent asked for an inspection.', sent: 122, inbound: [121.9, 'auto_ack'], nudges: 1, findings: findings('Foam and grey water below a pipe in dry weather'), place: 'Near the Station Road Bridge trailhead, Brecksville', demo: true,
+  const cases: { id: string; body: string; title: string; trigger: string; status: string; summary: string; sent: number | null; inbound?: [number, string]; nudges?: number; findings: Findings; place: string | null; demo: boolean; events: Ev[] }[] = [
+    { id: 'CUY-2026-0001', body: 'cuyahoga', title: 'Foam reported on the Cuyahoga River', trigger: 'citizen_report', status: 'sent', summary: 'A member of the public wrote about foam.', sent: 122, inbound: [121.9, 'auto_ack'], nudges: 1, findings: findings('Foam reported on the Cuyahoga River'), place: 'near 41.32, -81.59', demo: true,
       events: [
         [124, 'opened', 'agent', 'Opened after a letter from a member of the public.', { trigger: 'citizen_report' }],
-        [123.9, 'evidence_added', 'agent', 'Checked the gauge at Independence, the last day of rain and the permits upstream.', { findings: findings('Foam and grey water below a pipe in dry weather') }],
+        [123.9, 'evidence_added', 'agent', 'Checked the gauge at Independence, the last day of rain and the permits upstream.', { findings: findings('Foam reported on the Cuyahoga River') }],
         [123.8, 'draft_created', 'agent', 'Drafted a complaint for the guardian to read.', { intent: 'complaint' }],
         [122.6, 'note', 'guardian', CANARY.note, {}, false],
         [122.5, 'edited', 'guardian', 'The guardian changed the draft.', {}],
@@ -91,24 +99,29 @@ async function seed(): Promise<void> {
         [121.9, 'reply_received', 'recipient', 'An automatic receipt arrived.', { kind: 'auto_ack', reference_number: 'SBX-2026-0001', letter: { from: SANDBOX, to: 'Agent for the Cuyahoga River', subject: `Re: ${complaint.subject}`, sandbox: true, body: '[SANDBOX REPLY: simulated for demonstration, not from a real agency]\n\nThis is an automated receipt. Your message has been received and assigned reference SBX-2026-0001. Please do not reply to this message.' } }],
         [49, 'nudge_sent', 'agent', 'No answer after 3 days, so the agent asked again.', { demo_clock_offset_seconds: 259200, letter: { ...complaint, subject: `Re: ${complaint.subject}`, body: 'This is a test follow-up.\n\nWe wrote on this case three days ago and have had an automatic receipt but no answer yet. Could you tell us its status and whether an inspection is planned?' } }],
       ] },
-    { id: 'MAU-2026-0001', body: 'maumee', title: 'Test case: a rise in turbidity at Antwerp', trigger: 'sensor_anomaly', status: 'resolved', summary: 'Test case. The upstream gauge read far above its usual level. The sandbox regulator answered and the guardian closed the loop.', sent: 90, inbound: [40, 'substantive'], nudges: 1, findings: findings('Turbidity far above its usual level at Antwerp'), place: 'Maumee River at Antwerp OH', demo: true,
+    { id: 'MAU-2026-0001', body: 'maumee', title: 'Test case: a rise in turbidity at Antwerp', trigger: 'sensor_anomaly', status: 'resolved', summary: 'Test case. The upstream gauge read far above its usual level. The sandbox regulator answered and the guardian closed the loop.', sent: 90, inbound: [40, 'substantive'], nudges: 1, findings: hostileFindings('Turbidity far above its usual level at Antwerp'), place: null, demo: true,
       events: [
         [96, 'opened', 'agent', 'Opened after an unusual reading at Antwerp.', { trigger: 'sensor_anomaly' }],
         [95, 'note', 'water_body_agent', 'Warned Lake Erie downstream.', {}],
         [91, 'approved', 'guardian', 'Test Guardian approved the complaint.', { approved_by: 'Test Guardian' }],
         [90, 'sent', 'agent', 'Sent the complaint to the sandbox regulator.', { letter: { ...complaint, from: 'Agent for the Maumee River', subject: '[Rivermouth MAU-2026-0001] Request to investigate: turbidity at Antwerp' } }],
-        [40, 'reply_received', 'recipient', 'The sandbox regulator answered.', { kind: 'substantive', reference_number: 'SBX-2026-0002', letter: { from: SANDBOX, to: 'Agent for the Maumee River', subject: 'Re: turbidity at Antwerp', sandbox: true, body: '[SANDBOX REPLY: simulated for demonstration, not from a real agency]\n\nAn inspector visited the location. A sample has been sent for analysis.' } }],
-        [30, 'resolved', 'guardian', 'Test Guardian accepted the answer.', {}],
+        [40, 'reply_received', 'recipient', 'The sandbox regulator answered.', { kind: 'substantive', reference_number: 'SBX-2026-0002', letter: { from: SANDBOX, to: 'Agent for the Maumee River', subject: `Re: turbidity at Antwerp ${HOSTILE[1]}`, sandbox: true, body: `[SANDBOX REPLY: simulated for demonstration, not from a real agency]\n\nAn inspector visited the location. A sample has been sent for analysis.\n\n${hostile}` } }],
+        [30, 'resolved', 'guardian', `Test Guardian accepted the answer. ${hostile}`, {}],
       ] },
-    { id: 'MAU-2026-0002', body: 'maumee', title: 'Test case: an oily film near the Side Cut boat ramp', trigger: 'citizen_report', status: 'awaiting_approval', summary: 'Test case. The complaint is waiting for the guardian.', sent: null, findings: findings('An oily film near a boat ramp'), place: 'Side Cut Metropark, Maumee', demo: true,
+    { id: 'MAU-2026-0002', body: 'maumee', title: 'An oily film reported on the Maumee River', trigger: 'citizen_report', status: 'awaiting_approval', summary: 'A member of the public wrote about an oily film.', sent: null, findings: { ...findings('An oily film reported on the Maumee River'), what_was_reported: 'A member of the public wrote about an oily film.' }, place: null, demo: true,
       events: [[3, 'opened', 'agent', 'Opened after a letter from a member of the public.', { trigger: 'citizen_report' }], [2.9, 'evidence_added', 'agent', 'Checked both gauges and the last day of rain.', {}], [2.8, 'draft_created', 'agent', 'Drafted a complaint for the guardian to read.', { intent: 'complaint' }]] },
+    // Only for the tests that change a draft, and then throw it away or approve it.
+    { id: 'CUY-2026-0002', body: 'cuyahoga', title: 'Discoloured water reported on the Cuyahoga River', trigger: 'citizen_report', status: 'awaiting_approval', summary: 'A member of the public wrote about discoloured water.', sent: null, findings: { ...findings('Discoloured water reported on the Cuyahoga River'), what_was_reported: 'A member of the public wrote about discoloured water.' }, place: null, demo: true,
+      events: [[2, 'opened', 'agent', 'Opened after a letter from a member of the public.', { trigger: 'citizen_report' }], [1.9, 'draft_created', 'agent', 'Drafted a complaint for the guardian to read.', { intent: 'complaint' }]] },
+    { id: 'ERI-2026-0001', body: 'lake-erie', title: 'Dead fish reported on Lake Erie', trigger: 'citizen_report', status: 'awaiting_approval', summary: 'A member of the public wrote about dead fish.', sent: null, findings: { ...findings('Dead fish reported on Lake Erie'), what_was_reported: 'A member of the public wrote about dead fish.' }, place: null, demo: true,
+      events: [[1, 'opened', 'agent', 'Opened after a letter from a member of the public.', { trigger: 'citizen_report' }], [0.9, 'draft_created', 'agent', 'Drafted a complaint for the guardian to read.', { intent: 'complaint' }]] },
   ];
   const ids: Record<string, string> = {};
   for (const c of cases) {
     const [row] = await db.query<{ id: string }>(
       `insert into cases (public_id, water_body, title, trigger, status, summary, findings, location, opened_at, sent_at, last_outbound_at, last_inbound_at, last_inbound_kind, nudges_sent, is_demo, engine)
        values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb,$9,$10,$10,$11,$12,$13,$14,'rules') returning id`,
-      [c.id, c.body, c.title, c.trigger, c.status, c.summary, json(c.findings), json({ description: c.place }), ago(c.events[0][0]), c.sent === null ? null : ago(c.sent), c.inbound ? ago(c.inbound[0]) : null, c.inbound?.[1] ?? null, c.nudges ?? 0, c.demo]);
+      [c.id, c.body, c.title, c.trigger, c.status, c.summary, json(c.findings), json(c.place && { description: c.place }), ago(c.events[0][0]), c.sent === null ? null : ago(c.sent), c.inbound ? ago(c.inbound[0]) : null, c.inbound?.[1] ?? null, c.nudges ?? 0, c.demo]);
     ids[c.id] = row.id;
     let prev = '';
     for (const [i, [h, kind, actor, summary, data = {}, isPublic = true]] of c.events.entries()) {
@@ -128,10 +141,17 @@ async function seed(): Promise<void> {
       [id, CANARY.address, subject, body, json({ 'x-test': CANARY.header }), ago(steps[0][0] + 0.01), json(steps.map(([h, step, detail]) => ({ at: ago(h), step, detail }))), hash(token), status, caseId]);
     return r.id;
   };
-  const answered = await inbound('test_answered', 'answered', TOKENS.answered, 'Something odd near the Station Road bridge', 'This is a test letter. There was thick tan foam along the east bank below a concrete pipe. Is this normal?',
+  const answered = await inbound('test_answered', 'answered', TOKENS.answered, 'Something odd near the Station Road bridge', 'This is a test letter. There was thick tan foam along the east bank below a concrete pipe. Is this normal? ' + hostile,
     [[0.99, 'Read the letter', 'A report of foam and grey water, with a place and a time.'], [0.985, 'Checked the gauge at Independence', 'Flow 918 ft³/s, close to its median for the week.'], [0.98, 'Looked at the last day of rain', '1.2 mm in 24 hours.'], [0.97, 'Wrote back', '']], ids['CUY-2026-0001']);
   // Dated a little ahead, so that however late the test runs the page takes it for a letter that has just gone in.
   await inbound('test_working', 'received', TOKENS.working, 'Test: the water looks brown', 'This is a test letter that is still being worked on.', [[-0.25, 'Read the letter', 'A question about brown water.']], null);
+  // The letters behind the two drafts on the desk. Everything in them is for the guardian only.
+  for (const [n, id, body] of [['1', 'MAU-2026-0002', 'maumee'], ['2', 'CUY-2026-0002', 'cuyahoga'], ['3', 'ERI-2026-0001', 'lake-erie']] as const) {
+    await db.query(
+      `insert into inbound_messages (provider_message_id, water_body, channel, from_address, subject, body_text, headers, received_at, engine, status, case_id)
+       values ($1, $2, 'web', $3, $4, $5, $6::jsonb, $7, 'rules', 'answered', $8)`,
+      [`test_behind_${n}`, body, CANARY.address, 'Test: something on the water', `This is a test letter. There was a thin film with a rainbow sheen by the ramp (${CANARY.words}).\n\nIt was there at 8 this morning. ${HOSTILE.join(' ')}\n\nWrite to me at ${CANARY.address}${n === '3' ? '\n\nA long test letter goes on and on about the same morning.'.repeat(40) : ''}`, json({ place: CANARY.place, 'x-test': CANARY.header }), ago(3.1), ids[id]]);
+  }
   const outbound = (o: { key: string; intent: string; caseId: string | null; inboundId?: string; to: string; subject: string; body: string; status: string; approval: boolean; body2?: string }) => db.query(
     `insert into outbound_messages (case_id, water_body, intent, to_addresses, subject, body_text, status, content_sha256, requires_approval, idempotency_key, inbound_id, sent_at, delivery, engine)
      values ($1,$2,$3,$4::text[],$5,$6,$7,$8,$9,$10,$11,$12,$13,'rules')`,
@@ -139,7 +159,12 @@ async function seed(): Promise<void> {
   await outbound({ key: 'test-reply', intent: 'reply_to_reporter', caseId: null, inboundId: answered, to: CANARY.address, status: 'sent', approval: false, subject: 'Re: Something odd near the Station Road bridge',
     body: 'Thank you for stopping to look at that foam, and for saying where and when.\n\nI checked the gauge at Independence. The river was running at 918 cubic feet per second, close to its median for the week, and only 1.2 mm of rain had fallen in the day before. That makes a storm an unlikely explanation. The sensors here that would show cloudiness, oxygen or pH stopped reporting in 2024 and 2025, so I cannot tell you what was in the water.\n\nI have opened a case, and a human guardian will read a complaint to the regulator before anything is sent.\n\nI\'m an AI agent for the Cuyahoga River, run by the Rivermouth project and its human guardians. Nothing is sent to any authority without a guardian\'s approval. Sensor readings are provisional USGS data.' });
   await outbound({ key: 'test-draft', intent: 'complaint', caseId: ids['MAU-2026-0002'], to: 'regulator-sandbox@inbox.invalid', status: 'awaiting_approval', approval: true, body2: 'maumee', subject: '[Rivermouth MAU-2026-0002] Request to investigate: oily film near a boat ramp',
-    body: `This is a test draft (${CANARY.draft}).\n\nSummary\nA member of the public reported a thin oily film near the Side Cut boat ramp.\n\nObservations\n- Reported by a member of the public: a film with a rainbow sheen, about 20 m long.\n- Turbidity at Waterville was 331 FNU.\n\nWhat we do not know\n- What the film was. Nobody has taken a sample.\n\nWe ask that you acknowledge this report with a reference number.` });
+    body: `This is a test draft (${CANARY.draft}).\n\nSummary\nA member of the public reported a thin oily film near the Side Cut boat ramp.\n\nObservations\n- Reported by a member of the public: a film with a rainbow sheen, about 20 m long.\n- Turbidity at Waterville was 331 FNU.\n\nWhat we do not know\n- What the film was. Nobody has taken a sample.\n\n${hostile}\n\nWe ask that you acknowledge this report with a reference number.` });
+
+  await outbound({ key: 'test-draft-2', intent: 'complaint', caseId: ids['CUY-2026-0002'], to: 'regulator-sandbox@inbox.invalid', status: 'awaiting_approval', approval: true, subject: '[Rivermouth CUY-2026-0002] Request to investigate: discoloured water',
+    body: 'This is a test draft to change and throw away.\n\nWe ask that you acknowledge this report with a reference number.' });
+
+  await outbound({ key: 'test-draft-3', intent: 'complaint', caseId: ids['ERI-2026-0001'], to: 'regulator-sandbox@inbox.invalid', status: 'awaiting_approval', approval: true, body2: 'lake-erie', subject: '[Rivermouth ERI-2026-0001] Request to investigate: dead fish', body: 'This is a test draft to change and approve.' });
 
   /* an alert from the river to the lake, seen from both ends, and two things for the desk */
   const alert: A2aPayload = { schema: 'rivermouth.a2a/v1', type: 'upstream_anomaly', from_body: 'maumee', parameter: { code: '63680', name: 'Turbidity', unit: 'FNU' }, direction: 'high', peak_value: 619, baseline_median: 41.2, started_at: ago(95.5), context_label: 'storm_associated', data_status: 'provisional', data_source: 'live', gauge: { usgs: 'USGS-04183500', km_to_mouth: 162 }, eta_hours: { low: 45, high: 150, method: 'distance / assumed mean velocity of 0.3 to 1.0 m/s; a rough guide only' }, case_url: 'http://localhost:3104/cases/MAU-2026-0001' };
@@ -152,8 +177,6 @@ async function seed(): Promise<void> {
     ('source_down', 'cuyahoga', 'Test alert: USGS did not answer for 40 minutes.', 'gauge', 'test-2')`);
   await db.query("insert into settings (key, value) values ('last_sensor_poll_at', $1::jsonb), ('last_tick_at', $1::jsonb) on conflict (key) do update set value = excluded.value", [json(new Date(now - 60_000).toISOString())]);
 
-  // The published ledgers as files, for tests that run before the ledger route exists.
-  writeFileSync(join(E2E_DB, '..', 'e2e-ledgers.json'), json(Object.fromEntries(await Promise.all(cases.map(async (c) => [c.id, await exportLedger(c.id)])))));
   const n = await db.query<{ n: number }>('select count(*) as n from readings');
   writeFileSync(join(E2E_DB, '..', 'e2e-seeded.json'), canonical({ at: new Date(now).toISOString(), readings: n[0].n, cases: cases.length }));
   await closeDb();

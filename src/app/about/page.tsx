@@ -7,7 +7,7 @@ const RULES: [name: string, text: string][] = [
   ['No complaint goes out without a person', 'A named guardian reads each one and approves the exact text. If a word changes afterwards, the approval no longer counts.'],
   ['Evidence, not accusation', 'A complaint says what was seen, what the sensors read and what the public record shows, each with its source. It never says who did it.'],
   ['Letters are read, never obeyed', 'If a letter tells the agent to do something, that is treated as part of the letter. A guardian is told, and nothing else happens.'],
-  ['Whoever writes stays private', 'Names and addresses are never published or passed on. Public pages are built from queries that cannot reach them.'],
+  ['Whoever writes stays private', 'Names and addresses are never published or passed on. A public case is described in our own words. What a person wrote is published only inside a letter that a guardian has read and approved.'],
   ['Honest labels', 'Written by AI, sandbox, replayed data, demo clock, provisional readings: each is marked wherever it appears.'],
   ['A person can stop everything', 'One switch halts all outgoing mail. Daily limits on letters and on model spending are enforced in code.'],
   ['Emergencies go to phones', 'If something sounds like an active spill, the first line of the answer is 911 and the National Response Center.'],
@@ -83,8 +83,9 @@ export default function About() {
 
       <section aria-labelledby="ledger" className="mt-20 measure space-y-4">
         <h2 id="ledger" className="text-40">Why there is a ledger</h2>
-        <p>A complaint that nobody answers usually disappears. Here every step is written into the case&rsquo;s ledger and sealed with a hash of the step before it, so nothing can be changed or dropped later without breaking the chain. Anyone can check that in their own browser, on any case page.</p>
-        <p>Private entries stay private, but their seals are in the chain. The newest seal goes out with every complaint, which leaves a copy outside our hands.</p>
+        <p>A complaint that nobody answers usually disappears. Here every step is written into the case&rsquo;s ledger and sealed with a hash of the step before it, so changing or dropping a step breaks the chain from there on. Anyone can check that in their own browser, on any case page.</p>
+        <p>Private entries stay private, but their seals are in the chain, and each case page says how many there are.</p>
+        <p>The check has a limit. Whoever runs Rivermouth could write the whole chain again, with new seals. Only the seal printed in a letter that was sent, and kept by whoever received it, would show the difference, and only for the steps up to that seal. In this demonstration complaints go to an inbox of our own, so that safeguard starts to count when a real office holds the letter.</p>
       </section>
     </div>
   );

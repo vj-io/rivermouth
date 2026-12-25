@@ -43,7 +43,8 @@ export default async function CasePage({ params }: Props) {
         <div className="measure space-y-3">
           <p className="text-21 font-semibold leading-snug">{c.title}</p>
           {c.summary && <p>{c.summary}</p>}
-          {c.demo && <p><Sandbox /> <span className="text-15">Complaints on this case went to a demo inbox that we own.</span></p>}
+          {c.trigger === 'citizen_report' && <p>The words of the person who wrote stay private. {c.sentAt ? <>The <a href="#ledger">approved letter further down</a> holds what the guardian chose to publish.</> : 'If a guardian approves a letter about this, that letter is published further down.'}</p>}
+          {c.demo && <p><Sandbox /> <span className="text-15">Complaints on this case go to a demo inbox that we own.</span></p>}
         </div>
         <dl className="grid h-fit grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-15">
           <dt>Status</dt><dd className="font-semibold">{CASE_STATUS[c.status]}{c.stale && <> <State state="unexplained" word="unanswered for 30 days" /></>}</dd>
@@ -63,7 +64,6 @@ export default async function CasePage({ params }: Props) {
       {c.findings && (
         <section aria-labelledby="findings" className="mt-20">
           <h2 id="findings" className="text-40">What the agent found</h2>
-          <p className="mt-2 text-21">{c.findings.headline}</p>
           <Findings f={c.findings} />
         </section>
       )}

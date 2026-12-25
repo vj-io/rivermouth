@@ -10,9 +10,9 @@ export function News({ items }: { items: NewsLine[] }) {
   return (
     <ol className="mt-6">
       {items.map((n) => (
-        <li key={`${n.caseId}${n.at}${n.kind}`} className={`grid gap-x-6 gap-y-1 border-b-2 border-white px-4 py-3 md:grid-cols-[10rem_1fr_9rem] ${onLand(n.actor) ? 'bg-land' : 'bg-shoal'}`}>
+        <li key={`${n.caseId}${n.at}${n.kind}`} className={`grid grid-cols-1 gap-x-6 gap-y-1 border-b-2 border-white px-4 py-3 md:grid-cols-[10rem_1fr_9rem] ${onLand(n.actor) ? 'bg-land' : 'bg-shoal'}`}>
           <span className="text-15"><Time t={n.at} /> {n.demoClock && <DemoClock />}</span>
-          <span>{n.summary}</span>
+          <span className="wrap-anywhere">{n.summary}</span>
           <Link href={`/cases/${n.caseId}`} className="narrow md:text-right">{n.caseId}</Link>
         </li>
       ))}
