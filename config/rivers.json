@@ -1,25 +1,91 @@
 {
   "_readme": [
-    "The registry is the ONLY source of regulator, escalation and downstream-agent addresses.",
-    "The language model never supplies a recipient (see src/lib/mail-safety.ts).",
-    "'inbox' values are filled in by scripts/provision-inboxes.ts from what Agentboxd actually returns; the addresses below are illustrative.",
-    "Escalation contacts are placeholders on purpose. A guardian must look up, verify and enter the real contact before LIVE_REGULATOR_SENDS is ever turned on.",
-    "While sandboxRegulator is set, every complaint, nudge and escalation goes to that inbox instead."
+    "The registry is the ONLY source of regulator, escalation and downstream-agent addresses. The language model never supplies a recipient (see src/lib/mail-safety.ts).",
+    "Real inbox addresses are written to the database by scripts/provision-inboxes.ts from what the mail provider returns; the .invalid addresses here are placeholders that can never receive mail.",
+    "Escalation contacts are placeholders on purpose. A guardian must look up and verify the real contact before any version of this project writes to one.",
+    "While sandboxRegulator is set, every complaint, nudge and escalation goes to that inbox instead. This build refuses to start without it.",
+    "Sensor facts (which parameters are live, which went dark and when) were read from the USGS Water Data API on 2026-12-25; see docs/DECISIONS.md."
   ],
-
   "sandboxRegulator": {
+    "slug": "sandbox-regulator",
     "name": "SANDBOX regulator (demo inbox, not a real agency)",
-    "email": "regulator-sandbox@homingbox.net"
+    "inboxUsername": "regulator-sandbox",
+    "email": "regulator-sandbox@inbox.invalid"
   },
-
   "rivers": [
+    {
+      "slug": "maumee",
+      "name": "Maumee River",
+      "kind": "river",
+      "caseprefix": "MAU",
+      "inboxUsername": "maumee",
+      "inbox": "maumee@inbox.invalid",
+      "site": {
+        "usgs": "USGS-04193500",
+        "name": "Maumee River at Waterville OH",
+        "lat": 41.50005,
+        "lon": -83.71271,
+        "huc8": "04100009",
+        "drainageSqMi": 6330,
+        "kmToMouth": 33,
+        "source": "https://waterdata.usgs.gov/monitoring-location/USGS-04193500/"
+      },
+      "parameters": [
+        "00060",
+        "00065",
+        "00010",
+        "00095",
+        "00300",
+        "00400",
+        "63680"
+      ],
+      "upstreamSearchKm": 60,
+      "blurb": "The largest river feeding Lake Erie's western basin, and the main driver of its summer algal blooms. In August 2014 a bloom left about 400,000 people around Toledo without safe tap water for days.",
+      "escalation": [
+        [
+          {
+            "name": "REPLACE: state water-quality regulator, district office",
+            "email": "verify-and-replace-level0@example.invalid"
+          }
+        ],
+        [
+          {
+            "name": "REPLACE: state regulator, central office",
+            "email": "verify-and-replace-level1@example.invalid"
+          }
+        ]
+      ],
+      "downstream": [
+        "lake-erie"
+      ],
+      "sentinels": [
+        {
+          "usgs": "USGS-04183500",
+          "name": "Maumee River at Antwerp OH",
+          "lat": 41.19894,
+          "lon": -84.7444,
+          "huc8": "04100005",
+          "drainageSqMi": 2129,
+          "kmUpstream": 129,
+          "source": "https://waterdata.usgs.gov/monitoring-location/USGS-04183500/",
+          "parameters": [
+            "00060",
+            "00095",
+            "00300",
+            "00400",
+            "63680"
+          ]
+        }
+      ],
+      "darkSensors": []
+    },
     {
       "slug": "cuyahoga",
       "name": "Cuyahoga River",
       "kind": "river",
       "caseprefix": "CUY",
       "inboxUsername": "cuyahoga",
-      "inbox": "cuyahoga@homingbox.net",
+      "inbox": "cuyahoga@inbox.invalid",
       "site": {
         "usgs": "USGS-04208000",
         "name": "Cuyahoga River at Independence OH",
@@ -28,45 +94,61 @@
         "huc8": "04110002",
         "drainageSqMi": 707,
         "kmToMouth": 21,
-        "_kmToMouthNote": "USGS describes the gauge as about 13 miles above the river's mouth at Lake Erie.",
         "source": "https://waterdata.usgs.gov/monitoring-location/USGS-04208000/"
       },
-      "parameters": ["00060", "00065", "00010", "00095", "00300", "00400", "63680"],
-      "upstreamSearchKm": 60,
-      "blurb": "Caught fire in 1969 and helped spark the Clean Water Act. Flows through Akron and Cleveland into Lake Erie.",
-      "escalation": [
-        [{ "name": "REPLACE: state water-quality regulator, district office", "email": "verify-and-replace-level0@example.invalid" }],
-        [{ "name": "REPLACE: state regulator, central office", "email": "verify-and-replace-level1@example.invalid" }],
-        [{ "name": "REPLACE: federal regional office", "email": "verify-and-replace-level2@example.invalid" }]
+      "parameters": [
+        "00060",
+        "00065",
+        "00010"
       ],
-      "downstream": ["lake-erie@homingbox.net"]
-    },
-    {
-      "slug": "maumee",
-      "name": "Maumee River",
-      "kind": "river",
-      "caseprefix": "MAU",
-      "inboxUsername": "maumee",
-      "inbox": "maumee@homingbox.net",
-      "site": {
-        "usgs": "USGS-04193490",
-        "name": "Maumee River near Waterville OH",
-        "lat": null,
-        "lon": null,
-        "huc8": null,
-        "drainageSqMi": null,
-        "kmToMouth": null,
-        "source": "https://www.usgs.gov/centers/ohio-kentucky-indiana-water-science-center/science/maumee-river-near-waterville-oh",
-        "_note": "lat/lon/huc are filled by scripts/probe-apis.mjs from the USGS monitoring-locations endpoint."
-      },
-      "parameters": ["00060", "00065", "00010", "00095", "00300", "00400", "63680"],
       "upstreamSearchKm": 60,
-      "blurb": "The largest river feeding Lake Erie's western basin, and the main driver of its summer algal blooms.",
+      "blurb": "Caught fire in 1969 and helped spark the Clean Water Act. Its gauge still reports flow, stage and temperature, but the newest water-chemistry readings USGS returns for it are from 2024 and 2025. Until those sensors return, people are its sensors.",
       "escalation": [
-        [{ "name": "REPLACE: state water-quality regulator, district office", "email": "verify-and-replace-level0@example.invalid" }],
-        [{ "name": "REPLACE: state regulator, central office", "email": "verify-and-replace-level1@example.invalid" }]
+        [
+          {
+            "name": "REPLACE: state water-quality regulator, district office",
+            "email": "verify-and-replace-level0@example.invalid"
+          }
+        ],
+        [
+          {
+            "name": "REPLACE: state regulator, central office",
+            "email": "verify-and-replace-level1@example.invalid"
+          }
+        ],
+        [
+          {
+            "name": "REPLACE: federal regional office",
+            "email": "verify-and-replace-level2@example.invalid"
+          }
+        ]
       ],
-      "downstream": ["lake-erie@homingbox.net"]
+      "downstream": [
+        "lake-erie"
+      ],
+      "sentinels": [],
+      "darkSensors": [
+        {
+          "code": "63680",
+          "name": "Turbidity",
+          "lastReading": "2025-09-05"
+        },
+        {
+          "code": "00300",
+          "name": "Dissolved oxygen",
+          "lastReading": "2024-10"
+        },
+        {
+          "code": "00400",
+          "name": "pH",
+          "lastReading": "2024-10"
+        },
+        {
+          "code": "00095",
+          "name": "Specific conductance",
+          "lastReading": "2024-10"
+        }
+      ]
     },
     {
       "slug": "lake-erie",
@@ -74,23 +156,28 @@
       "kind": "lake",
       "caseprefix": "ERI",
       "inboxUsername": "lake-erie",
-      "inbox": "lake-erie@homingbox.net",
+      "inbox": "lake-erie@inbox.invalid",
       "site": null,
       "parameters": [],
       "blurb": "Toledo voters gave it a Bill of Rights in 2019; a federal court struck it down in 2020. It receives what its rivers carry.",
-      "escalation": [[]],
-      "downstream": []
+      "escalation": [
+        []
+      ],
+      "downstream": [],
+      "sentinels": [],
+      "darkSensors": []
     }
   ],
-
   "followupPolicy": {
-    "nudgeDays": [3, 7],
+    "nudgeDays": [
+      3,
+      7
+    ],
     "escalateDays": 14,
     "staleFlagDays": 30,
     "ackGraceDays": 7,
     "maxEscalationLevel": 2
   },
-
   "emergency": {
     "text": "If you are looking at an active spill, a fish kill in progress, or anything that threatens people right now, do not wait for email: call 911, or the U.S. National Response Center at 1-800-424-8802 (24 hours).",
     "source": "https://www.epa.gov/emergency-response/national-response-center"

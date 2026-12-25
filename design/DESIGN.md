@@ -1,73 +1,78 @@
-# Rivermouth — DESIGN.md
+# Rivermouth design
 
-The design brief for OpenDesign (and for anyone styling a page by hand). Drop this file into the OpenDesign workspace as the project's design system, then generate screens from the prompts in section 7.
+This replaces the starter brief's cream paper, serif headlines and terracotta. That look is what most generated pages reach for, and it says nothing about water. The rules about honesty, letters and status words are kept.
 
-## 1. The idea in one line
+## The idea
 
-A field notebook that turned into a control room. It should feel like something a river-keeper would trust: measured, legible, a little weathered, never like a generic AI dashboard.
+A **nautical chart that is alive**. Charts already have a language for exactly this product: white for deep water, blue for shoals, buff for land, magenta for what a mariner must notice, slanted lettering for anything that is water. We use that language as it is meant, and add the one thing a paper chart cannot do: the river on it is drawn from this hour's readings.
 
-## 2. What to avoid
+One element is memorable: **the river line**. It is the real course of the river, from the USGS network, drawn once and never lifted. It fills the hero. On a case page the same line runs down the middle and becomes the ledger. Everything else stays quiet.
 
-- Purple or blue-violet gradients, glowing orbs, sparkles, robot or brain icons.
-- Glassmorphism, neon on black, stock "AI assistant" chat bubbles.
-- Cute river mascots. The river is not a cartoon.
-- Red everywhere. Alarm colour is rare here, which is why it means something.
+The demo film uses the same idea through the Opuscar `one-line` style: one unbroken line is the river, then the gauge trace, then the letter, then the signature.
 
-## 3. Colour
+## Two banks
 
-| Token | Hex | Use |
+Structure carries meaning everywhere:
+
+- **Water side** (shoal blue): what the river, its sensors or its agent says.
+- **Land side** (buff): what people say and do. Reporters, the guardian, the regulator.
+
+On the ledger, agent and sensor entries sit on the water bank, human entries on the land bank, and the river runs between them. On the home page the river is on one side and the letter you write is on the other. Under 720 px the line moves to the left edge and entries keep their bank colour.
+
+## Colour
+
+| Token | Hex | Job |
 |---|---|---|
-| `ink` | `#0B1F2A` | Text, dark surfaces (deep river at night) |
-| `paper` | `#F6F3EA` | Page background (unbleached field-notebook paper) |
-| `paper-2` | `#ECE7D8` | Cards, table stripes |
-| `rule` | `#CFC8B4` | Hairlines, borders |
-| `water` | `#1C7C8C` | Primary accent, links, healthy readings |
-| `water-deep` | `#0F4C5C` | Headers, map water, primary buttons |
-| `sediment` | `#C7862B` | Watch state, storm-explained, provisional labels |
-| `signal` | `#C2402A` | Unexplained anomaly, overdue, kill switch. Use sparingly |
-| `moss` | `#55793F` | Resolved, answered, all-clear |
-| `slate` | `#5E6B73` | Secondary text |
+| `ink` | `#10262B` | Text |
+| `ink-soft` | `#4A5F64` | Secondary text (6.6:1 on deep) |
+| `deep` | `#FFFFFF` | Page. Deep water is white on a chart |
+| `shoal` | `#D9ECEE` | Water-side fields |
+| `shoal-2` | `#A9D2D7` | Water line casing, chart fills, borders on shoal |
+| `river` | `#0B5563` | The river line, links, primary buttons (8.3:1 on deep) |
+| `land` | `#F3E2B3` | Land-side fields: letters from people, the guardian desk |
+| `land-2` | `#D9BE7C` | Borders on land |
+| `magenta` | `#A3195B` | What a person must notice: unexplained readings, overdue answers, the pause switch, approval. Rare |
+| `silt` | `#8A5A12` | Weather-linked, provisional, replay, demo clock (5.9:1 on deep) |
+| `kelp` | `#2C6E49` | Answered, normal, verified |
 
-Contrast: `ink` on `paper` and `paper` on `water-deep` both exceed WCAG AA for body text. Never put `sediment` text on `paper` below 18 px; use it for fills and borders with `ink` text.
+No gradients except the river line itself, which takes its tint from the latest turbidity. No shadows. Fields are flat colour with square corners; only things you press or type in are rounded (6 px).
 
-Status is never colour alone: pair every state with a word and a shape (● normal, ▲ watch, ◆ unexplained, ✓ answered, ⏳ waiting N days).
+## Type
 
-## 4. Type
+- **Newsreader Italic** for water. Charts letter water in italic and land upright, so the river's name, its readings on the line and every sentence the agent writes as the river's voice are italic. Nothing else is.
+- **Archivo** (variable width) for everything on land: headings, interface, tables, people's letters. Headings at width 110, weight 600; dense labels at width 88. `tabular-nums` for numbers. No monospace face, including for ids and times.
+- Sizes: 13, 15, 17 (body), 21, 28, 40, 64, 104. Body line height 1.55, at most 68 characters.
 
-- **Display:** Fraunces (variable serif), weight 500–600, optical size on. Page titles, the river's name, pull-quotes from letters.
-- **Text and UI:** IBM Plex Sans 400/500.
-- **Data:** IBM Plex Mono for readings, timestamps, case ids, station ids. Tabular numerals on.
-- Scale (px): 12, 14, 16, 20, 28, 40, 64. Body 16/26. Max line length 68 characters.
+Sentence case everywhere. No all-caps labels, no small label above every heading, no middle dots between facts, no arrows after link text.
 
-All three are open-licensed and on Google Fonts; self-host via `next/font`.
+## Soundings
 
-## 5. Layout and components
+Small italic numerals placed along the river line, as depths are on a chart. Each one is a real reading from the past week at that hour, and hovering or focusing it gives the parameter, value, unit and time. If the source is down there are no soundings and the page says so. They are the hero's texture and they are data.
 
-- 12-column grid, 1200 px max, 24 px gutters; single column under 720 px. Generous top margins: this is a document as much as an app.
-- **Hairline rules** instead of shadows. Corners 4 px. One elevation level only (modals).
-- **Vital card:** parameter name (sans), big value (mono 28), unit, a 7-day sparkline with the baseline band shaded in `paper-2`, state chip, "provisional" in small caps, "source" link.
-- **Ledger entry:** timestamp (mono) in a left gutter, actor glyph, one-sentence summary, expandable detail. The ledger is the product's spine; it should read like a ship's log.
-- **Letter:** emails are shown as letters on `paper` with a thin `rule` border and a typed header (From, To, Subject), never as chat bubbles. Outbound drafts carry a diagonal `DRAFT · awaiting guardian` stamp in `sediment`; sandbox mail carries a `SANDBOX` stamp.
-- **Banners (full width, always visible when active):** `REPLAY of archived USGS data from <date>` (sediment), `DEMO CLOCK +N days` (sediment), `OUTBOUND MAIL PAUSED` (signal).
-- **Map:** muted basemap, river line in `water-deep` at 3 px, gauge as a ringed dot, permitted dischargers as small squares (outline only; filled `sediment` when the public record shows recent non-compliance). Legend always on. No heatmaps.
-- **Buttons:** primary `water-deep` on `paper`; destructive outline `signal`. The approve button says what it does: "Approve and send to SANDBOX regulator".
+## States
 
-## 6. Voice (microcopy)
+Always a word, a shape and a colour: ● normal (kelp), ▲ watch, weather-linked (silt), ◆ unexplained (magenta), ◌ sensor suspect (ink-soft), ○ gone dark (ink-soft), – unavailable (ink-soft).
 
-- The agent speaks **for** the river, in first person as the river's agent: "I checked the gauge at Independence." Never "I am the river."
-- Specific over grand: "Turbidity 143 FNU at 14:30 UTC, about ten times this week's median" beats "pollution detected".
+## Honest labels
+
+Full-width bands under the header whenever they apply, never dismissible: **Replay of archived USGS data from <dates>** (silt), **Demo clock: <n> days ahead** (silt), **Outgoing mail is paused** (magenta), **Running without a model key: replies are written by fixed rules** (ink-soft), **Local mailbox: no email leaves this machine** (ink-soft). Sandbox mail carries a "Sandbox, not a real agency" stamp. USGS readings say "provisional". Anything the agent wrote says so.
+
+## Letters
+
+Mail is shown as letters: a plain sheet with From, To and Subject, upright type on land for people, italic on shoal for the river. Never chat bubbles. A draft carries a diagonal "Draft, not sent" stamp.
+
+## Motion
+
+One moment on load: the river line draws itself from source to mouth in about 1.6 s, then its flow keeps moving at a speed set by the live discharge. Otherwise motion only answers an action. With reduced motion the line is simply there.
+
+## Voice
+
+- The agent speaks for the river, as its agent: "I checked the gauge at Waterville." Never "I am the river."
+- Specific: "Turbidity 143 FNU at 14:30 UTC, about ten times this week's median."
 - Honest about limits: "The nearest sensor is 9 km downstream of where you were, so it may not see this."
-- Buttons are verbs with objects. Empty states explain what will appear and why it is empty.
-- The email CTA is the hero of the home page: **"Write to the Cuyahoga"** with the address in mono underneath, and a one-line promise: "It will check its sensors and write back, usually within a few minutes."
+- Buttons say what happens: "Approve and send to the sandbox".
+- Empty states say what will appear and what to do.
 
-## 7. Prompts for OpenDesign
+## Water colour
 
-Paste one at a time after loading this file as the design system.
-
-1. **Home.** "Design the landing page for Rivermouth. Hero: the line 'Every river has a mouth. Now it has a voice.' in Fraunces, one sentence of explanation, and a 'Write to the Cuyahoga' call to action showing an email address in mono. Below: three water-body cards (Cuyahoga River, Maumee River, Lake Erie) each with one live reading and a state chip; a 'How it works' strip in five steps (Sense, Corroborate, Advocate, Persist, Remember); a ledger preview of the three most recent case events; a plain footer listing data sources."
-2. **River page.** "Design the page for one river. Left: a map with the river line, the gauge and upstream permitted dischargers. Right: four vital cards (dissolved oxygen, pH, turbidity, specific conductance) plus discharge. Below: recent anomalies as a table with a context label column (storm-explained, possible road salt, unexplained), then open cases, then a 'Write to this river' panel."
-3. **Case ledger.** "Design a public case page titled with a case id like CUY-2026-0001. Header: status chip, days waiting, the river's name. Body: a ship's-log timeline of events, each expandable to show the evidence (sparkline, source links) or the letter sent or received. Side column: 'What we know', 'What we do not know', 'Sources'. Include a SANDBOX stamp variant."
-4. **Guardian desk.** "Design an approvals page for a human guardian. A queue of drafted letters, each shown as a letter with its recipients listed above it and a note 'recipients come from the registry, not from the model'. Actions: edit, approve and send, discard. A right rail with a kill switch, today's send and spend meters, and demo controls (replay an archived event, advance the demo clock)."
-5. **Network.** "Design a page showing three nodes (Cuyahoga River, Maumee River, Lake Erie) with directed edges into the lake, and beneath it a feed of agent-to-agent alerts, each with a 'verified sender' mark and a rough arrival window."
-
-Export each as HTML, commit the exports under `design/opendesign/`, and port the markup into the Next.js pages. Keep the exports in the repo: they are part of the evidence for the Best Use of OpenDesign entry.
+The letter form offers the Forel-Ule scale, the 21-step water colour scale used by oceanographers since the 1890s, so a passer-by can say what colour the water is in a way that can be compared later. Screen colours are approximate and the form says so.

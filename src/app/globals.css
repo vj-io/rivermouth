@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ink: #10262b;
+  --color-ink-soft: #4a5f64;
+  --color-deep: #ffffff;
+  --color-shoal: #d9ecee;
+  --color-shoal-2: #a9d2d7;
+  --color-river: #0b5563;
+  --color-land: #f3e2b3;
+  --color-land-2: #d9be7c;
+  --color-magenta: #a3195b;
+  --color-silt: #8a5a12;
+  --color-kelp: #2c6e49;
+
+  --font-water: var(--font-newsreader), 'Iowan Old Style', Georgia, serif;
+  --font-land: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
+
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-17: 1.0625rem;
+  --text-21: 1.3125rem;
+  --text-28: 1.75rem;
+  --text-40: 2.5rem;
+  --text-64: 4rem;
+  --text-104: 6.5rem;
+
+  --radius-press: 6px;
+}
+
+@layer base {
+  html { background: var(--color-deep); color: var(--color-ink); font-family: var(--font-land); font-size: 100%; }
+  body { font-size: var(--text-17); line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-weight: 600; font-stretch: 110%; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
+  a { color: var(--color-river); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 3px solid var(--color-magenta); outline-offset: 2px; border-radius: 2px; }
+  ::selection { background: var(--color-shoal-2); }
+}
+
+/* Water is lettered in italic, as on a chart. */
+@utility water { font-family: var(--font-water); font-style: italic; font-optical-sizing: auto; }
+@utility narrow { font-stretch: 88%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

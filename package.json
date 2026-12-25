@@ -1,0 +1,43 @@
+{
+  "name": "rivermouth",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts' 'tests/unit/**/*.test.ts'",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm test",
+    "river-lines": "node scripts/build-river-lines.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@electric-sql/pglite": "0.6.4",
+    "agentboxd": "0.4.0",
+    "maplibre-gl": "6.23.1",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2"
+  }
+}

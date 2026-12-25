@@ -19,16 +19,15 @@ Rivermouth gives a river its own email inbox and an AI agent. The agent reads th
 
 If a task seems to require breaking one of these, stop and say so.
 
-## Stack (do not substitute without a reason you write down in `docs/DECISIONS.md`)
+## Stack (changes from the plan are recorded in `docs/DECISIONS.md`)
 
-- **App:** Next.js (current stable, App Router) + TypeScript, one service. Tailwind for styling.
-- **DB:** PostgreSQL via Drizzle ORM. Schema of record: `db/schema.sql` (mirror in `src/db/schema.ts`).
-- **Mail:** Agentboxd, npm package `agentboxd` (Node 20+, zero deps). Webhook in production, `messages.wait` long-poll locally.
-- **Model:** Anthropic API via `@anthropic-ai/sdk`. `MODEL_REASONING` for investigate/compose, `MODEL_FAST` for triage/classification. All calls go through `src/lib/llm.ts` (one file, so the provider can be swapped).
-- **Data:** USGS Water Data OGC API, USGS NLDI, EPA ECHO, Open-Meteo. Adapters in `src/adapters/`, each written against a saved fixture.
-- **Map/charts:** MapLibre GL JS with a free, key-less basemap; Recharts for sparklines.
-- **Validation:** Zod for every model output and every external API response we depend on.
-- **Hosting:** Deployxa (MCP server at `https://mcp.deployxa.com/mcp`), deployed from GitHub.
+- **App:** Next.js 16 (App Router) + TypeScript 7 + Tailwind 4, one service. Node 22.18 or newer runs the `.ts` files directly, so server modules import each other by relative path **with the `.ts` extension**; only files under `src/app` and `src/components` may use the `@/` alias.
+- **DB:** PostgreSQL through `src/db/index.ts` (`db.query`, `tx`, `json`). No ORM. `db/schema.sql` is the schema, applied at boot. Without `DATABASE_URL` the same SQL runs on embedded PGlite.
+- **Mail:** Agentboxd (`agentboxd`), behind `src/adapters/mail.ts`. Without a key, a local mailbox that says so.
+- **Model:** Anthropic API, only through `src/lib/llm.ts`. Without a key or budget, fixed rules do the same job and are labelled `rules`.
+- **Data:** USGS Water Data OGC API, USGS NLDI, EPA ECHO, Open-Meteo, each behind an adapter written against a saved fixture.
+- **Map/charts:** MapLibre GL with the key-less OpenFreeMap basemap; charts are inline SVG.
+- **Hosting:** Deployxa, one long-lived container (512 MB).
 
 ## Already written and tested (do not rewrite; import them)
 
@@ -38,11 +37,11 @@ If a task seems to require breaking one of these, stop and say so.
 | `src/lib/followup.ts` | Follow-up ladder: nudge, escalate, stale flag, guardian review | `followup.test.ts` (14) |
 | `src/lib/mail-safety.ts` | Recipient resolution, auto-reply hygiene, webhook signature, redaction | `mail-safety.test.ts` (11) |
 
-Run them with `node --test src/lib/*.test.ts` (Node >= 22.18). They import with explicit `.ts` extensions, so `tsconfig.json` needs `"allowImportingTsExtensions": true` (Next.js already sets `noEmit`). Keep new pure logic in `src/lib/` with tests beside it.
+Run everything with `npm test`; `npm run check` adds the type check. Keep new pure logic in `src/lib/` with tests beside it.
 
 ## Rule zero for external APIs: probe, save, then code
 
-The planning package could not call the USGS and EPA data endpoints directly. Endpoint paths and field names in `docs/data-sources-and-api-contracts.md` are marked EXPECTED.
+The planning package could not call the USGS and EPA data endpoints directly. Endpoint paths and field names in `docs/engineering/data-sources-and-api-contracts.md` are marked EXPECTED.
 
 1. Run `node scripts/probe-apis.mjs`. It calls the real endpoints and saves responses to `fixtures/api/`.
 2. If a probe fails, fix the URL in the script until it passes (fallbacks are in the contracts doc). Record what changed in `docs/DECISIONS.md`.
@@ -53,21 +52,20 @@ Same rule for Agentboxd: on first use, log one real `message.received` payload a
 ## Repository layout
 
 ```
-src/
-  app/                      # routes: / , /rivers/[slug], /cases/[publicId], /network, /about, /guardian
-    api/webhooks/agentboxd/ # POST: verify signature, enqueue, 204 fast
-    api/cron/tick/          # POST (CRON_SECRET): one scheduler pass
-    api/guardian/*          # approvals, kill switch, replay, demo clock (passcode cookie)
-  adapters/                 # usgs.ts nldi.ts echo.ts weather.ts agentboxd.ts  (+ *.test.ts on fixtures)
-  agent/                    # triage.ts investigate.ts compose.ts classify-reply.ts a2a.ts pipeline.ts tools.ts
-  db/                       # schema.ts client.ts queries/*
-  lib/                      # anomaly.ts followup.ts mail-safety.ts llm.ts clock.ts budget.ts
-  scheduler/                # tick.ts: poll sensors, detect, process mail backlog, run follow-ups
-config/rivers.json          # registry: water bodies, gauges, escalation contacts, downstream agents
-prompts/*.md                # system prompts (loaded at runtime; edit here, not inline)
-scripts/                    # probe-apis.mjs provision-inboxes.ts seed.ts replay.ts
-fixtures/                   # api/ agentboxd/ emails/ replay/
-docs/                       # copied from the planning package
+config/       rivers.json (registry), river-lines.json (real river courses)
+db/           schema.sql
+prompts/      system prompts, loaded at runtime
+fixtures/     api/ (probed responses), replay/ (archived events), emails/, a2a/
+src/lib/      pure logic and shared contracts: anomaly, followup, mail-safety, ledger(-hash), schemas, types
+src/adapters/ usgs, nldi, echo, weather, mail (agentboxd | local)
+src/sensing/  poll, detect, vitals, network, replay, investigator tools
+src/agent/    pipeline, triage, investigate, compose, classify, a2a
+src/outbound/ dispatch (the only path to a send), budget
+src/scheduler/ tick, follow-ups, sandbox regulator
+src/server/   read models for pages
+src/app/      pages and API routes
+design/       DESIGN.md
+docs/         product and engineering specs, DECISIONS.md
 ```
 
 ## Working agreements
@@ -93,4 +91,3 @@ It works on the deployed URL, it has a test or a recorded fixture where logic is
 - **P1:** replay of a real archived event through detection with the storm check; follow-up ladder with demo clock; reply classification; agent-to-agent alerts to Lake Erie; `/network` page.
 - **P2:** OpenMotion title sequence; chart image attachments; Agentboxd Drafts mirror with `expected_content_sha256`; Agentboxd memory mirror; custom domain; subscriber digests.
 
-Phase prompts live in `docs/claude-code-prompts/`. Do them in order. At the end of each phase, report: what works on the live URL, what was cut, what is risky.

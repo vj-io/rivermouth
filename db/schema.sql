@@ -1,24 +1,14 @@
--- Rivermouth — PostgreSQL schema (PostgreSQL 14+).
--- Apply with:  psql "$DATABASE_URL" -f db/schema.sql
--- (or let Drizzle own it: mirror these tables in src/db/schema.ts and run drizzle-kit push)
-
-create extension if not exists pgcrypto;  -- gen_random_uuid()
+-- Rivermouth — PostgreSQL schema (PostgreSQL 14+). Idempotent.
+-- src/db/index.ts applies this file at boot, to Postgres when DATABASE_URL is set and to an
+-- embedded PGlite database otherwise.
 
 -- ---------------------------------------------------------------------------
--- Water bodies: one row per river / lake agent. Seeded from config/rivers.json.
+-- Water bodies: one row per river / lake agent. Rows are created from config/rivers.json at boot.
 -- ---------------------------------------------------------------------------
 create table if not exists water_bodies (
-  slug            text primary key,
-  name            text not null,
-  kind            text not null check (kind in ('river', 'lake')),
-  case_prefix     text not null,
-  inbox_id        text,                      -- Agentboxd inbox id
-  inbox_address   text unique,               -- what Agentboxd actually returned
-  usgs_site       text,                      -- e.g. USGS-04208000
-  lat             double precision,
-  lon             double precision,
-  huc8            text,
-  blurb           text,
+  slug            text primary key,          -- static facts live in config/rivers.json
+  inbox_id        text,                      -- mail provider inbox id
+  inbox_address   text unique,               -- what the mail provider actually returned
   watch_until     timestamptz,               -- raised by an upstream agent-to-agent alert
   created_at      timestamptz not null default now()
 );
@@ -32,6 +22,7 @@ create table if not exists readings (
   t           timestamptz not null,
   v           double precision not null,
   approval    text,                          -- Provisional | Approved
+  qualifier   text,                          -- USGS qualifier codes as published, comma separated
   source      text not null default 'live' check (source in ('live', 'replay')),
   primary key (site, param, t, source)
 );
@@ -40,6 +31,7 @@ create index if not exists readings_recent on readings (site, param, t desc);
 create table if not exists anomalies (
   id               uuid primary key default gen_random_uuid(),
   water_body       text not null references water_bodies(slug),
+  site             text not null,            -- the gauge; may be an upstream sentinel of the water body
   param            text not null,
   direction        text not null check (direction in ('low', 'high')),
   started_at       timestamptz not null,
@@ -56,7 +48,7 @@ create table if not exists anomalies (
   source           text not null default 'live' check (source in ('live', 'replay')),
   case_id          uuid,
   created_at       timestamptz not null default now(),
-  unique (water_body, param, started_at, source)
+  unique (water_body, site, param, started_at, source)
 );
 
 -- Permitted dischargers upstream of each gauge (USGS NLDI network trace + EPA ECHO compliance).
@@ -81,7 +73,7 @@ create table if not exists inbound_messages (
   provider_message_id   text not null unique,        -- idempotency: webhooks can fire more than once
   water_body            text not null references water_bodies(slug),
   thread_id             text,
-  channel               text not null check (channel in ('email', 'agent')),
+  channel               text not null check (channel in ('email', 'agent', 'web')),  -- web = letter form on the site
   from_address          text not null,               -- never shown publicly
   subject               text,
   body_text             text,
@@ -90,6 +82,12 @@ create table if not exists inbound_messages (
   received_at           timestamptz not null,
   agent_verified        boolean,                     -- agent channel only
   triage                jsonb,                       -- structured output of the triage step
+  findings              jsonb,                       -- structured output of the investigation
+  engine                text check (engine in ('model', 'rules')),  -- who did the thinking; shown to the reader
+  progress              jsonb not null default '[]', -- [{at, step, detail}] public-safe steps, shown live on the letter page
+  letter_token_hash     text unique,                 -- web letters: sha256 of the private link token
+  is_demo               boolean not null default false,
+  attempts              integer not null default 0,
   status                text not null default 'received'
                         check (status in ('received', 'triaged', 'investigated', 'answered', 'ignored', 'held', 'failed')),
   case_id               uuid,
@@ -119,7 +117,9 @@ create table if not exists cases (
   escalation_level    integer not null default 0,
   auto_nudge          boolean not null default false,
   stale_flagged       boolean not null default false,
-  is_demo             boolean not null default false -- replayed / sandbox cases are labelled everywhere
+  is_demo             boolean not null default false, -- replayed / sandbox cases are labelled everywhere
+  anomaly_id          uuid references anomalies(id),
+  engine              text check (engine in ('model', 'rules'))
 );
 
 create table if not exists outbound_messages (
@@ -132,6 +132,10 @@ create table if not exists outbound_messages (
   body_text              text not null,
   body_html              text,
   in_reply_to            text,                       -- provider message id being answered
+  inbound_id             uuid references inbound_messages(id),
+  engine                 text check (engine in ('model', 'rules')),  -- who drafted it
+  nudge_number           integer,
+  escalation_level       integer,
   a2a_type               text check (a2a_type in ('message', 'task', 'event')),
   a2a_data               jsonb,
   status                 text not null default 'draft'
@@ -142,7 +146,7 @@ create table if not exists outbound_messages (
   approved_at            timestamptz,
   idempotency_key        text not null unique,
   provider_message_id    text,
-  provider_draft_id      text,
+  delivery               text check (delivery in ('agentboxd', 'local', 'web')),  -- how it went out
   sent_at                timestamptz,
   error                  text,
   created_at             timestamptz not null default now()
@@ -151,14 +155,20 @@ create index if not exists outbound_queue on outbound_messages (status, created_
 
 -- The public ledger: every step on a case, in order. `public = false` rows are guardian-only.
 create table if not exists case_events (
-  id        bigserial primary key,
-  case_id   uuid not null references cases(id) on delete cascade,
-  at        timestamptz not null default now(),
-  kind      text not null,     -- opened | evidence_added | draft_created | approved | sent | reply_received | nudge_sent | escalated | flagged_stale | resolved | note
-  actor     text not null check (actor in ('agent', 'guardian', 'reporter', 'recipient', 'system', 'water_body_agent')),
-  public    boolean not null default true,
-  summary   text not null,     -- already redacted with redactPublic()
-  data      jsonb
+  id            bigserial primary key,
+  case_id       uuid not null references cases(id) on delete cascade,
+  seq           integer not null,          -- 1, 2, 3 ... within the case
+  at            timestamptz not null default now(),
+  kind          text not null,             -- opened | evidence_added | draft_created | edited | approved | discarded | sent | reply_received | nudge_sent | escalated | flagged_stale | resolved | closed | note
+  actor         text not null check (actor in ('agent', 'guardian', 'reporter', 'recipient', 'system', 'water_body_agent')),
+  public        boolean not null default true,
+  summary       text not null,             -- already redacted with redactPublic()
+  data          jsonb,
+  nonce         text not null,             -- random, so a private entry cannot be guessed from its hash
+  payload_hash  text not null,             -- sha256 of the canonical entry
+  prev_hash     text not null,             -- hash of the entry before it ('' for the first)
+  hash          text not null,             -- sha256(prev_hash + payload_hash): see src/lib/ledger-hash.ts
+  unique (case_id, seq)
 );
 create index if not exists case_events_by_case on case_events (case_id, at);
 
@@ -174,6 +184,55 @@ create table if not exists a2a_events (
   provider_message_id   text unique,
   at                    timestamptz not null default now()
 );
+
+-- River lines and other slow-moving geography, cached so public pages never wait on an external API.
+create table if not exists geo_cache (
+  key         text primary key,              -- e.g. flowlines:USGS-04193500:UM:60
+  value       jsonb not null,
+  source_url  text,
+  fetched_at  timestamptz not null default now()
+);
+
+-- Things a guardian should look at that are not drafts: failed or held mail, rejected agent
+-- messages, emergencies, suspected prompt injection.
+create table if not exists desk_alerts (
+  id          uuid primary key default gen_random_uuid(),
+  kind        text not null check (kind in ('emergency', 'injection', 'agent_rejected', 'failed', 'held', 'source_down', 'send_failed')),
+  water_body  text references water_bodies(slug),
+  summary     text not null,                 -- no addresses
+  ref_table   text,
+  ref_id      text,
+  created_at  timestamptz not null default now(),
+  cleared_at  timestamptz,
+  unique (kind, ref_table, ref_id)
+);
+
+-- Fixed-window counters for public endpoints. Keys are salted hashes, never raw addresses.
+create table if not exists rate_limits (
+  key           text not null,
+  window_start  timestamptz not null,
+  hits          integer not null default 0,
+  primary key (key, window_start)
+);
+
+-- Development mail: used only when no Agentboxd key is configured. Nothing here leaves the machine.
+create table if not exists local_mail (
+  id            text primary key,
+  inbox_id      text not null,
+  direction     text not null check (direction in ('in', 'out')),
+  from_address  text not null,
+  to_addresses  text[] not null,
+  subject       text not null default '',
+  body_text     text not null default '',
+  thread_id     text not null,
+  in_reply_to   text,
+  channel       text not null default 'email' check (channel in ('email', 'agent')),
+  data          jsonb,
+  headers       jsonb not null default '{}',
+  idempotency_key text unique,
+  at            timestamptz not null default now()
+);
+create index if not exists local_mail_inbox on local_mail (inbox_id, direction, at);
 
 -- What each water body remembers (mirrored to Agentboxd memory when enabled).
 create table if not exists memories (
@@ -195,7 +254,10 @@ insert into settings (key, value) values
   ('demo_clock_offset_seconds', '0'),
   ('daily_auto_reply_budget', '60'),
   ('daily_llm_budget_usd', '5'),
-  ('sandbox_script', '"short"')
+  ('sandbox_script', '"short"'),
+  ('last_tick_at', 'null'),
+  ('last_sensor_poll_at', 'null'),
+  ('replay', 'null')
 on conflict (key) do nothing;
 
 -- Spend guard: the live demo must survive two weeks of judging on a fixed budget.

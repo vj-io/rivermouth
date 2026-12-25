@@ -1,6 +1,12 @@
 node_modules/
 .next/
 .cache/
+.data/
+.claude/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
 .env
 .env.*
 !.env.example
