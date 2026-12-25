@@ -6,13 +6,16 @@ import { realNow } from '../lib/clock.ts';
 import { getSettings, type ReplayState } from '../lib/settings.ts';
 import type { AnomalyRow, DataSource } from '../lib/types.ts';
 import { fixtureRain } from './fixture.ts';
-import { faultCode, FLATLINE_COUNT, STALE_HOURS } from './limits.ts';
+import { faultCode, FLATLINE_COUNT, HEALTHY, isHealthy, STALE_HOURS } from './limits.ts';
 import { allGauges, replayedGauges, sourceStatus, type RiverGauge } from './gauges.ts';
 import { readSeries, type StoredReading } from './readings.ts';
 
 export interface Detected { anomaly: AnomalyRow; action: 'log' | 'review' | 'investigate'; change: 'opened' | 'closed' }
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
+/** What is stored as anomalies.context. rationale is what the pages show a reader. */
+export type EventContext = ContextResult & { healthy?: boolean };
+
 /** Events that started longer ago than this are left as they are. */
 const RECENT = 8 * DAY;
 /** How far back the detector reads: a week of baseline before the oldest event it may report. */
@@ -65,18 +68,27 @@ async function detectSeries(source: DataSource, replay: ReplayState | null, gaug
     // context is null only on a replayed row kept for its case and waiting to be replayed again.
     if (row?.ended_at && row.context !== null) continue;
     discharge ??= trusted(await readSeries(source, gauge.usgs, DISCHARGE_CODE, new Date(from), asOf));
-    const stored = (row?.context as ContextResult | null)?.precipMm24h ?? null;
+    const before = row?.context as EventContext | null | undefined;
+    const stored = before?.precipMm24h ?? null;
     const precip = stored ?? await rain24h(replay, gauge, new Date(ev.startedAt));
-    const ctx = classifyContext(ev, discharge, precip);
+    let ctx: EventContext = classifyContext(ev, discharge, precip);
+    // One way only: an event that has once left the healthy range is never healthy again.
+    if (isHealthy(param, ev.peakValue) && (!before || before.healthy)) {
+      const note = `${ev.direction === 'high' ? 'Higher' : 'Lower'} than usual for this river, but ${HEALTHY[param].still}.`;
+      ctx = { ...ctx, action: 'log', healthy: true, rationale: [note, ...ctx.rationale] };
+    }
     const values = [ev.peakAt, ev.peakValue, ev.peakZ, ev.baselineMedian, ev.baselineScale, ev.reasons, ctx.label, json(ctx)];
 
     let id = row?.id;
     let opened = false;
     if (row) {
+      // Opened as healthy and now out of the range: report it as opened again, once.
+      const worsened = !!before?.healthy && !ctx.healthy && (await db.query(
+        "update anomalies set context = context - 'healthy' where id = $1 and context ->> 'healthy' = 'true' returning id", [id])).length > 0;
       await db.query(
         `update anomalies set peak_at = $2, peak_value = $3, peak_z = $4, baseline_median = $5, baseline_scale = $6,
            reasons = $7, context_label = $8, context = $9::jsonb, sensor_suspect = false where id = $1`, [id, ...values]);
-      opened = row.context === null;
+      opened = row.context === null || worsened;
     } else {
       const [made] = await db.query<{ id: string }>(
         `insert into anomalies (water_body, site, param, source, direction, started_at, peak_at, peak_value, peak_z,
