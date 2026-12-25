@@ -10,6 +10,15 @@ export const saidTime = (t: string | Date): string => {
   const at = new Date(t), old = at.getUTCFullYear() !== new Date().getUTCFullYear();
   return `${clock.format(at).replace(/\s/g, ' ')} on ${(old ? dayYear : day).format(at)}`;
 };
+/**
+ * Times written for machines, wherever they stand in a text or in JSON, as a reader here says them.
+ * Everything the model reads and writes goes through this. A time inside a link stays as it is.
+ */
+export const writtenTimes = (s: string): string =>
+  s.replace(/(?<![\w=/&-])\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?\s?(?:Z|UTC|GMT|[+-]\d{2}:?\d{2})(?!\w)/g, (t) => {
+    const at = new Date(t.replace(/\s?(?:UTC|GMT)$/, 'Z').replace(' ', 'T'));
+    return Number.isNaN(at.getTime()) ? t : saidTime(at);
+  });
 export const saidDate = (t: string | Date): string => dayYear.format(new Date(t));
 
 export const num = (v: number): string => v.toLocaleString('en-US', { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 });

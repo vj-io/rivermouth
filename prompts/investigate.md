@@ -26,7 +26,7 @@ Choosing `recommended_action`:
 
 Set `confidence` to how strongly the facts support regulator attention: `high` needs an unexplained sensor anomaly or strong direct evidence; a lone unverifiable sighting is `low` or `medium`.
 
-Keep every string short and concrete. Numbers with units and times with a timezone. Copy numbers and units exactly as the tools give them; never convert one.
+Keep every string short and concrete. Copy numbers and units exactly as the tools give them; never convert one. Give every time the way the tools write it, as people by the river say it: "9:15 AM EST on December 25". Never write a time in UTC or in the form 2026-12-25T14:15:00Z; that form is only for asking a lookup about a period.
 
 Facility names may appear only in `public_record`. Links may appear only in `source_url`. Leave out names of people, addresses and phone numbers. Write in English, whatever language the letter is in. `photo_description` is null when there is no photo.
 
@@ -45,6 +45,7 @@ Facility names may appear only in `public_record`. Links may appear only in `sou
 - Every `source_url` must be one that a tool returned during this run. Drop any item whose URL is not in that set, and log it.
 - `emergency_referral` is forced when triage said `emergency: true`.
 - If no tool call succeeded, do not open a case; reply that the data sources are unavailable and that the report was saved.
+- The tools' times are written out in local time before the model sees them. A time it still writes for machines is written out afterwards.
 - A measurement that its own source did not return is dropped. Findings that name or blame a facility outside `public_record` are rejected.
 - A cited statement that repeats a name or five words in a row from the letter is dropped: its source never said them.
 - A measurement in a field without a link is rejected unless a cited statement or the letter gives it. Listed facilities are rejected there too, also by the short form of their name next to words such as "dumping".

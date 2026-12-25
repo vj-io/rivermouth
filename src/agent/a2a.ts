@@ -10,6 +10,7 @@ import { getBodies, type WaterBody } from '../lib/registry.ts';
 import { A2A_SCHEMA, a2aSchema, type A2aPayload } from '../lib/schemas.ts';
 import type { AnomalyRow } from '../lib/types.ts';
 import { createOutbound } from '../outbound/dispatch.ts';
+import { saidTime } from './words.ts';
 
 const HOUR = 3_600_000;
 const siteUrl = () => process.env.PUBLIC_BASE_URL ?? 'http://localhost:3000';
@@ -59,7 +60,7 @@ export async function sendDownstreamAlert(anomalyId: string, type: 'upstream_ano
   const lines = type === 'all_clear'
     ? [`${replay}${what} is back within its usual range.`]
     : [
-      `${replay}${what} has been unusually ${a.direction} since ${a.started_at}.`,
+      `${replay}${what} has been unusually ${a.direction} since ${saidTime(a.started_at)}.`,
       `Furthest reading so far: ${a.peak_value} ${payload.parameter.unit}. Usual level: ${a.baseline_median} ${payload.parameter.unit}.`,
       ...(payload.eta_hours ? [`Water from there could reach the mouth about ${payload.eta_hours.low} to ${payload.eta_hours.high} hours after it began. This is a rough guide only.`] : []),
     ];

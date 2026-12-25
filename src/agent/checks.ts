@@ -1,7 +1,7 @@
 /** Checks on every text before it becomes a message, whoever wrote it: the model, the rules or both. Pure. */
 import { redactPublic } from '../lib/mail-safety.ts';
 import type { Cited, Findings } from '../lib/schemas.ts';
-import { LINK, tidy } from './words.ts';
+import { LINK, tidy, writtenTimes } from './words.ts';
 
 export const NOT_ASSERTING = 'For context only. We are not asserting a source.';
 
@@ -105,6 +105,8 @@ export interface Cleaned { findings: Findings; dropped: string[] }
  * letter, or the event the detector found.
  */
 export function checkFindings(f: Findings, sources: Map<string, string>, facilityNames: string[], emergency: boolean, given = ''): Cleaned {
+  // A model may still write a time the way machines do.
+  const clean = (s: string) => tidy(writtenTimes(s));
   const dropped: string[] = [];
   const known = [...sources].flat().join('\n');
   const keep = (s: { statement: string; source_url: string }): boolean => {
@@ -119,15 +121,15 @@ export function checkFindings(f: Findings, sources: Map<string, string>, facilit
   if (free.some((t) => blames(t, facilityNames) || named(t, facilityNames).length)) throw new Error('the findings name or blame a facility outside the public record');
   if (free.some((t) => t.includes('@') || t.search(LINK) >= 0)) throw new Error('the findings carry an address or a link outside a citation');
   // The cited statements go on the public ledger, so what the prompt asks to leave out is also taken out here.
-  const cite = (s: Cited): Cited => ({ statement: tidy(s.statement), source_url: s.source_url });
+  const cite = (s: Cited): Cited => ({ statement: clean(s.statement), source_url: s.source_url });
   const findings: Findings = {
     ...f,
-    headline: tidy(f.headline), what_was_reported: tidy(f.what_was_reported), photo_description: f.photo_description && tidy(f.photo_description),
+    headline: clean(f.headline), what_was_reported: clean(f.what_was_reported), photo_description: f.photo_description && clean(f.photo_description),
     what_the_sensors_show: f.what_the_sensors_show.filter(keep).map(cite),
     weather_context: f.weather_context && keep(f.weather_context) ? cite(f.weather_context) : null,
     public_record: f.public_record.filter(keep).map(cite),
-    plausible_explanations: f.plausible_explanations.map((p) => ({ ...p, explanation: tidy(p.explanation), support: tidy(p.support) })),
-    what_we_do_not_know: f.what_we_do_not_know.map(tidy),
+    plausible_explanations: f.plausible_explanations.map((p) => ({ ...p, explanation: clean(p.explanation), support: clean(p.support) })),
+    what_we_do_not_know: f.what_we_do_not_know.map(clean),
   };
   // A text without a link may only repeat a measurement that a cited statement or the letter gives.
   const cited = [...findings.what_the_sensors_show, ...findings.public_record, ...(findings.weather_context ? [findings.weather_context] : [])].map((s) => s.statement).join('\n');

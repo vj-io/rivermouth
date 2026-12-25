@@ -12,7 +12,7 @@ import { citedLinks, NOT_ASSERTING, textProblems, type TextCheck } from './check
 import { prompt } from './prompts.ts';
 import { complaintByRules, escalationByRules, nudgeByRules, replyByRules, type ComplaintInput, type ReplyInput } from './rules.ts';
 import { facilitiesOf, material as asMaterial, think, type Thought } from './steps.ts';
-import { called, caseUrl, clip, saidTime, sourceLabel, tidy } from './words.ts';
+import { called, caseUrl, clip, saidTime, sourceLabel, tidy, writtenTimes } from './words.ts';
 
 const guardian = (): string | null => process.env.GUARDIAN_NAME?.trim() || null;
 const REPLAY_LINE = 'REPLAY OF ARCHIVED DATA. This letter was made for a demonstration from USGS readings recorded on the dates below. Nothing in it is happening now.';
@@ -43,7 +43,7 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
       system: `${prompt('compose', 'Shared rules')}\n\n${prompt('compose', 'Reply', { WATER_BODY_NAME: i.bodyName, LANGUAGE: triage.language, NEXT_STEP: nextStep(i) })}`,
       check(r) { mustPass(r.body, { kind: 'reply', links: new Set(), facilityNames, material, caseId: i.caseId, maxLength: 1600 }); return r; },
     });
-    return body.trim();
+    return writtenTimes(body.trim());
   }, () => replyByRules(i));
   const links = i.findings ? citedLinks(i.findings) : [];
   const { emergency } = loadRegistryFile();
@@ -116,7 +116,7 @@ async function complaintByModel(i: ComplaintInput, c: CaseFile, body: WaterBodyC
       if (i.findings.public_record.length && !r.body.includes(NOT_ASSERTING)) throw new LlmError('the public record section lacks its opening sentence');
       if (i.trigger === 'citizen_report' && !/reported by a member of the public/i.test(r.body)) throw new LlmError('it does not say what was reported by a member of the public');
       if ([...r.body.matchAll(/\[(\d+)\]/g)].some((m) => !(Number(m[1]) >= 1 && Number(m[1]) <= sources.length))) throw new LlmError('it cites a source number that does not exist');
-      return { headline: r.headline.trim(), body: r.body.trim() };
+      return { headline: writtenTimes(r.headline.trim()), body: writtenTimes(r.body.trim()) };
     },
   });
 }

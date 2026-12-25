@@ -11,7 +11,7 @@ import type { Toolbox, ToolName } from './facts.ts';
 import type { InboundRow } from './pipeline.ts';
 import { prompt } from './prompts.ts';
 import { answerByRules, anomalyFindingsByRules, colourLine, findingsByRules, triageByRules, type LetterText } from './rules.ts';
-import { called, clip, tidy } from './words.ts';
+import { called, clip, saidTime, tidy, writtenTimes } from './words.ts';
 
 export interface Thought<T> { value: T; engine: Engine }
 export async function think<T>(purpose: Purpose, model: () => Promise<T>, rules: () => T | Promise<T>): Promise<Thought<T>> {
@@ -37,7 +37,7 @@ function letterForModel(r: InboundRow, l: LetterText, notes?: Triage): string {
   return `<email untrusted="true">
 From-domain: ${r.channel === 'web' ? 'written on the Rivermouth site' : quoted(r.from_address.split('@').at(-1) ?? '', 100)}
 Subject: ${quoted(l.subject, 200)}
-Received: ${new Date(r.received_at).toISOString()}
+Received: ${saidTime(r.received_at)}
 Attachments: ${quoted(r.attachments.map((a) => a.content_type).join(', '), 200) || 'none'}${l.place ? `\nPlace the writer picked: ${quoted(l.place, 160)}` : ''}${l.lat != null && l.lon != null ? `\nPoint the writer picked on the map: ${l.lat}, ${l.lon}` : ''}${l.waterColour ? `\n${colourLine(l.waterColour)}` : ''}
 
 ${quoted(l.body)}${notes ? `\n\nNotes made from this email by the first reading: ${quoted(JSON.stringify(notes))}` : ''}
@@ -99,14 +99,15 @@ const lookups = (box: Toolbox) => ({
     const tool = TOOLS.find((t) => t.name === name), given = (input ?? {}) as Record<string, unknown>;
     if (!tool || (tool.input_schema.required ?? []).some((k) => typeof given[k] !== 'string')) return { ok: false, text: 'There is no such lookup.' };
     const r = await box.call(tool.name, Object.fromEntries((tool.input_schema.required ?? []).map((k) => [k, given[k]])));
-    return r.ok ? { ok: true, text: JSON.stringify(r.result) } : { ok: false, text: r.error };
+    return r.ok ? { ok: true, text: writtenTimes(JSON.stringify(r.result)) } : { ok: false, text: r.error };
   },
 });
 const WRITE_IT_DOWN = 'Now write down your findings. Cite only links the lookups returned.';
 
 function aboutTheGauge(body: WaterBodyConfig, asOf: Date): string {
   return [
-    `Time now: ${asOf.toISOString()}.`,
+    `Time now: ${saidTime(asOf)}.`,
+    `Lookups take a period in UTC: now is ${asOf.toISOString()}.`,
     body.site ? `Main gauge: ${body.site.name}.` : `${body.name} has no gauge of its own.`,
     body.darkSensors.length ? `This gauge no longer reports: ${body.darkSensors.map((d) => d.name).join(', ')}.` : '',
   ].filter(Boolean).join('\n');
@@ -142,10 +143,10 @@ export async function investigateEvent(i: EventCase): Promise<Thought<Findings>>
   const a = i.anomaly;
   // The tested detector decides whether an event deserves a case. The model may only be more careful.
   const mayOpen = a.context_label === 'unexplained' && !a.sensor_suspect;
-  const event = JSON.stringify({
+  const event = writtenTimes(JSON.stringify({
     gauge: a.site, parameter: a.param, direction: a.direction, started_at: a.started_at, ended_at: a.ended_at, peak_at: a.peak_at, peak_value: a.peak_value,
     usual_value: a.baseline_median, weather_and_flow_check: a.context_label, sensor_fault_suspected: a.sensor_suspect, archived_data_replay: a.source === 'replay',
-  });
+  }));
   const listed = await facilitiesOf(i.body.slug);
   return think('investigate', () => askWithTools({
     purpose: 'investigate', model: MODELS.reasoning(), effort: 'medium', schema: findingsSchema, ...lookups(i.box),

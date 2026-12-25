@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { blames, checkFindings, inventedNumbers, NOT_ASSERTING, textProblems, type TextCheck } from '../../src/agent/checks.ts';
 import { Toolbox } from '../../src/agent/facts.ts';
 import { answerByRules, complaintByRules, findingsByRules, languageOf, nudgeByRules, replyByRules, triageByRules } from '../../src/agent/rules.ts';
-import { tidy } from '../../src/agent/words.ts';
+import { tidy, writtenTimes } from '../../src/agent/words.ts';
 import { bareAddress, redactPublic } from '../../src/lib/mail-safety.ts';
 import { bodyConfig } from '../../src/lib/registry-file.ts';
 import { complaintSchema, findingsSchema, nudgeSchema, recipientReplySchema, replySchema, triageSchema, type Findings } from '../../src/lib/schemas.ts';
@@ -182,6 +182,15 @@ test('phones and addresses are masked however they are written, and the evidence
   const evidence = ['On 2026-12-25 at 10:15 the flow was 1,130.5 ft³/s', '41.398712, -81.623451', 'USGS-04208000', 'permit OH0024651', 'from 733 to 1,130 ft³/s', '12/25/2026', '18.2 mm (0.72 in)', 'between 2026-12-22 and 2026-12-25',
     'Foam at the outfall. The dot on the map is wrong', 'at Independence on December 25', 'https://waterdata.usgs.gov/monitoring-location/USGS-04208000/', 'https://echo.epa.gov/detailed-facility-report?fid=OH0024651', 'CUY-2026-0001-0f3a9b7c2d1e4f56', '+3 °C', 'नदी का पानी साफ़ है, क्\u200dया आप देख सकते हैं'];
   for (const s of evidence) assert.equal(redactPublic(s), s);
+});
+
+test('a time written for machines is written out for a reader in Ohio', () => {
+  const was: [string, string][] = [
+    ['at 2024-12-25 08:00 UTC', 'at 3:00 AM EST on December 25, 2024'], ['since 2024-12-24T06:45:00.000Z.', 'since 1:45 AM EST on December 24, 2024.'], ['2024-07-01T12:30:00+00:00', '8:30 AM EDT on July 1, 2024'],
+    ['{"t":"2024-12-25T05:15:00Z","v":918}', '{"t":"12:15 AM EST on December 25, 2024","v":918}'],
+  ];
+  for (const [machine, reader] of was) assert.equal(writtenTimes(machine), reader);
+  for (const same of ['on 2024-12-25', 'https://example.org/x?datetime=2024-12-22T00:00:00Z/2024-12-25T00:00:00Z', 'permit 2024-12-25T', '9:15 AM EST on December 25']) assert.equal(writtenTimes(same), same);
 });
 
 test('nothing that looks like a link survives, and ordinary writing does', () => {

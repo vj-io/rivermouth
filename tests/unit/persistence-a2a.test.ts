@@ -44,6 +44,8 @@ test('an event at the river gauge reaches the lake as a valid, honest payload, o
   assert.deepEqual([p.gauge.km_to_mouth, p.eta_hours!.low, p.eta_hours!.high], [33, 9, 31]);
   assert.deepEqual([p.from_body, p.parameter, p.peak_value, p.data_source, p.case_url], ['maumee', { code: '63680', name: 'Turbidity', unit: 'FNU' }, 143, 'live', null]);
   assert.match(out[0].body_text, /provisional/i);
+  assert.match(out[0].body_text, /unusually high since \d{1,2}:\d\d [AP]M E[SD]T on [A-Z][a-z]+ \d+/, 'people read local time, the data keeps ISO');
+  assert.match(out[0].a2a_data.started_at, /^\d{4}-\d\d-\d\dT/);
   assert.match(out[0].body_text, /AI agent/);
   assert.match(out[0].body_text, /https:\/\/waterdata\.usgs\.gov\/monitoring-location\/USGS-04193500\//);
 });
