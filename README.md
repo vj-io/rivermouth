@@ -2,79 +2,88 @@
 
 **Every river has a mouth. Now it has a voice.**
 
-Rivermouth gives a river its own email address and an AI agent that works for it. The agent reads the river's public sensors, answers people who write to it, assembles evidence-backed pollution complaints for a human guardian to approve, and keeps following up until someone answers. Every step is on a public ledger.
+Rivermouth gives a river its own email inbox and an AI agent that works for it. The agent reads the river's public sensors, answers people who write to it, drafts evidence-backed pollution complaints for a human guardian to approve, and keeps asking until someone answers. Every step lands on a public ledger that your own browser can check.
 
-> Replace the bracketed items before you publish this README.
+Built for GenHacks 2026, Healthcare & Environmental track. The live address and the film are added here when they are ready.
 
-- **Try it:** write to `[river inbox address]`. It checks its sensors and writes back.
-- **Live:** `[https://your-app.deployxa.online]`
-- **Video (3 min):** `[YouTube link]`
-- **Devpost:** `[link]` · GenHacks 2026, Healthcare & Environmental track
-
-![Architecture](docs/architecture.png)
+![Architecture](docs/diagrams/architecture.png)
 
 ## Why
 
-In 1969 the Cuyahoga River caught fire, and the outrage helped produce the Clean Water Act. More than fifty years later about half of the assessed river and stream miles in the United States are still classed as impaired. Reporting a problem is hard: you need to know who to tell, what evidence counts, and you need the stamina to ask again when nobody answers. Volunteers run out of stamina. Software does not.
+About [half of the assessed river and stream miles](https://environmentalintegrity.org/reports/the-clean-water-act-at-50/) in the United States are classed as impaired. In August 2014, [about 400,000 people around Toledo](https://www.cdc.gov/mmwr/volumes/65/wr/pdfs/mm6535a1.pdf) were told not to drink their tap water, because of a toxin from an algal bloom in Lake Erie.
 
-Courts and communities from New Zealand to Quebec have started treating rivers as legal persons with human guardians who speak for them. Rivermouth is a small, practical tool in that spirit: an inbox, a memory, and persistence, with a human guardian holding the pen.
+People see the foam, the colour, the smell. Reporting it is the hard part: you must know whom to tell and what counts as evidence, and you must have the stamina to ask again when nobody answers. Volunteers run out of stamina. Software does not.
 
-## What it does
+## What happens when you write to a river
 
-1. **Sense.** Polls 15-minute USGS readings (dissolved oxygen, pH, turbidity, conductance, flow) and takes reports by email, with photos.
-2. **Corroborate.** Checks flow and rain first, so a storm is not mistaken for a spill. Traces the river network upstream to list permitted dischargers and their public compliance record.
-3. **Advocate.** Replies to the reporter with what it found. For anything worth pursuing it opens a case and drafts a factual complaint. A human guardian edits and approves it.
-4. **Persist.** Follows up on day 3 and day 7, proposes escalation on day 14, and marks the public ledger on day 30 if nobody has answered.
-5. **Remember and warn.** Each river keeps a memory of past events, and warns the water bodies downstream by signed agent-to-agent mail.
+1. **It checks.** The agent reads the gauge, the rain and the network upstream before it says anything, so a storm is not mistaken for a spill.
+2. **It answers you**, with what was measured, a link for every fact, and what nobody knows yet.
+3. **It drafts.** If your letter needs an authority, a complaint is written and waits for a person.
+4. **A named guardian reads and approves it.** Nothing goes to an office without that.
+5. **It keeps asking.** On day 3 and day 7 it follows up, on day 14 it proposes an escalation, and on day 30 the public ledger says that nobody answered.
+6. **It warns the water below.** When a gauge shows something that rain and flow do not explain, the Maumee's agent writes to Lake Erie's agent.
 
-## Safety by design
+It also watches when nobody writes: readings are polled every 15 minutes and compared with the river's own recent past.
 
-1. The model never chooses who receives an email. Recipients come from the registry or from the message being answered.
-2. Nothing reaches a regulator or any third party without a named human's approval.
-3. Evidence, not accusation: every claim links to a public source; no facility is blamed.
-4. Inbound mail is untrusted data. Prompt-injection attempts are classified and ignored.
-5. Reporter identity is never forwarded or published.
+## What is real and what is simulated
+
+| Real | Simulated, and labelled so on screen |
+|---|---|
+| USGS gauge readings, live and provisional | The regulator. Every complaint goes to a **sandbox inbox we own**. The app refuses to start if that is switched off |
+| EPA permit records, rain data, the rivers' true courses | The demo clock, which moves follow-ups forward so a visitor can see day 14 today |
+| The rivers' mailboxes and the mail between them | Replays of past events, which use archived USGS data |
+
+## Safety
+
+1. The model never chooses who receives an email. Recipients come from a registry or from the person being answered.
+2. Nothing reaches an office without a named person's approval of that exact text.
+3. Evidence, not accusation: facts carry a source link, and no facility is blamed.
+4. Letters are untrusted data. Instructions inside them are not followed.
+5. A writer's address and words stay private. Before a guardian approves something, the public record holds only our own wording and measured facts.
 6. AI authorship, sandbox mail, replayed data and provisional readings are always labelled.
-7. One switch pauses all outbound mail; budgets cap sends and model spend.
-8. Emergencies are pointed to 911 and the National Response Center first.
+7. One switch stops all outgoing mail. Budgets limit sends and model spending.
+8. Danger gets the phone numbers first: 911, and the National Response Center at 1-800-424-8802.
 
-In this demo deployment every complaint goes to a **sandbox regulator inbox** that we own. It is labelled as such everywhere. Pointing a river at a real office is a configuration change that a guardian must make deliberately.
+## Run it
 
-## Run it locally
+Node 22.18 or newer. No account, key or Docker is needed.
 
 ```bash
-git clone [repo] && cd rivermouth
-npm install
-cp .env.example .env.local        # fill in the keys listed there
-node scripts/probe-apis.mjs       # checks the public data sources and saves fixtures
-psql "$DATABASE_URL" -f db/schema.sql
-npm run seed                      # water bodies, gauges, upstream dischargers
-npm run provision                 # creates the inboxes (idempotent)
-npm run dev                       # MAIL_INGEST=wait needs no public URL
-node --test src/lib/*.test.ts     # 46 tests on the core logic
+npm ci
+npm run dev
+```
+
+With no keys, Rivermouth uses an embedded database, a local mailbox and fixed rules instead of a model, and says so at the top of every page. The gauge readings are live either way. `.env.example` lists what each key adds. If you have Claude Code but no API key, `scripts/claude-bridge.mjs` lets the local app ask your own Claude.
+
+```bash
+npm run check              # types and unit tests
+npm run test:integration   # one letter from arrival to an answered case
+npm run build && npm run test:e2e
 ```
 
 ## Built with
 
-Next.js, TypeScript, PostgreSQL, Drizzle, Tailwind, MapLibre GL · Claude (Anthropic API) · **Agentboxd** (inboxes, webhooks, agent-to-agent mail) · **Deployxa** (hosting, deployed through its MCP server) · **OpenDesign** and **OpenMotion** (interface design and the video's title sequence) · USGS Water Data API and NLDI, EPA ECHO, Open-Meteo.
+Next.js 16, TypeScript, PostgreSQL (or embedded PGlite), Tailwind and MapLibre GL. **Agentboxd** for the rivers' inboxes, webhooks and agent-to-agent mail. **Deployxa** for hosting. **OpenMotion**, from the OpenDesign project, for the film's title sequence. **Claude** at run time for reading letters, investigating and drafting. Data from the USGS Water Data API and NLDI, EPA ECHO and Open-Meteo.
 
-## AI tools and third-party resources used
+Claude Code wrote most of the code, under a person's direction. Every library, data source, font and AI tool is listed in [docs/third-party.md](docs/third-party.md).
 
-GenHacks asks entrants to list these. `[Edit to match what you actually used.]`
+## Where to look
 
-- Claude (Anthropic) for idea research, planning and documentation, and Claude Code for most of the implementation.
-- Claude models through the Anthropic API at runtime (triage, investigation, drafting).
-- OpenDesign and OpenMotion with Claude Code as the engine, for interface design and motion graphics.
-- Open-source libraries listed in `package.json`.
-- Public data: U.S. Geological Survey (provisional data, subject to revision), U.S. EPA ECHO, Open-Meteo.
+| | |
+|---|---|
+| [docs/agentboxd.md](docs/agentboxd.md) | How the inboxes and agent-to-agent mail work |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | What changed from the plan, and why |
+| [design/DESIGN.md](design/DESIGN.md) | The visual system: a nautical chart that is alive |
+| `src/outbound/dispatch.ts` | The only path to a send |
+| `src/lib/anomaly.ts` | How an unusual reading is told from a storm or a broken sensor |
 
 ## Limits, stated plainly
 
 - A gauge measures one point. It can miss a local discharge, and its data is provisional.
-- A compliance record upstream is context. It is not proof of a source, and the agent never says it is.
-- The demo runs on three water bodies in Ohio because their public data is unusually good. Adding a river needs a gauge with water-quality sensors; many rivers have none.
+- A permit upstream is context. It is not proof of a source, and the agent never says it is.
+- The demo runs on three water bodies in Ohio because their public data is unusually good. The Cuyahoga gauge has lost its water-chemistry sensors, and the site shows that.
 - This is not legal advice and not an emergency service.
 
 ## Licence
 
-MIT. Data remains under its publishers' terms.
+MIT. Data stays under its publishers' terms.

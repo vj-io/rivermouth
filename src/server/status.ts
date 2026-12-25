@@ -3,6 +3,7 @@
  * guardian's session. A failure here reads as "unavailable" on the page and never takes it down.
  */
 import { cache } from 'react';
+import { keep } from '../lib/keep.ts';
 import { llmStatus, type LlmStatus } from '../lib/llm.ts';
 import { getSettings, type ReplayState } from '../lib/settings.ts';
 import { isGuardian } from '../lib/session.ts';
@@ -18,8 +19,12 @@ async function orElse<T>(step: string, fallback: T, run: () => Promise<T>): Prom
     return fallback;
   }
 }
-export const vitalsOf = cache((slug: string): Promise<VitalsPayload | null> => orElse('page_vitals', null, () => getVitals(slug)));
-export const mapOf = cache((slug: string): Promise<MapPayload | null> => orElse('page_map', null, () => getMap(slug)));
+/** A week of readings per gauge is the costliest read of a page, and they change every 15 minutes. A replay moves faster, so it is always read. */
+export const vitalsOf = cache((slug: string): Promise<VitalsPayload | null> => orElse('page_vitals', null, async () => {
+  const { replay } = await getSettings();
+  return replay?.slug === slug ? getVitals(slug) : keep(`vitals|${slug}`, () => getVitals(slug));
+}));
+export const mapOf = cache((slug: string): Promise<MapPayload | null> => orElse('page_map', null, () => keep(`map|${slug}`, () => getMap(slug))));
 /** Any doubt about the session means no. */
 export const guardianHere = cache((): Promise<boolean> => orElse('page_session', false, isGuardian));
 

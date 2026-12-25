@@ -12,6 +12,7 @@ import { gaugesOf, paramInfo, replayedGauges, type RiverGauge } from './gauges.t
 import { facilitiesOf, recentNonCompliance } from './network.ts';
 import { readSeries } from './readings.ts';
 import { vitalsAt } from './vitals.ts';
+import { firstData } from './warm.ts';
 
 export interface ToolContext { slug: string; source: DataSource; asOf: Date }
 /** data is small: summaries and at most 24 points a series. Throws when the source is unavailable. */
@@ -43,10 +44,13 @@ export function sensorTools(ctx: ToolContext): SensorTools {
     const then = replayedGauges(ctx.slug, state.id);
     return { gauge: then.find((g) => g.usgs === state.site) ?? then[0], replayId: state.id };
   };
+  /** Just after a start there may be nothing to read yet. */
+  const ready = () => (ctx.source === 'live' ? firstData(ctx.slug) : Promise.resolve());
   const replayNote = 'Permit compliance records are only known as of today, so they are left out of a replay.';
 
   return {
     async get_current_conditions() {
+      await ready();
       const seen = await vitalsAt(ctx.slug, ctx.source, ctx.asOf);
       if (!seen.some((g) => g.vitals.some((v) => v.state !== 'unavailable' && v.state !== 'dark'))) {
         throw new Error('sensor readings are unavailable');
@@ -63,6 +67,7 @@ export function sensorTools(ctx: ToolContext): SensorTools {
     },
 
     async get_series_summary({ param, start, end }) {
+      await ready();
       const [from, to] = period(start, end);
       const { gauge } = await focus();
       if (!gauge.parameters.includes(param)) throw new Error(`${gauge.name} does not report ${param}`);
@@ -103,6 +108,7 @@ export function sensorTools(ctx: ToolContext): SensorTools {
     },
 
     async get_upstream_dischargers({ limit = 10 }) {
+      await ready();
       const all = await facilitiesOf(ctx.slug);
       if (!all.length) throw new Error('the list of upstream dischargers is unavailable');
       const replaying = ctx.source === 'replay';
@@ -126,6 +132,7 @@ export function sensorTools(ctx: ToolContext): SensorTools {
     },
 
     async get_facility_record({ permit_id }) {
+      await ready();
       const f = (await facilitiesOf(ctx.slug)).find((x) => x.npdes_id === permit_id);
       if (!f) throw new Error(`${permit_id} is not in the list of upstream dischargers`);
       const url = reportUrl(f.npdes_id);

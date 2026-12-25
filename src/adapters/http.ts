@@ -9,7 +9,11 @@ export async function getJson(url: string, headers: Record<string, string> = {})
     let res: Response;
     let text: string;
     try {
-      res = await fetch(url, { headers: { accept: 'application/json, application/geo+json', ...headers }, signal: AbortSignal.timeout(20_000) });
+      res = await fetch(url, {
+        headers: { accept: 'application/json, application/geo+json', ...headers }, signal: AbortSignal.timeout(20_000),
+        // fetch would carry a key header along to wherever a redirect points.
+        redirect: 'X-Api-Key' in headers ? 'error' : 'follow',
+      });
       text = await res.text();
     } catch (e) {
       throw new SourceError(`${host} did not answer (${e instanceof Error ? e.name : 'error'})`);

@@ -16,7 +16,7 @@ const csp = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-const config: NextConfig = {
+const nextConfig: NextConfig = {
   output: 'standalone',
   // Pinned so a checkout nested inside another one (a git worktree) builds itself.
   outputFileTracingRoot: import.meta.dirname,
@@ -41,4 +41,4 @@ const config: NextConfig = {
     ];
   },
 };
-export default config;
+export default nextConfig;

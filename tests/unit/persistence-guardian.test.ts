@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 process.env.PGLITE_DIR = 'memory://';
 delete process.env.DATABASE_URL;
 const SITE = 'https://rivermouth.test';
-Object.assign(process.env, { SESSION_SECRET: 'unit-test-secret', PUBLIC_BASE_URL: SITE, GUARDIAN_NAME: 'Test Guardian', DEMO_CONTROLS: 'true' });
+Object.assign(process.env, { SESSION_SECRET: 'a-secret-for-this-test-file-only-0', PUBLIC_BASE_URL: SITE, GUARDIAN_NAME: 'Test Guardian', DEMO_CONTROLS: 'true' });
 
 const { closeDb, db } = await import('../../src/db/index.ts');
 const { issueCookie, validSession } = await import('../../src/lib/session.ts');
@@ -24,7 +24,8 @@ for (const file of globSync('**/route.ts', { cwd: root })) {
 }
 const route = (name: string) => { const r = routes.find((x) => x.name === name); assert.ok(r, `no route ${name}`); return r; };
 
-const cookie = (at = Date.now()) => issueCookie(at).split(';')[0];
+// Slightly ahead, because the sign-out route is called here too and ends whatever was issued up to that millisecond.
+const cookie = (at = Date.now() + 5) => issueCookie(at).split(';')[0];
 interface Call { cookie?: string | null; origin?: string | null; type?: string | null; body?: string; id?: string; host?: string; ip?: string }
 function call(r: { method: string; handler: Handler }, o: Call = {}): Promise<Response> {
   const headers = new Headers({ host: o.host ?? 'rivermouth.test', 'x-forwarded-for': o.ip ?? '203.0.113.1' });
@@ -209,17 +210,42 @@ test('login: locked without a long passcode, refused when wrong, and a session w
   assert.equal(wrong.headers.get('set-cookie'), null);
   const right = await login(passcode);
   assert.equal(right.status, 200);
-  assert.equal(validSession(right.headers.get('set-cookie')!.split(';')[0]), true);
-  const out = await send('POST logout', {});
-  assert.match(out.headers.get('set-cookie')!, /Max-Age=0/);
+  assert.equal(await validSession(right.headers.get('set-cookie')!.split(';')[0]), true);
 });
 
-test('login: five tries per client and thirty overall, even with the right passcode', async (t) => {
+test('login: a session secret under 32 characters locks the desk like a short passcode', async () => {
+  process.env.GUARDIAN_PASSCODE = passcode;
+  const good = process.env.SESSION_SECRET;
+  process.env.SESSION_SECRET = 'x'.repeat(31);
+  const r = await send('POST login', { passcode }, { cookie: null });
+  assert.deepEqual([r.status, (await r.json()).error, r.headers.get('set-cookie')], [503, 'locked', null]);
+  process.env.SESSION_SECRET = good;
+  assert.equal((await send('POST login', { passcode }, { cookie: null })).status, 200);
+});
+
+test('signing out ends every session, on every device, and a new sign-in works', async () => {
+  process.env.GUARDIAN_PASSCODE = passcode;
+  const signIn = async () => (await send('POST login', { passcode }, { cookie: null })).headers.get('set-cookie')!.split(';')[0];
+  const try_ = async (c: string) => (await send('PATCH settings', { outboundEnabled: true }, { cookie: c })).status;
+  const pause = () => new Promise((r) => setTimeout(r, 3)); // the cookie's time has whole milliseconds
+  const [laptop, phone] = [await signIn(), await signIn()];
+  await pause();
+  assert.deepEqual([await try_(laptop), await try_(phone)], [200, 200]);
+  assert.equal((await send('POST logout', {}, { cookie: 'rivermouth_guardian=1.x' })).status, 401);
+  assert.equal(await try_(phone), 200, 'only a guardian can end sessions');
+  const out = await send('POST logout', {}, { cookie: laptop });
+  assert.match(out.headers.get('set-cookie')!, /Max-Age=0/);
+  assert.deepEqual([await try_(laptop), await try_(phone)], [401, 401]);
+  await pause();
+  assert.equal(await try_(await signIn()), 200);
+});
+
+test('login: five tries per client, and a flood from many addresses never shuts the guardian out', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 900_000 }); // a window of its own that cannot end half-way
   process.env.GUARDIAN_PASSCODE = passcode;
   const tryFrom = async (ip: string, p = 'wrong passcode') => (await send('POST login', { passcode: p }, { cookie: null, ip })).status;
   for (let i = 0; i < 5; i++) assert.equal(await tryFrom('203.0.113.77'), 401);
   assert.equal(await tryFrom('203.0.113.77', passcode), 429);
-  for (let i = 0; i < 25; i++) assert.equal(await tryFrom(`198.51.100.${i}`), 401);
-  assert.equal(await tryFrom('198.51.100.200', passcode), 429);
+  for (let i = 0; i < 150; i++) assert.equal(await tryFrom(`198.51.100.${i}`), 401);
+  assert.equal(await tryFrom('198.51.100.200', passcode), 200);
 });
