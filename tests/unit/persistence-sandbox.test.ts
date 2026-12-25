@@ -50,6 +50,7 @@ beforeEach(async () => {
   await setSandboxInbox({ id: 'sbx', address: SANDBOX });
   await db.query("update water_bodies set inbox_id = slug, inbox_address = slug || '@inbox.invalid'");
   await setSetting('sandbox_script', 'short');
+  await setSetting('outbound_enabled', true);
 });
 after(closeDb);
 
