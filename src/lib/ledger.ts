@@ -1,6 +1,6 @@
 /** Appends to and exports a case ledger. The only writer of case_events. */
 import { randomBytes } from 'node:crypto';
-import { db, json, tx } from '../db/index.ts';
+import { db, json, tx, type Db } from '../db/index.ts';
 import { clockOffsetSeconds, now } from './clock.ts';
 import { seal, type LedgerEntry } from './ledger-hash.ts';
 import { redactPublic } from './mail-safety.ts';
@@ -17,7 +17,8 @@ export interface AppendInput {
   public?: boolean;
 }
 
-export async function appendEvent(e: AppendInput): Promise<LedgerEntry> {
+/** `alongside` runs in the same transaction, with the case row locked: if it throws, nothing is written. */
+export async function appendEvent(e: AppendInput, alongside?: (t: Db) => Promise<unknown>): Promise<LedgerEntry> {
   // Read the clock before the transaction: PGlite has one connection and would deadlock.
   const [at, offset] = [await now(), await clockOffsetSeconds()];
   const isPublic = e.public ?? true;
@@ -25,6 +26,7 @@ export async function appendEvent(e: AppendInput): Promise<LedgerEntry> {
     // Locking the case row makes concurrent appends to the same case take turns.
     const [c] = await t.query<{ public_id: string }>('select public_id from cases where id = $1 for update', [e.caseId]);
     if (!c) throw new Error(`no such case: ${e.caseId}`);
+    await alongside?.(t);
     const [last] = await t.query<{ seq: number; hash: string }>('select seq, hash from case_events where case_id = $1 order by seq desc limit 1', [e.caseId]);
     // Round-trip through JSON so what is hashed is exactly what jsonb will give back.
     const data = JSON.parse(json({ ...e.data, ...(offset ? { demo_clock_offset_seconds: offset } : {}) }));

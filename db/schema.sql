@@ -271,3 +271,33 @@ create table if not exists llm_usage (
   est_cost_usd   numeric(10, 5) not null default 0
 );
 create index if not exists llm_usage_day on llm_usage (at);
+
+-- What still has to be done about a detected event. detect() reports each change once, so the work
+-- is kept here until it has succeeded or been given up on.
+create table if not exists event_tasks (
+  anomaly_id  uuid not null,
+  task        text not null check (task in ('alert', 'all_clear', 'investigate')),
+  tries       integer not null default 0,
+  tried_at    timestamptz,
+  done_at     timestamptz,
+  created_at  timestamptz not null default now(),
+  primary key (anomaly_id, task)
+);
+
+-- Mail the sandbox regulator has dealt with. One row per message in its inbox.
+create table if not exists sandbox_replies (
+  message_id   text primary key,
+  outbound_id  uuid unique references outbound_messages(id),  -- what it answers; null when refused
+  reference    integer,                    -- the number in SBX-2026-0001, the same for a whole case
+  done_at      timestamptz                 -- null while the answer is still on its way out
+);
+
+-- Who did what on the guardian desk. Never public.
+create table if not exists guardian_actions (
+  id      bigserial primary key,
+  at      timestamptz not null default now(),
+  who     text not null,
+  action  text not null,
+  detail  jsonb,
+  done    boolean not null default false   -- false: it was asked for and refused, or it failed
+);
