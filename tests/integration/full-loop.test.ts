@@ -25,7 +25,8 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
     : /nldi.*npdes/i.test(url) ? fixture('nldi.upstream-npdes')
     : /nldi.*\/DM\//.test(url) ? fixture('nldi.downstream-mainstem-flowlines')
     : /nldi.*\/UM\//.test(url) ? fixture('nldi.upstream-mainstem-flowlines')
-    : /echodata/.test(url) ? fixture('echo.cwa-facilities')
+    : /echodata.*get_qid/.test(url) ? fixture('echo.get_qid.compliance')
+    : /echodata/.test(url) ? fixture('echo.get_facilities.by-permit')
     : null;
   if (body === null) { blocked.push(url); throw new TypeError('network disabled in tests'); }
   return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
