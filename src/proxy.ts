@@ -24,9 +24,6 @@ export function proxy(request: NextRequest): NextResponse {
   headers.set('Content-Security-Policy', csp);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set('Content-Security-Policy', csp);
-  // Next's own header for a page, plus no-transform: without it Cloudflare, in front of the live site, swaps every
-  // email address in a page for a script's work, which this policy blocks and React then takes for a broken page.
-  if (!/^\/api\/|\./.test(request.nextUrl.pathname)) response.headers.set('Cache-Control', 'private, no-cache, no-store, max-age=0, must-revalidate, no-transform');
   return response;
 }
 export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] };

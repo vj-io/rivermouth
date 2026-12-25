@@ -3,6 +3,8 @@ import { sourceUrl } from '../adapters/usgs.ts';
 import { db } from '../db/index.ts';
 import { DEFAULT_RULES, median, robustScale } from '../lib/anomaly.ts';
 import { realNow } from '../lib/clock.ts';
+import { keep, renew } from '../lib/keep.ts';
+import { getBodies } from '../lib/registry.ts';
 import { bodyConfig } from '../lib/registry-file.ts';
 import { getSettings } from '../lib/settings.ts';
 import type { AnomalyRow, DataSource, GaugeVitals, Vital, VitalsPayload } from '../lib/types.ts';
@@ -11,7 +13,7 @@ import { gaugesOf, paramInfo, replayedGauges, type RiverGauge } from './gauges.t
 import { faultCode, STALE_HOURS } from './limits.ts';
 import { readSeries, type StoredReading } from './readings.ts';
 
-const HOUR = 3_600_000, DAY = 24 * HOUR;
+const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 
 export async function getVitals(slug: string): Promise<VitalsPayload | null> {
   const body = bodyConfig(slug);
@@ -26,6 +28,22 @@ export async function getVitals(slug: string): Promise<VitalsPayload | null> {
     lastPollAt: last_sensor_poll_at,
     gauges: await vitalsAt(slug, source, playing ? new Date(playing.cursor) : realNow()),
   };
+}
+
+/**
+ * A week of readings per gauge is the costliest read of a page: about three seconds on the live site's half CPU.
+ * The scheduler does it when new readings arrive (renewVitals), and pages show what it kept. The limits here only
+ * matter if the scheduler stops. A replay moves faster, so it is always read.
+ */
+export async function keptVitals(slug: string): Promise<VitalsPayload | null> {
+  const { replay } = await getSettings();
+  return replay?.slug === slug ? getVitals(slug) : keep(`vitals|${slug}`, () => getVitals(slug), 20 * MINUTE, 60 * MINUTE);
+}
+export async function renewVitals(): Promise<void> {
+  const { replay } = await getSettings();
+  for (const { slug } of await getBodies()) {
+    if (replay?.slug !== slug) await renew(`vitals|${slug}`, () => getVitals(slug));
+  }
 }
 
 /** The gauges as they looked at asOf: nothing later is read. */

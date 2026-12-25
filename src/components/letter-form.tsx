@@ -27,6 +27,12 @@ const subjectOf = (body: string) => {
 };
 const LINK = 'cursor-pointer text-river underline underline-offset-2';
 
+/**
+ * Cloudflare, in front of the live site, swaps an address in a page for a script that puts it back, and our policy
+ * blocks that script. These comments tell it not to. React cannot write a comment, hence the markup.
+ */
+const mailLink = (a: string) => ({ __html: /^[\w.-]+@[\w.-]+$/.test(a) ? `<!--email_off--><a href="mailto:${a}" class="break-all">${a}</a><!--/email_off-->` : '' });
+
 export function LetterForm({ bodies, to, emergency }: { bodies: FormBody[]; to: string; emergency: { text: string; source: string } }) {
   const router = useRouter(), id = useId();
   const [slug, setSlug] = useState(to), [body, setBody] = useState(''), [place, setPlace] = useState('');
@@ -110,7 +116,7 @@ function Address({ address }: { address: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <p className="flex flex-wrap items-baseline gap-x-3 text-15">
-      <span>Or by email: <a href={`mailto:${address}`} className="break-all">{address}</a></span>
+      <span>Or by email: <span dangerouslySetInnerHTML={mailLink(address)} /></span>
       <button type="button" className={LINK} onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true))}>{copied ? 'Copied' : 'Copy the address'}</button>
     </p>
   );

@@ -25,3 +25,9 @@ export function keep<T>(key: string, run: () => Promise<T>, fresh = 60_000, stal
   value.catch(() => { if (kept().get(key)?.value === value) kept().delete(key); });
   return value;
 }
+
+/** Reads again now and keeps the answer, so that no visitor has to wait for it. A failure keeps the answer we have. */
+export async function renew<T>(key: string, run: () => Promise<T>, now: () => number = Date.now): Promise<void> {
+  const value = await run();
+  kept().set(key, { at: now(), value: Promise.resolve(value), renewing: false });
+}

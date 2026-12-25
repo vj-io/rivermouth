@@ -103,9 +103,21 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('no proxy on the way may rewrite a page, and the API keeps its own caching', async ({ request }) => {
-  for (const path of ['/', '/rivers/maumee', '/cases/nope']) expect((await request.get(path)).headers()['cache-control'], path).toMatch(/no-store.*no-transform/);
-  expect((await request.get('/api/rivers/maumee/map')).headers()['cache-control']).toBe('public, max-age=300');
+test('every address in a page is marked for the proxy in front of the live site to leave alone', async ({ request }) => {
+  for (const path of ['/', '/rivers/maumee', '/rivers/lake-erie', '/network', '/about', '/guardian']) {
+    const html = (await (await request.get(path)).text()).replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+    const marked = /<!--email_off-->[^@]+@[^@]+@[^@]+<!--\/email_off-->/g;
+    expect(html.match(marked) ?? [], path).toHaveLength(path === '/' || path.startsWith('/rivers') ? 1 : 0);
+    expect(html.replace(marked, ''), path).not.toMatch(/[\w.-]+@[\w-]+\.\w/);
+  }
+});
+
+test('the address on the form is the one of the water that is chosen, and can be written to', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'maumee@inbox.example' })).toHaveAttribute('href', 'mailto:maumee@inbox.example');
+  await page.getByLabel('To', { exact: true }).selectOption({ label: 'Lake Erie' });
+  await expect(page.getByRole('link', { name: 'lake-erie@inbox.example' })).toHaveAttribute('href', 'mailto:lake-erie@inbox.example');
+  await expect(page.getByRole('link', { name: 'maumee@inbox.example' })).toHaveCount(0);
 });
 
 test('only the scripts of this very response may run', async ({ page }) => {

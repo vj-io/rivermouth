@@ -11,7 +11,7 @@ import type { MapPayload, VitalsPayload } from '../lib/types.ts';
 import { budgetState, type BudgetState } from '../outbound/budget.ts';
 import { getMap } from '../sensing/network.ts';
 import { listReplays, type ReplayInfo } from '../sensing/replay.ts';
-import { getVitals } from '../sensing/vitals.ts';
+import { keptVitals } from '../sensing/vitals.ts';
 
 async function orElse<T>(step: string, fallback: T, run: () => Promise<T>): Promise<T> {
   try { return await run(); } catch (e) {
@@ -21,11 +21,7 @@ async function orElse<T>(step: string, fallback: T, run: () => Promise<T>): Prom
 }
 /** Read once for the whole page. */
 const settingsOf = cache(getSettings);
-/** A week of readings per gauge is the costliest read of a page, and they change every 15 minutes. A replay moves faster, so it is always read. */
-export const vitalsOf = cache((slug: string): Promise<VitalsPayload | null> => orElse('page_vitals', null, async () => {
-  const { replay } = await settingsOf();
-  return replay?.slug === slug ? getVitals(slug) : keep(`vitals|${slug}`, () => getVitals(slug));
-}));
+export const vitalsOf = cache((slug: string): Promise<VitalsPayload | null> => orElse('page_vitals', null, () => keptVitals(slug)));
 export const mapOf = cache((slug: string): Promise<MapPayload | null> => orElse('page_map', null, () => keep(`map|${slug}`, () => getMap(slug))));
 /** Any doubt about the session means no. */
 export const guardianHere = cache((): Promise<boolean> => orElse('page_session', false, isGuardian));

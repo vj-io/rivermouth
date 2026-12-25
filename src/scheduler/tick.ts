@@ -13,6 +13,7 @@ import { detect, type Detected } from '../sensing/detect.ts';
 import { refreshNetwork } from '../sensing/network.ts';
 import { pollSensors } from '../sensing/poll.ts';
 import { stepReplay } from '../sensing/replay.ts';
+import { renewVitals } from '../sensing/vitals.ts';
 import { runFollowups } from './followups.ts';
 import { runSandboxRegulator } from './sandbox.ts';
 
@@ -23,7 +24,7 @@ const EVERY_MS = 5_000;
 const LEASE_SECONDS = 45;
 const real = {
   provisionInboxes, getMail, ingest, sweep, pollSensors, detect, stepReplay, sendDownstreamAlert, recordSentAlerts, investigateAnomaly,
-  runFollowups, runSandboxRegulator, dispatchNext, refreshNetwork,
+  runFollowups, runSandboxRegulator, dispatchNext, refreshNetwork, renewVitals,
   log: (line: string): void => console.error(line),
   /** How long a pass waits for one part before it goes on. The part itself keeps running. */
   patienceMs: 8_000,
@@ -49,6 +50,7 @@ export function makeTicker(deps: Deps): () => Promise<TickReport> {
   /** parts still running, some perhaps from an earlier pass */
   const running = new Set<string>();
   const lastRun = new Map<string, number>();
+  let shown = '';
   let busy = false;
 
   /** For parts that call outside services: at most once a minute, so an outage is not hammered. */
@@ -70,6 +72,13 @@ export function makeTicker(deps: Deps): () => Promise<TickReport> {
       await deps.pollSensors();
       await remember(await deps.detect('live'));
     })],
+    // What pages show of the gauges is worked out when readings arrive, or a replay ends, and not when somebody visits.
+    ['pages', async () => {
+      const { last_sensor_poll_at, replay } = await getSettings(), now = `${last_sensor_poll_at} ${replay?.slug}`;
+      if (now === shown) return;
+      await deps.renewVitals();
+      shown = now;
+    }],
     ['replay', async () => {
       const { replay } = await getSettings();
       if (replay && !replay.done) await remember(await deps.stepReplay());

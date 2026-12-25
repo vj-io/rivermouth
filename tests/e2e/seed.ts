@@ -24,6 +24,9 @@ async function seed(): Promise<void> {
   if (!process.env.PGLITE_DIR || resolve(process.env.PGLITE_DIR) !== E2E_DB) throw new Error(`refusing to seed anything but ${E2E_DB}`);
   rmSync(E2E_DB, { recursive: true, force: true });
 
+  /* inboxes, as if the mail provider had given two; the third river keeps its placeholder, which no page shows */
+  await db.query("update water_bodies set inbox_address = slug || '@inbox.example' where slug in ('maumee', 'lake-erie')");
+
   const HOUR = 3_600_000, now = Date.now();
   const ago = (hours: number) => new Date(now - hours * HOUR).toISOString();
 

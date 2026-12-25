@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { keep } from '../../src/lib/keep.ts';
+import { keep, renew } from '../../src/lib/keep.ts';
 
 const settle = () => new Promise((r) => setImmediate(r));
 const reader = () => { let n = 0; return { run: async () => ++n, get calls() { return n; } }; };
@@ -31,5 +31,15 @@ test('a failure is not kept, and does not replace an answer we have', async () =
   await settle();
   fail = false; assert.equal(await get(), 1);
   await settle();
+  assert.equal(await get(), 2);
+});
+
+test('an answer renewed ahead of time is what the next caller gets, without a read of their own', async () => {
+  const r = reader(); let t = 0; const get = () => keep('d', r.run, 60, 900, () => t);
+  await get();
+  t = 50; await renew('d', r.run, () => t);
+  t = 100; assert.equal(await get(), 2);
+  assert.equal(r.calls, 2);
+  await assert.rejects(renew('d', async () => { throw new Error('down'); }, () => t));
   assert.equal(await get(), 2);
 });

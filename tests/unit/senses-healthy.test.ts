@@ -39,7 +39,7 @@ async function tick() {
     detect: () => detect('live', clock), stepReplay: async () => [],
     sendDownstreamAlert: async (_id, type) => { sent.push(type); }, recordSentAlerts: async () => {},
     investigateAnomaly: async () => ({ caseId: null }),
-    runFollowups: none, runSandboxRegulator: none, dispatchNext: async () => ({ sent: null }), refreshNetwork: async () => {},
+    runFollowups: none, runSandboxRegulator: none, dispatchNext: async () => ({ sent: null }), refreshNetwork: async () => {}, renewVitals: async () => {},
     log: () => {}, patienceMs: 20_000,
   })();
   assert.deepEqual(report.steps.filter((s) => !s.ok), []);

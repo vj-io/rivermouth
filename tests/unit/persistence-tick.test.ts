@@ -33,7 +33,7 @@ const deps = (o: Partial<Deps> = {}): Deps => ({
   detect: say('detect', []), stepReplay: say('replay', []),
   sendDownstreamAlert: async (id, type) => { calls.push(`${type} ${id.slice(0, 4)}`); }, recordSentAlerts: say('record', undefined),
   investigateAnomaly: async (id) => { calls.push(`investigate ${id.slice(0, 4)}`); return { caseId: null }; },
-  runFollowups: say('followups', 0), runSandboxRegulator: say('sandbox', 0), dispatchNext: say('dispatch', { sent: null }), refreshNetwork: say('network', undefined),
+  runFollowups: say('followups', 0), runSandboxRegulator: say('sandbox', 0), dispatchNext: say('dispatch', { sent: null }), refreshNetwork: say('network', undefined), renewVitals: say('pages', undefined),
   log: (line) => { errors.push(line); }, patienceMs: 2000, ...o,
 });
 const found = (id: string, action: Detected['action'], change: Detected['change'] = 'opened', source = 'live') => ({ anomaly: { id, source } as Detected['anomaly'], action, change });
@@ -58,7 +58,7 @@ test('one pass runs every part in order and notes when it ran', async () => {
   const r = await makeTicker(deps({ provisionInboxes: async () => { calls.push('provision'); await db.query('update water_bodies set inbox_id = slug'); return []; } }))();
   assert.equal(r.skipped, false);
   assert.deepEqual(r.steps.filter((s) => !s.ok), []);
-  assert.deepEqual(calls, ['provision', 'ingest m1', 'ingest m2', 'sweep', 'poll', 'detect', 'record', 'followups', 'sandbox', 'dispatch', 'network']);
+  assert.deepEqual(calls, ['provision', 'ingest m1', 'ingest m2', 'sweep', 'poll', 'detect', 'pages', 'record', 'followups', 'sandbox', 'dispatch', 'network']);
   const at = Date.parse((await getSettings()).last_tick_at!);
   assert.ok(at >= before && at <= Date.now());
 });
@@ -74,6 +74,24 @@ test('nothing is done twice: known mail, provisioned inboxes, sensors read a min
   await setSetting('last_sensor_poll_at', new Date(Date.now() - 16 * 60_000).toISOString());
   await makeTicker(deps())();
   assert.ok(calls.includes('poll'));
+});
+
+test('what pages show is worked out when readings arrive or a replay ends, and at no other time', async () => {
+  const tick = makeTicker(deps()), pages = () => calls.filter((c) => c === 'pages').length;
+  await tick(); await tick();
+  assert.equal(pages(), 1);
+  await setSetting('last_sensor_poll_at', new Date(Date.now() - 60_000).toISOString());
+  await tick(); await tick();
+  assert.equal(pages(), 2);
+  await setSetting('replay', { slug: 'maumee', done: true } as never);
+  await tick();
+  await setSetting('replay', null);
+  await tick(); await tick();
+  assert.equal(pages(), 4);
+  let down = true;
+  const again = makeTicker(deps({ renewVitals: async () => { calls.push('pages'); if (down) throw new Error('database away'); } }));
+  await again(); down = false; await again(); await again();
+  assert.equal(pages(), 6, 'a failure is tried again, a success is not');
 });
 
 test('mail is left to the webhook when a real provider is set to use it', async () => {
