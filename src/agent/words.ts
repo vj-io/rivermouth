@@ -30,9 +30,16 @@ export function clip(s: string, max: number): string {
 /** "Maumee River at Waterville OH" -> "Waterville" */
 export const gaugePlace = (name: string): string => name.match(/\b(?:at|near) (.+?)(?: [A-Z]{2})?$/)?.[1] ?? name;
 
-const TLD = 'com|org|net|gov|edu|io|info|co|us|example|app|dev|ly|me|xyz|ru|cn|biz|link|site|online|click|top|test|invalid';
-// Every repeat has a limit, so that no letter can keep the pattern busy.
-export const LINK = new RegExp(String.raw`(?:https?:\/\/|www\.)[^\s<>"')\]]+|\b(?:[a-z0-9-]{1,63}\.){1,8}(?:${TLD})\b(?:\/[^\s<>"')\]]*)?`, 'gi');
+// Common endings, without those that often start a sentence: "by the pipe.Today it was brown" is not a link.
+const TLD = 'com|org|net|gov|edu|io|info|co|us|example|app|dev|ly|me|xyz|ru|cn|biz|link|site|online|click|top|test|invalid|zip|mov|shop|store|icu|pw|cc|tv|su|tk|ml|cf|gq|ga|ai|gg|gl|sh|cloud|website|tech|pro|vip|club|blog|email|loan|bid|download|cam|cyou|sbs|buzz|lol|mobi|de|uk|fr|ca|eu|nl|pl|jp|kr|br|au|nz|ch|se|es|ir|ua|kz|hk|sg|tw|vn|ng|za|mx|xn--[a-z0-9-]{2,59}';
+const UNTIL = String.raw`[^\s<>"')\]]`;
+/** Anything that is or could be turned into a link. Every repeat has a limit, so that no letter can keep the pattern busy. */
+export const LINK = new RegExp([
+  String.raw`(?:\b[a-z][a-z0-9+.-]{1,20}:\/\/|www\.)${UNTIL}+`,
+  // Schemes that run or carry something, also with a character slipped in to hide them.
+  String.raw`\b(?:java|vb)\W?script\s?:\S*`, String.raw`\bdata:[a-z]{1,20}\/\S*`,
+  String.raw`\b(?:[a-z0-9-]{1,63}\.){1,8}(?:(?:${TLD})\b(?:\/${UNTIL}*)?|[a-z]{2,24}\/${UNTIL}+)`, String.raw`\b\d{1,3}(?:\.\d{1,3}){3}\b(?:[:\/]${UNTIL}*)?`,
+].join('|'), 'gi');
 const HOUSE = /\b\d{1,5}[A-Za-z]?\s+(?=(?:[A-Z][\w'’.]*\s+){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Ln|Lane|Dr|Drive|Ct|Court|Blvd|Way|Pl|Place)\b)/g;
 /** Someone else's words, safe to repeat in public: no links, addresses, phone numbers or house numbers. */
 export function tidy(s: string): string {

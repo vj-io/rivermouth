@@ -184,6 +184,16 @@ test('phones and addresses are masked however they are written, and the evidence
   for (const s of evidence) assert.equal(redactPublic(s), s);
 });
 
+test('nothing that looks like a link survives, and ordinary writing does', () => {
+  for (const s of ['javascript:alert(1)', 'JaVaScript:fetch(`x`)', 'java\nscript:alert(1)', 'java\u200bscript:alert(1)', 'vbscript:x', 'data:text/html;base64,PHN2Zz4=', 'ftp://files.example/x', 'hxxps://evil.example', 'file:///etc/passwd',
+    'evil.zip', 'invoice.mov', 'login.evil.click', 'evil.store/pay', 'bad.whatever/path?x=1', 'xn--80ak6aa92e.xn--p1ai', '203.0.113.7/x', '//evil.click/x', 'www.evil.example', 'evil.de', '-evil.com']) {
+    const out = tidy(`Look at ${s} please`);
+    assert.doesNotMatch(out, /script:|data:|evil|example|\.zip|\.mov|whatever|xn--|203\.0|passwd/i, s);
+    assert.match(out, /^Look at .*\[link removed\].* please$/, s);
+  }
+  for (const s of ['Foam by the pipe.The water smelled', 'about 8.30 a.m. or 9 p.m.', '5 mg/L and 918 ft³/s', 'and/or grey', 'e.g. foam', 'U.S. 20 bridge', 'USGS data: 918', 'on 12/25/2026', 'I saw it.It was brown', 'by the pipe.Today it is clear', 'below the bank.Stream is brown', 'at 41.398712, -81.623451', 'Station Rd. in Brecksville']) assert.equal(tidy(s), s);
+});
+
 test('no letter can keep the patterns busy: 20,000 characters of anything take under 50 ms', () => {
   const work: Record<string, (s: string) => unknown> = {
     redactPublic, tidy, bareAddress: (s) => { try { return bareAddress(s); } catch { return null; } }, triageByRules: (s) => triageByRules({ subject: 'x', body: s }), answerByRules, languageOf,
