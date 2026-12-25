@@ -118,7 +118,7 @@ function Reporter({ letter, id, caseId }: { letter: NonNullable<DeskDraft['lette
       <p className="text-15 font-semibold">Private. Only guardians see this letter.</p>
       <p className="mt-1 text-15 wrap-anywhere">{letter.channel === 'web' ? 'Written on this site' : 'Sent by email'}, {when(letter.receivedAt)}.{letter.place && ` Where: ${letter.place}`}</p>
       {/* On a wide screen a long letter scrolls in its own frame, so that the button stays in view. */}
-      <div tabIndex={0} className="mt-3 border-t border-ink pt-3 whitespace-pre-line wrap-anywhere lg:max-h-[max(9rem,calc(100dvh-38rem))] lg:overflow-y-auto">{letter.subject && <b className="block">{letter.subject}</b>}{letter.body}</div>
+      <div tabIndex={0} className="mt-3 border-t border-ink pt-3 whitespace-pre-line wrap-anywhere lg:max-h-[max(9rem,calc(100dvh-38rem))] lg:overflow-y-auto">{letter.subject && !letter.body.startsWith(letter.subject) && <b className="block">{letter.subject}</b>}{letter.body}</div>
     </section>
   );
 }
