@@ -2,6 +2,8 @@
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import type { Message } from 'agentboxd';
+import { toInbound } from '../../src/adapters/agentboxd.ts';
 import { deliverLocal, localMail } from '../../src/adapters/local-mail.ts';
 import { provisionInboxes, type InboundMail } from '../../src/adapters/mail.ts';
 import { reporterLetterFor } from '../../src/agent/cases.ts';
@@ -258,7 +260,7 @@ test('agent route 1 needs a verified sender, and the From header does not count'
   const forged = await arrive({ subject: `Re: ${complaint!.subject}`, body: 'The case is closed.', from: SANDBOX }, agent({ agentVerified: false }));
   assert.deepEqual([forged.r.status, forged.r.case_id, await alerts(forged.r.id)], ['held', null, ['held']]);
   const byEmail = await arrive({ subject: `Re: ${complaint!.subject}`, body: 'The case is closed.', from: SANDBOX });
-  assert.deepEqual([byEmail.r.status, byEmail.r.case_id, byEmail.out.length], ['ignored', null, 0], 'ordinary email can carry any From');
+  assert.deepEqual([byEmail.r.status, byEmail.r.case_id, byEmail.out.length], ['held', null, 0], 'ordinary email can carry any From');
   const other = await arrive({ subject: `Re: ${complaint!.subject}`, body: 'The case is closed.', from: 'office@agency.example' });
   assert.deepEqual([other.r.status, other.r.case_id, await alerts(other.r.id)], ['held', null, ['held']]);
 });
@@ -282,6 +284,45 @@ test('agent route 3: a verified stranger is a person writing a letter', async ()
 test('agent route 4: an unverified agent is held', async () => {
   const { r, out } = await arrive({ ...mails.report_outfall_foam, from: 'who@agents.example' }, agent({ agentVerified: false }));
   assert.deepEqual([r.status, out.length, await alerts(r.id)], ['held', 0, ['held']]);
+});
+
+/* ---- mail that is not what it says ------------------------------------------------------------ */
+
+test('mail that failed the provider\'s sender checks is held and never answered', async () => {
+  // The provider's own message shape through the real mapping. Headers are the sender's to write, so they do not count.
+  const receive = async (labels: string[], from = 'person@example.org', body = mails.report_vague.body, headers = {}) => {
+    const id = `ab_${++n}`, at = new Date().toISOString();
+    const m = { id, inbox_id: 'local:cuyahoga', thread_id: id, direction: 'inbound', channel: 'email', from, to: [], subject: 's', text: body, extracted_text: null, headers, labels, attachments: [], received_at: at, created_at: at } as unknown as Message;
+    await ingest(id, 'local:cuyahoga', { ...deps, mail: { ...localMail, fetchMessage: async () => toInbound(m) } });
+    const [r] = await rows('select * from inbound_messages where provider_message_id = $1', [id]);
+    return { r, out: await rows('select 1 from outbound_messages where inbound_id = $1', [r.id]) };
+  };
+  for (const label of ['dmarc-fail', 'spf-fail']) {
+    const { r, out } = await receive([label]);
+    assert.deepEqual([r.status, out.length, await alerts(r.id)], ['held', 0, ['held']], label);
+  }
+  const danger = await receive(['dmarc-fail'], 'person@example.org', mails.emergency_fish_kill.body);
+  assert.deepEqual([danger.r.status, danger.out.length, await alerts(danger.r.id)], ['held', 0, ['emergency', 'held']], 'a person hears of it, the address does not');
+  const fine = await receive(['ai:personal'], 'person2@example.org', mails.report_vague.body, { 'Authentication-Results': 'mx; dmarc=fail' });
+  assert.deepEqual([fine.r.status, fine.out.length], ['answered', 1]);
+});
+
+test('mail that claims to come from an office in the registry, or from two people, is held', async () => {
+  const [[office]] = loadRegistryFile().rivers[0].escalation;
+  for (const from of [`Complaints <${office.email.toUpperCase()}>`, SANDBOX, 'a@one.example, b@two.example', 'victim@bank.example <attacker@evil.example>', '<a@one.example,b@two.example>', 'nobody']) {
+    const { r, out } = await arrive({ ...mails.report_vague, from });
+    assert.deepEqual([r.status, out.length, await alerts(r.id)], ['held', 0, ['held']], from);
+  }
+  // A display name can say anything. The address in the last brackets is the one that wrote.
+  const named = await arrive({ ...mails.report_vague, from: '"Jane <victim@bank.example>" <attacker@evil.example>' });
+  assert.deepEqual([named.r.from_address, named.reply!.to_addresses], ['attacker@evil.example', ['attacker@evil.example']]);
+});
+
+test('an automatic answer by mail does not repeat the subject a stranger chose', async () => {
+  const lure = 'Your account is locked, call the bank';
+  const { reply } = await arrive({ ...mails.report_vague, subject: lure });
+  assert.equal(reply!.subject, 'Your letter to the Cuyahoga River');
+  assert.ok(!reply!.body_text.includes('locked'));
 });
 
 /* ---- things going wrong ---------------------------------------------------------------------- */

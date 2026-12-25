@@ -51,7 +51,8 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
   const { emergency } = loadRegistryFile();
   return {
     engine,
-    subject: `Re: ${clip(tidy(i.subject).replace(/^(?:re:\s*)+/i, '') || 'your letter', 110)}`,
+    // An answer by mail to a forged sender must not carry a stranger's words to them. On the site only the writer reads it.
+    subject: i.channel !== 'web' ? ownSubject(i.bodyName) : `Re: ${clip(tidy(i.subject).replace(/^(?:re:\s*)+/i, '') || 'your letter', 110)}`,
     body: [
       // Put there by code, word for word, so no writer can leave it out or change it.
       i.triage.emergency ? emergency.text : null,
@@ -63,9 +64,11 @@ export async function composeReply(i: ReplyInput & { slug: string; channel: stri
   };
 }
 
+const ownSubject = (bodyName: string): string => `Your letter to ${bodyName}`;
+
 /** The phone numbers and nothing else, for a letter about danger that gets no full answer. Not one word of it comes from the letter. */
 export const phoneLine = (body: WaterBodyConfig): { subject: string; body: string } => ({
-  subject: `Your letter to ${called(body)}`,
+  subject: ownSubject(called(body)),
   body: `${loadRegistryFile().emergency.text}\n\nThank you for writing to ${called(body)}. I am an AI agent and cannot send help. I have told our human guardians about your letter, but a phone call is faster.`,
 });
 

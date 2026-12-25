@@ -49,11 +49,14 @@ export class RecipientError extends Error {}
 
 const norm = (e: string) => e.trim().toLowerCase();
 
-/** Extracts the bare address from "Name <a@b.c>" or "a@b.c". */
+/**
+ * The one address in "Name <a@b.c>" or "a@b.c". Throws when there is none, and when there is more
+ * than one outside a quoted name: then nobody can say who wrote.
+ */
 export function bareAddress(from: string): string {
-  const m = from.match(/<([^<>\s]+@[^<>\s]+)>/);
-  const addr = norm(m ? m[1] : from);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) throw new RecipientError(`not an email address: ${from}`);
+  const found = from.length > 500 ? [] : from.replace(/"[^"]*"/g, ' ').match(/[^\s<>(),;:"@[\]]{1,64}@[^\s<>(),;:"@[\]]{1,253}/g) ?? [];
+  const [addr, ...others] = new Set(found.map(norm));
+  if (!addr || others.length || !/@[^.].*\.[^.]+$/.test(addr)) throw new RecipientError('not exactly one email address');
   return addr;
 }
 

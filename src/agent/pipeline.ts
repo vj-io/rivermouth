@@ -143,6 +143,13 @@ async function work(id: string, deps: Deps): Promise<void> {
   const row = await load(id);
   if (mail.withheld) return hold(row, 'withheld', 'The mail provider is holding a message back for screening.');
 
+  const doubt = await doubtful(mail, from);
+  if (doubt) {
+    // An answer could reach someone who never wrote, so a person hears of it and nobody else.
+    if (triageByRules(letterText(row)).emergency) await urgent(row);
+    return hold(row, ...doubt);
+  }
+
   if (mail.channel === 'agent') {
     const sandbox = await getSandboxInbox();
     if (mail.agentVerified && from === sandbox?.address) return officeAnswered(row, mail);
@@ -156,7 +163,18 @@ async function work(id: string, deps: Deps): Promise<void> {
   return letter(row, deps);
 }
 /** The bare address, or a marker that no reply can be sent to. */
-function addressOf(from: string): string { try { return bareAddress(from); } catch { return 'unknown sender'; } }
+const NOBODY = 'unknown sender';
+function addressOf(from: string): string { try { return bareAddress(from); } catch { return NOBODY; } }
+
+/** Why the sender may not be who the message says, or null. */
+async function doubtful(mail: InboundMail, from: string): Promise<[code: string, summary: string] | null> {
+  if (mail.authFailed) return ['sender not proven', 'A letter failed the mail provider\'s check of its sender. It was not answered. Read it yourself.'];
+  if (from === NOBODY) return ['no single sender', 'A letter does not name exactly one sender. It was not answered. Read it yourself.'];
+  // Anyone can write an office's name in a From header. The sandbox office itself arrives as a verified agent.
+  const offices = [(await getSandboxInbox())?.address, ...loadRegistryFile().rivers.flatMap((b) => b.escalation.flat().map((o) => o.email.toLowerCase()))];
+  if (mail.channel === 'email' && offices.includes(from)) return ['claims to be an office', 'A letter says it comes from an office in our registry, and nothing proves it. It was not answered. Read it yourself.'];
+  return null;
+}
 
 const urgent = (r: InboundRow) => deskAlert('emergency', r.water_body, 'A letter describes something urgent. Read it now.', { table: 'inbound_messages', id: r.id });
 

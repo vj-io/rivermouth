@@ -19,6 +19,8 @@ export interface InboundMail {
   data: unknown;
   /** the provider is still holding it back for screening */
   withheld: boolean;
+  /** the provider's own check says the From address is not to be believed */
+  authFailed?: boolean;
 }
 export interface OutboundMail {
   to: string[]; subject: string; text: string; html?: string;

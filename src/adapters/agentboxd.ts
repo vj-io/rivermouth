@@ -14,6 +14,9 @@ async function call<T>(work: Promise<T>): Promise<T> {
   }
 }
 
+/** The provider's verdicts on the sender. Its documentation names the first two. */
+const AUTH_FAILED = /^(?:dmarc|spf|dkim|auth)[-_]fail(?:ed)?$/i;
+
 const sameAddress = (a: string, b: string) => { try { return bareAddress(a) === bareAddress(b); } catch { return false; } };
 /** Who really sent it: on the agent channel the provider's signature says, never the From header. */
 const senderOf = (m: Message) => (m.channel === 'agent' ? m.agent?.from ?? '' : m.from);
@@ -30,7 +33,7 @@ export function toInbound(m: Message): InboundMail {
       id: a.id, filename: a.filename ?? '', contentType: a.content_type ?? '', size: a.size_bytes ?? 0,
     })),
     receivedAt: m.received_at ?? m.created_at, agentVerified: m.channel === 'agent' && m.agent?.verified === true,
-    data: m.data ?? null, withheld: !!m.withheld,
+    data: m.data ?? null, withheld: !!m.withheld, authFailed: !!m.labels?.some((l) => AUTH_FAILED.test(l)),
   };
 }
 
