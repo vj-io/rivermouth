@@ -37,10 +37,13 @@ export async function sendDownstreamAlert(anomalyId: string, type: 'upstream_ano
   const earlier = await db.query<{ idempotency_key: string; status: string }>('select idempotency_key, status from outbound_messages where idempotency_key = any($1::text[])', [[alertKey(a.id, type), alertKey(a.id, 'upstream_anomaly')]]);
   if (earlier.some((o) => o.idempotency_key === alertKey(a.id, type))) return;
   if (type === 'all_clear' && !earlier.some((o) => !['cancelled', 'failed'].includes(o.status))) return;
+  const eta = gauge.km === null ? null : travelHours(gauge.km);
+  // After a long stop the detector also reports old events. Their water has already gone by.
+  const lastWater = (a.ended_at ? Date.parse(a.ended_at) : realNow().getTime()) + (eta?.high ?? 24) * HOUR;
+  if (type === 'upstream_anomaly' && a.source === 'live' && lastWater < realNow().getTime()) return;
   if (!a.context_label) throw new Error(`anomaly ${a.id} has no weather context yet`);
 
   const rule = DEFAULT_RULES[a.param];
-  const eta = gauge.km === null ? null : travelHours(gauge.km);
   const payload: A2aPayload = a2aSchema.parse({
     schema: A2A_SCHEMA, type, from_body: body.slug,
     parameter: { code: a.param, name: rule?.name ?? `USGS parameter ${a.param}`, unit: rule?.unit ?? '' },

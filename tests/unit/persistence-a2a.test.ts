@@ -72,6 +72,15 @@ test('all clear follows only an alert, and a doubtful sensor or a body with noth
   assert.deepEqual((await outbox()).map((o) => o.a2a_data.type), ['upstream_anomaly', 'all_clear']);
 });
 
+test('an event found late is passed on only while its water could still be on the way', async () => {
+  const ago = (h: number) => new Date(Date.now() - h * HOUR).toISOString();
+  await send(await anomaly({ started_at: ago(60), ended_at: ago(40) }), 'upstream_anomaly');
+  assert.equal((await outbox()).length, 0, 'over for 40 hours, and 33 km takes at most 31');
+  await send(await anomaly({ started_at: ago(61), ended_at: ago(20) }), 'upstream_anomaly');
+  await send(await anomaly({ started_at: ago(62), ended_at: ago(40), source: 'replay' }), 'upstream_anomaly');
+  assert.equal((await outbox()).length, 2);
+});
+
 test('a sent alert is recorded once, and noted on the ledger once it belongs to a case', async () => {
   const id = await anomaly();
   await send(id, 'upstream_anomaly');
