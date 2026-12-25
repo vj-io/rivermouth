@@ -29,6 +29,8 @@ export async function nearbyGauges(lat: number, lon: number): Promise<NearbyGaug
       `insert into geo_cache (key, value, source_url, fetched_at) values ($1, $2::jsonb, $3, $4)
        on conflict (key) do update set value = excluded.value, fetched_at = excluded.fetched_at`,
       [key, json(found), 'https://waterdata.usgs.gov/', new Date(now).toISOString()]);
+    // Anyone can add a place, so the ones past their day are thrown away.
+    await db.query("delete from geo_cache where key like 'your-river:%' and fetched_at < $1", [new Date(now - DAY).toISOString()]);
   }
   // A cached reading may have aged past the limit since it was fetched.
   return found.map((g) => ({ ...g, live: g.live.filter((r) => now - Date.parse(r.t) <= LIVE_MS) })).filter((g) => g.live.length);
