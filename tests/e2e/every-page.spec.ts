@@ -103,6 +103,11 @@ test.describe('without JavaScript', () => {
   });
 });
 
+test('no proxy on the way may rewrite a page, and the API keeps its own caching', async ({ request }) => {
+  for (const path of ['/', '/rivers/maumee', '/cases/nope']) expect((await request.get(path)).headers()['cache-control'], path).toMatch(/no-store.*no-transform/);
+  expect((await request.get('/api/rivers/maumee/map')).headers()['cache-control']).toBe('public, max-age=300');
+});
+
 test('only the scripts of this very response may run', async ({ page }) => {
   const policies = [];
   for (const path of ['/', '/', '/nope']) policies.push(/script-src ([^;]+)/.exec((await page.goto(path))!.headers()['content-security-policy'])![1]);

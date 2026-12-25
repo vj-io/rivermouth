@@ -8,6 +8,8 @@ Built for GenHacks 2026, Healthcare & Environmental track. **Live: [rivermouth.d
 
 You can write to a river there, or email one: `maumee@homingbox.net`, `cuyahoga@homingbox.net` or `lake-erie@homingbox.net`. The public site runs without a model key, so its letters are answered by fixed rules, and a band at the top of every page says so. With a key, or with your own Claude on your own machine, the same steps are done by Claude.
 
+[![The home page: the Maumee River drawn like a nautical chart, with a letter form beside it](docs/images/home.jpg)](https://rivermouth.deployxa.online)
+
 ![Architecture](docs/diagrams/architecture.png)
 
 ## Why

@@ -27,12 +27,15 @@ The build itself needs nothing from us but a [Dockerfile](../Dockerfile): one st
 | 3 | The build passed and the app ran: it created its tables and polled the river gauges for four minutes. The release step then ended as failed, without a reason in the log. | Nothing. Deployxa marked it as worth retrying. |
 | 4 | The same commit went live at the first health check. | |
 
+Attempt 3 repeated itself once, many deployments later: failed at the first health check, no reason given, and fine on the next try. The version before it stayed up all the while.
+
 To stop guessing about the first two, we made the same edits to a clean copy of the repository and built that copy in our own Docker until it passed. The deployment then built on the first try.
 
 ## What we learned from the live site
 
 - **Everyone looked like one visitor.** Two proxies stand between a visitor and the app, Cloudflare and Deployxa's own. Our limits on sign-in tries and lookups believed the last address in `X-Forwarded-For`, which here is Deployxa's internal proxy. One stranger with five wrong passcodes could have kept the guardian out for a quarter of an hour. The limiter now reads the header named in `CLIENT_ADDRESS_HEADER` (here `cf-connecting-ip`, which Cloudflare always overwrites).
 - **The old version does not leave at once.** Four minutes after a new version went live, a test letter was still answered in the old way. The previous container was still running and, sharing the database, still held the lease that lets one process at a time send mail. Minutes later the lease had a new owner, and the next letter was answered by the new version. Now the process that started last takes the lease at once, and we still send a fresh letter before we call a release checked.
+- **The page a visitor gets is not always the page we sent.** Cloudflare, in front of Deployxa, replaces email addresses in a page with a script that puts them back. Our content policy blocks scripts we did not send, so React found a page that did not match and drew it again. Every river page looked right and still had two errors in the console. Pages now carry `Cache-Control: no-transform`, and after a release we open every page of the live site in a browser that lists errors.
 - **Half a CPU is little.** The river page read about 8,000 sensor values for every view and took up to four seconds. Pages now share one reading from memory and renew it in the background.
 
 ## Settings on the server
