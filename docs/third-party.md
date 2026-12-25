@@ -63,6 +63,6 @@ Both are licensed under the SIL Open Font License 1.1: [Archivo](https://github.
 - **Claude Code (Anthropic)** wrote most of the code, under the direction of a person.
 - **The app's AI features** call Claude models through the Anthropic API when `ANTHROPIC_API_KEY` is set. Without a key, rules do the same work and the app says so. Default model names are in `.env.example`: `claude-sonnet-5-6` for reasoning and `claude-haiku-5-5` for fast steps.
 - **OpenAI Codex** reviewed the finished code once, as an outside reader. It wrote none of it.
-- **OpenMotion** made the title sequence of the demo video.
+- **OpenMotion** made the title sequence of the demo video. Its title page uses [GSAP](https://gsap.com/standard-license) 3.15.0, unmodified, under GreenSock's own no-charge licence, not this repository's MIT licence.
 - **brag-scaled**, a Claude Code plugin, rendered the rest of the video.
 - **The narration** is synthetic. It was made with the Kokoro-82M text-to-speech model.
