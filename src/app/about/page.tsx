@@ -85,7 +85,7 @@ export default function About() {
         <h2 id="ledger" className="text-40">Why there is a ledger</h2>
         <p>A complaint that nobody answers usually disappears. Here every step is written into the case&rsquo;s ledger and sealed with a hash of the step before it, so changing or dropping a step breaks the chain from there on. Anyone can check that in their own browser, on any case page.</p>
         <p>Private entries stay private, but their seals are in the chain, and each case page says how many there are.</p>
-        <p>The check has a limit. Whoever runs Rivermouth could write the whole chain again, with new seals. Only the seal printed in a letter that was sent, and kept by whoever received it, would show the difference. In this demonstration complaints go to an inbox of our own, so that safeguard starts to count when a real office holds the letter.</p>
+        <p>The check has a limit. Whoever runs Rivermouth could write the whole chain again, with new seals. Only the seal printed in a letter that was sent, and kept by whoever received it, would show the difference, and only for the steps up to that seal. In this demonstration complaints go to an inbox of our own, so that safeguard starts to count when a real office holds the letter.</p>
       </section>
     </div>
   );

@@ -42,6 +42,7 @@ test('the pages say what the check does not prove, and promise no more than it d
   for (const path of ['/cases/CUY-2026-0001', '/about']) {
     await page.goto(path);
     await expect(page.getByRole('main')).toContainText('could write the whole chain again');
+    await expect(page.getByRole('main')).toContainText('and only for the ');
     await expect(page.getByRole('main')).toContainText('the seal printed in a letter that was sent');
     await expect(page.getByRole('main')).not.toContainText(/quietly rewritten|nothing can be changed|unnoticed|outside our hands/);
   }

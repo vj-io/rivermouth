@@ -115,7 +115,7 @@ export function CaseLedger({ caseId, lines, reaches }: { caseId: string; lines: 
           <h3 id="tamper" className="text-28">Try to change it</h3>
           <p className="mt-2 measure">Each entry seals the one before it. Pick an entry, alter its words in your own copy, and check that copy: the seal will not match.</p>
           <h4 className="mt-5 font-semibold">What this check does not prove</h4>
-          <p className="mt-1 measure">Whoever runs Rivermouth could write the whole chain again, with new seals, and it would pass; only the seal printed in a letter that was sent, and kept by whoever received it, would show the difference.</p>
+          <p className="mt-1 measure">Whoever runs Rivermouth could write the whole chain again, with new seals, and it would pass; only the seal printed in a letter that was sent, and kept by whoever received it, would show the difference, and only for the entries up to that seal.</p>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); void check(true); }} className="space-y-3">
           <label className="block font-semibold">Entry
