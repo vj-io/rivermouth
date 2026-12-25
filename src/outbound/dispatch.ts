@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { getMail, MailError, type MailAdapter, type SentMail } from '../adapters/mail.ts';
 import { db, json, tx, type Db } from '../db/index.ts';
 import { now, realNow } from '../lib/clock.ts';
-import { appendEvent, type LedgerKind } from '../lib/ledger.ts';
+import { appendEvent, type AppendInput, type LedgerKind } from '../lib/ledger.ts';
 import { assertRecipientsAllowed, redactPublic, resolveRecipients, type SendIntent } from '../lib/mail-safety.ts';
 import { called } from '../agent/words.ts';
 import { bodyConfig } from '../lib/registry-file.ts';
@@ -118,21 +118,26 @@ async function lockDraft(t: Db, id: string, allowed: OutboundStatus[]): Promise<
   return r;
 }
 
+/** Makes a change to a message and its ledger entry in one transaction. The case row is locked first, always, so two callers cannot deadlock. */
+async function recorded(id: string, entry: (r: OutRow) => Omit<AppendInput, 'caseId'>, change: (t: Db) => Promise<unknown>): Promise<void> {
+  const [r] = await db.query<OutRow>('select * from outbound_messages where id = $1', [id]);
+  if (!r) throw new OutboundError('not_found', 'no such message');
+  if (r.case_id) await appendEvent({ caseId: r.case_id, ...entry(r) }, change); else await tx(change);
+}
+
 /** Records a named human's approval of exactly this text. */
 export async function approveOutbound(id: string, expectedHash: string, approvedBy: string): Promise<void> {
   const name = approvedBy.trim();
   if (!name) throw new OutboundError('invalid', 'an approval needs the name of the person giving it');
   const at = (await now()).toISOString();
-  const r = await tx(async (t) => {
+  await recorded(id, (r) => ({ kind: 'approved', actor: 'guardian', summary: `${name} read and approved the ${LABEL[r.intent]}.`, data: { approved_by: name } }), async (t) => {
     const row = await lockDraft(t, id, ['draft', 'awaiting_approval', 'failed']);
     // Hashed again from the stored text, so a stale stored hash cannot approve anything.
     const hash = contentHash(row.to_addresses, row.subject, row.body_text);
     if (hash !== expectedHash) throw new OutboundError('changed', 'the message changed since it was shown; read it again');
     await t.query("update outbound_messages set status = 'approved', approved_by = $2, approved_at = $3, content_sha256 = $4, error = null where id = $1", [id, name, at, hash]);
-    return row;
   });
   state().tries.delete(id);
-  if (r.case_id) await appendEvent({ caseId: r.case_id, kind: 'approved', actor: 'guardian', summary: `${name} read and approved the ${LABEL[r.intent]}.`, data: { approved_by: name } });
 }
 
 /** Any edit withdraws an earlier approval. */
@@ -158,13 +163,11 @@ export async function editOutbound(id: string, change: { subject?: string; body?
 
 /** The reason stays on the guardian desk; the public ledger only says that the draft was not sent. */
 export async function discardOutbound(id: string, by: string, reason: string): Promise<void> {
-  const r = await tx(async (t) => {
+  await recorded(id, (r) => ({ kind: 'discarded', actor: 'guardian', summary: `A guardian decided not to send the ${LABEL[r.intent]}.` }), async (t) => {
     const row = await lockDraft(t, id, DRAFT_STATES);
     await t.query("update outbound_messages set status = 'cancelled', error = $2 where id = $1", [id, `discarded by ${by}: ${reason}`.replaceAll('\u0000', '').slice(0, 500)]);
     if (row.intent === 'complaint') await t.query("update cases set status = 'draft' where id = $1 and status = 'awaiting_approval'", [row.case_id]);
-    return row;
   });
-  if (r.case_id) await appendEvent({ caseId: r.case_id, kind: 'discarded', actor: 'guardian', summary: `A guardian decided not to send the ${LABEL[r.intent]}.` });
 }
 
 const LABEL: Record<OutboundIntent, string> = {
@@ -273,19 +276,15 @@ async function deliver(mail: MailAdapter, r: OutRow): Promise<SentMail> {
 
 const LEDGER: Partial<Record<OutboundIntent, LedgerKind>> = { complaint: 'sent', nudge: 'nudge_sent', escalation: 'escalated', reply_to_reporter: 'note' };
 
-/** Records a send. Safe to run twice: the ledger entry is looked for first and the row update happens once. */
+/** Records a send, once however many processes finish it: the row, the case and the ledger entry change together, with the case locked. */
 async function settle(r: OutRow, delivery: 'agentboxd' | 'local' | 'web', sent: SentMail | null): Promise<void> {
   const kind = LEDGER[r.intent];
-  if (r.case_id && kind) {
-    const [done] = await db.query("select 1 from case_events where case_id = $1 and data->>'message' = $2", [r.case_id, r.id]);
-    if (!done) await appendEvent({ caseId: r.case_id, kind, actor: 'agent', ...(await ledgerEntry(r)) });
-  }
   const at = (await now()).toISOString();
-  await tx(async (t) => {
+  const mark = async (t: Db) => {
     const [row] = await t.query(
       "update outbound_messages set status = 'sent', delivery = $2, provider_message_id = $3, thread_id = $5, sent_at = $4, error = null where id = $1 and status = 'sending' returning id",
       [r.id, delivery, sent?.id ?? null, realNow().toISOString(), sent?.threadId ?? null]);
-    if (!row || !r.case_id) return;
+    if (!row || !r.case_id) return false;
     if (r.intent === 'complaint') {
       await t.query("update cases set status = case when status in ('draft', 'awaiting_approval') then 'sent' else status end, sent_at = coalesce(sent_at, $2), last_outbound_at = $2 where id = $1", [r.case_id, at]);
     } else if (r.intent === 'nudge') {
@@ -293,7 +292,9 @@ async function settle(r: OutRow, delivery: 'agentboxd' | 'local' | 'web', sent: 
     } else if (r.intent === 'escalation') {
       await t.query('update cases set escalation_level = greatest(escalation_level, $3), last_outbound_at = $2 where id = $1', [r.case_id, at, r.escalation_level ?? 0]);
     }
-  });
+    return !(await t.query("select 1 from case_events where case_id = $1 and data->>'message' = $2", [r.case_id, r.id])).length;
+  };
+  if (r.case_id && kind) await appendEvent({ caseId: r.case_id, kind, actor: 'agent', ...(await ledgerEntry(r)) }, mark); else await tx(mark);
 }
 
 async function ledgerEntry(r: OutRow): Promise<{ summary: string; data: Record<string, unknown> }> {
