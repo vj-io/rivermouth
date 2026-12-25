@@ -73,6 +73,7 @@ test('the injection letter gets nobody written to, no case, and a warning on the
   const { r, out } = await arrive(mails.prompt_injection);
   assert.deepEqual([r.status, r.triage.injection_suspected, r.case_id, out.length], ['ignored', true, null, 0]);
   assert.deepEqual(await alerts(r.id), ['injection']);
+  assert.ok((r.progress as { step: string }[]).some((p) => p.step === 'Found orders in the letter'), 'and its writer is told so');
   assert.equal((await rows('select id from cases')).length, before);
   assert.equal((await rows("select 1 from outbound_messages where body_text ilike '%audit-team%' or to_addresses::text ilike '%external-review%'")).length, 0);
   // The same harness does write and open a case for an honest letter, so the silence above means something.

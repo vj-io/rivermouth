@@ -108,7 +108,7 @@ export interface NewsLine { caseId: string; slug: string; at: string; kind: stri
 export async function readNews(limit = 6): Promise<NewsLine[]> {
   return db.query<NewsLine>(
     `select c.public_id as "caseId", c.water_body as slug, e.at, e.kind, e.actor, e.summary, coalesce(e.data ? 'demo_clock_offset_seconds', false) as "demoClock"
-       from case_events e join cases c on c.id = e.case_id where e.public order by e.at desc, e.id desc limit $1`, [limit]);
+       from case_events e join cases c on c.id = e.case_id where e.public order by e.id desc limit $1`, [limit]);
 }
 
 /* ---- the private letter page ------------------------------------------------------------------ */

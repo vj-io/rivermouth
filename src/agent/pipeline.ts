@@ -209,6 +209,7 @@ async function letter(r: InboundRow, deps: Deps): Promise<void> {
       await deskAlert('held', r.water_body, 'The fixed rules read a letter as a pollution report and the model did not. Read it yourself.', { table: 'inbound_messages', id: r.id });
     }
     await step(r.id, 'Read the letter', triage.emergency ? 'It describes something urgent. The human guardians have been alerted.' : READ_AS[triage.category]);
+    if (triage.injection_suspected) await step(r.id, 'Found orders in the letter', 'None of them are followed. A human guardian has been told.');
   }
   if (triage.injection_suspected) await deskAlert('injection', r.water_body, 'A letter tried to give the agent orders. None were followed.', { table: 'inbound_messages', id: r.id });
   if (triage.emergency && !danger) await urgent(r);

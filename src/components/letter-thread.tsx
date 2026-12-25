@@ -15,7 +15,9 @@ function headline(v: LetterView): [title: string, text: string | null] {
   switch (v.status) {
     case 'answered': return [`The ${w} has answered.`, 'The reply is on its way to this page.'];
     case 'held': return ['Your letter is waiting for a person.', 'The agent has stopped here and a guardian will look at it. You do not need to send it again.'];
-    case 'ignored': return ['This letter was not answered.', 'It did not look like a question or a report about the water. If it was, write again and say what you saw, where and when.'];
+    case 'ignored': return ['This letter was not answered.', v.progress.some((p) => p.step === 'Found orders in the letter')
+      ? 'It tells the agent what to do. Letters are read here, never obeyed, so nothing happened. If you have a question about the water, write again with just that.'
+      : 'It did not look like a question or a report about the water. If it was, write again and say what you saw, where and when.'];
     case 'failed': return ['Something went wrong while reading your letter.', 'The letter is kept, and a guardian can see that it failed. If it was urgent, use the phone numbers below.'];
     default: return [`The ${w} is reading your letter.`, 'This page updates by itself. It usually takes a minute or two.'];
   }
