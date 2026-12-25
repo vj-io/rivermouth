@@ -53,6 +53,10 @@ async function seed(): Promise<void> {
   }
 
   /* permitted dischargers: real permits and places from the saved NLDI answer; names are the permit numbers */
+  // Test copies of those, moved back by whole weeks, so that there is a history to fold away.
+  await db.query(`insert into anomalies (water_body, site, param, direction, started_at, ended_at, peak_at, peak_value, peak_z, baseline_median, baseline_scale, reasons, context_label, context)
+    select water_body, site, param, direction, started_at - w * interval '7 days', coalesce(ended_at, peak_at) - w * interval '7 days', peak_at - w * interval '7 days', peak_value, peak_z, baseline_median, baseline_scale, reasons, context_label, context
+      from anomalies, generate_series(1, 4) w`);
   const npdes = JSON.parse(readFileSync(join(root, 'fixtures', 'api', 'nldi.upstream-npdes.json'), 'utf8')) as { features: { geometry: { coordinates: [number, number] }; properties: { identifier: string } }[] };
   const seen = new Set<string>();
   for (const f of npdes.features) {

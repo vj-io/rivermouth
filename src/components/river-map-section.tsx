@@ -4,7 +4,7 @@ import type { MapPayload } from '@/lib/types';
 import type { PublicBody } from '@/server/read';
 import { count, shortDay } from './format';
 
-const RiverMap = dynamic(() => import('./river-map'), { ssr: false, loading: () => <div className="grid h-[24rem] place-items-center bg-shoal md:h-[34rem]">Loading the map…</div> });
+const RiverMap = dynamic(() => import('./river-map'), { ssr: false, loading: () => <div className="grid h-[18rem] place-items-center bg-shoal md:h-[34rem]">Loading the map…</div> });
 
 export function RiverMapSection({ body, course, map }: { body: PublicBody; course: number[][] | null; map: MapPayload | null }) {
   const known = map?.dischargers ?? [], flagged = known.filter((d) => d.recentNonCompliance).length;
@@ -16,7 +16,7 @@ export function RiverMapSection({ body, course, map }: { body: PublicBody; cours
         {map ? <RiverMap name={body.name} course={course} map={map} /> : <p className="bg-shoal p-6">The map data could not be loaded. Reload the page in a minute.</p>}
         <div>
           <h3 className="text-21">On the map</h3>
-          <ul className="mt-2 space-y-1.5">
+          <ul className="mt-2 space-y-1 text-15 md:space-y-1.5 md:text-17">
             <li className="flex items-center gap-3"><svg width="28" height="10" aria-hidden="true"><path d="M0 5h28" stroke="var(--color-shoal-2)" strokeWidth="9" /><path d="M0 5h28" stroke="var(--color-river)" strokeWidth="3" /></svg>{body.slug === 'maumee' ? 'The river, with the St. Marys above Fort Wayne' : 'The river'}</li>
             <li className="flex items-center gap-3"><svg width="28" height="20" aria-hidden="true"><circle cx="14" cy="10" r="7" fill="#fff" stroke="var(--color-ink)" strokeWidth="3" /></svg><span>USGS gauge</span></li>
             <li className="flex items-center gap-3"><svg width="28" height="16" aria-hidden="true"><circle cx="14" cy="8" r="5" fill="#fff" stroke="var(--color-silt)" strokeWidth="2" /></svg>Permitted discharger</li>

@@ -10,13 +10,12 @@ export function Header() {
   return (
     <header>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2">Skip to the page</a>
-      <div className="page flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-3">
-        <Link href="/" className="water text-28 leading-none text-river no-underline">Rivermouth</Link>
-        <nav aria-label="Site">
-          <ul className="-mx-1.5 flex flex-wrap items-baseline gap-x-2 text-15">
-            {WATERS.map(([href, name]) => <li key={href}><Here href={href} className="water text-17">{name}</Here></li>)}
-            {PAGES.map(([href, name]) => <li key={href}><Here href={href} className="text-ink">{name}</Here></li>)}
-          </ul>
+      {/* On a phone the waters sit beside the name and the pages under them: two rows, not three. */}
+      <div className="page flex flex-wrap items-baseline justify-between gap-y-1 py-1.5 md:gap-x-8 md:py-3">
+        <Link href="/" className="water text-[1.5rem] leading-none text-river no-underline md:text-28">Rivermouth</Link>
+        <nav aria-label="Site" className="max-md:contents md:flex md:flex-wrap md:items-baseline md:gap-x-2 md:-mx-1.5">
+          <ul className="-mx-1 flex items-baseline md:mx-0 md:gap-x-2">{WATERS.map(([href, name]) => <li key={href}><Here href={href} className="water text-[1rem] md:text-17">{name}</Here></li>)}</ul>
+          <ul className="-mx-1 flex flex-wrap items-baseline text-15 max-md:w-full md:mx-0 md:gap-x-2">{PAGES.map(([href, name]) => <li key={href}><Here href={href} className="text-ink">{name}</Here></li>)}</ul>
         </nav>
       </div>
       <div className="neatline" aria-hidden="true" />
@@ -40,10 +39,15 @@ export function Bands({ s }: { s: SiteStatus }) {
   if (quiet.length) bands.push(['bg-ink-soft', quiet]);
   if (!bands.length) return null;
   return (
-    <section aria-label="Notices" className="text-15 text-white">
-      {bands.map(([tone, text], i) => <p key={i} className={`${tone} ${i ? 'border-t border-white/40' : ''}`}><span className="page block py-1.5">{text}</span></p>)}
+    <section aria-label="Notices" className="text-13 text-white md:text-15">
+      {bands.map(([tone, text], i) => <p key={i} className={`${tone} ${i ? 'border-t border-white/40' : ''}`}><span className="page block py-1 md:py-1.5">{text}</span></p>)}
     </section>
   );
+}
+
+/** On a phone, the way to the letter form, kept at the foot of the screen until the form itself arrives. */
+export function Reach({ kind }: { kind: string }) {
+  return <div className="reach border-t border-ink bg-white print:hidden"><div className="page py-2"><a href="#write" className="btn w-full">Write to the {kind}</a></div></div>;
 }
 
 export function Footer() {

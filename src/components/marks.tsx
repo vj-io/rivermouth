@@ -17,7 +17,7 @@ export function State({ state, word }: { state: VitalState; word?: string }) {
 }
 const ORDER: VitalState[] = ['unexplained', 'watch', 'suspect', 'normal', 'unavailable', 'dark'];
 /** What to call a measure. "Normal" is kept for one that has a usual range and is inside it. */
-function standing(v: Vital): { state: VitalState; word?: string } {
+export function standing(v: Vital): { state: VitalState; word?: string } {
   if (v.state !== 'normal') return { state: v.state };
   if (!v.latest || !v.baseline) return { state: 'normal', word: 'Reporting' };
   return v.latest.v > v.baseline.high ? { state: 'watch', word: 'Above usual' } : v.latest.v < v.baseline.low ? { state: 'watch', word: 'Below usual' } : { state: 'normal' };

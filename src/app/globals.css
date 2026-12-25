@@ -71,6 +71,25 @@
   background: repeating-linear-gradient(90deg, var(--color-ink) 0 28px, #fff 28px 56px);
 }
 
+/* On a phone the way to the letter form stays at the foot of the screen, and the upstream gauge is folded.
+   A very low window (a phone on its side, or 400% zoom) keeps the plain button at the top instead. */
+.reach { display: none; }
+@media (width < 48rem) and (height >= 30rem) {
+  html { scroll-padding-bottom: 5rem; }
+  .reach { display: block; position: sticky; bottom: 0; z-index: 20; margin-bottom: -3.8125rem; }
+  /* Without this the page would jump by the padding above when the button itself takes focus. */
+  .reach a { scroll-margin-bottom: -5rem; }
+  .reach-top { display: none; }
+  /* The form arrives over the button, so the two are never on screen as a pair. */
+  .reach-end { position: relative; z-index: 30; }
+}
+@media (width >= 48rem) {
+  @supports selector(::details-content) {
+    .phone-fold > summary { display: none; }
+    .phone-fold::details-content { content-visibility: visible; block-size: auto; }
+  }
+}
+
 /* The hero's one moment: a single mask draws line, shoals and soundings together. */
 .river-draw { stroke-dasharray: 1; animation: river-draw 1.6s cubic-bezier(0.45, 0, 0.25, 1) both; }
 @keyframes river-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
